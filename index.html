@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LİNGO TÜRKİYE — Canlı Multiplayer Kapışma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input {
+            user-select: text;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 12%, #153482 0%, #091536 52%, #040814 100%);
+            color: #ffffff;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .lingo-tile {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            border-radius: 0.65rem;
+            background: linear-gradient(145deg, #13317a, #0b1f52);
+            border: 2px solid #2b56c4;
+            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .lingo-tile.active-row {
+            border-color: #4f83ff;
+            background: linear-gradient(145deg, #183d96, #0f2866);
+        }
+        .lingo-tile.steal-row {
+            border-color: #facc15;
+            background: linear-gradient(145deg, #422006, #1e1b4b);
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+        }
+        .lingo-tile.cursor-tile {
+            border-color: #facc15;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+        }
+        .ghost-green-hint {
+            width: 82%;
+            height: 82%;
+            border-radius: 0.45rem;
+            background: rgba(22, 163, 74, 0.24);
+            border: 1.5px dashed rgba(74, 222, 128, 0.55);
+            color: rgba(187, 247, 208, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .tile-correct {
+            background: linear-gradient(145deg, #22c55e, #15803d) !important;
+            border-color: #86efac !important;
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.55) !important;
+            color: #ffffff !important;
+        }
+        .tile-present {
+            background: linear-gradient(145deg, #102966, #091a45) !important;
+            border-color: #254aa8 !important;
+        }
+        .yellow-circle {
+            width: 82%;
+            height: 82%;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #fde047, #eab308 65%, #ca8a04 100%);
+            color: #07112b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(234, 179, 8, 0.55);
+            font-weight: 900;
+        }
+        .tile-absent {
+            background: linear-gradient(145deg, #0d1d45, #07112b) !important;
+            border-color: #1c3575 !important;
+            color: rgba(255, 255, 255, 0.45) !important;
+        }
+        .tile-invalid-red {
+            background: linear-gradient(145deg, #dc2626, #991b1b) !important;
+            border-color: #fca5a5 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.65) !important;
+        }
+        .key-btn {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            border-radius: 0.5rem;
+            background: linear-gradient(180deg, #1b3b8c 0%, #10255c 100%);
+            border: 1px solid #3562d4;
+            border-bottom-width: 3px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.08s ease;
+            cursor: pointer;
+        }
+        .key-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+        .key-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-[100dvh]">
+
+    <!-- ÜST LOGO BAR -->
+    <header class="w-full max-w-3xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+            <span class="w-7 h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-base shadow">L</span>
+            <span class="w-7 h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-base shadow">
+                <span class="w-5 h-5 rounded-full bg-[#facc15] text-slate-950 flex items-center justify-center text-xs font-black">İ</span>
+            </span>
+            <span class="w-7 h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-base shadow">N</span>
+            <span class="w-7 h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-base shadow">G</span>
+            <span class="w-7 h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-base shadow">O</span>
+            <span class="ml-1.5 font-display font-extrabold text-xs sm:text-sm tracking-widest text-amber-400">ONLINE</span>
+        </div>
+
+        <div id="user-header-pill" class="hidden items-center gap-2">
+            <div class="px-3 py-1 rounded-xl bg-blue-950/90 border border-amber-400/40 text-right">
+                <div id="hdr-username" class="text-[11px] font-bold text-blue-200 leading-none">-</div>
+                <div id="hdr-kasa" class="font-display font-black text-xs sm:text-sm text-amber-400">0 ₺</div>
+            </div>
+            <button id="btn-logout" class="px-2.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-xs font-bold transition">Çıkış</button>
+        </div>
+    </header>
+
+    <!-- ======================================================================== -->
+    <!-- EKRAN 1: KULLANICI ADI & ŞİFRE İLE GİRİŞ / KAYIT EKRANI                  -->
+    <!-- ======================================================================== -->
+    <section id="screen-auth" class="flex-1 flex items-center justify-center px-4 py-6">
+        <div class="w-full max-w-md bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-blue-500/50 rounded-3xl p-6 shadow-2xl">
+            <div class="text-center mb-5">
+                <h1 class="font-display font-black text-2xl text-white">YARIŞMACI GİRİŞİ</h1>
+                <p class="text-xs text-blue-200 mt-1">Hesabınla giriş yap, oda kur veya arkadaşına meydan oku!</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#050d24] border border-blue-800 mb-5">
+                <button id="auth-tab-login" class="py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow">GİRİŞ YAP</button>
+                <button id="auth-tab-register" class="py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white">KAYIT OL</button>
+            </div>
+
+            <form id="auth-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-blue-200 mb-1">Kullanıcı Adı</label>
+                    <input id="auth-username" type="text" required minlength="3" maxlength="16" placeholder="Örn: Tolga" class="w-full px-4 py-3 rounded-xl bg-[#060f2b] border border-blue-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blue-200 mb-1">Şifre</label>
+                    <input id="auth-password" type="password" required minlength="4" placeholder="En az 4 karakter" class="w-full px-4 py-3 rounded-xl bg-[#060f2b] border border-blue-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold">
+                </div>
+
+                <div id="auth-error" class="hidden p-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-semibold text-center"></div>
+
+                <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-sm tracking-wide shadow-lg border-b-4 border-emerald-800 transition">
+                    GİRİŞ YAP ➔
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- EKRAN 2: LOBİ (ODA KUR / 6 HANELİ KOD İLE ODAYA KATIL)                    -->
+    <!-- ======================================================================== -->
+    <section id="screen-lobby" class="hidden flex-1 flex items-center justify-center px-4 py-4">
+        <div class="w-full max-w-xl space-y-4">
+            <!-- Oyuncu İstatistik Kartı -->
+            <div class="bg-[#081538]/90 border border-blue-700/60 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-blue-300">Hoş geldin yarışmacı,</div>
+                    <div id="lobby-username" class="font-display font-black text-xl text-white">-</div>
+                </div>
+                <div class="flex gap-4 text-right">
+                    <div>
+                        <div class="text-[10px] uppercase text-blue-300 font-bold">Galibiyet</div>
+                        <div id="lobby-wins" class="font-display font-black text-lg text-emerald-400">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase text-amber-300 font-bold">Toplam Kasa</div>
+                        <div id="lobby-kasa" class="font-display font-black text-lg text-amber-400">0 ₺</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="lobby-error" class="hidden p-3 rounded-2xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-bold text-center"></div>
+
+            <!-- Bekleme Odası (Oda kurulduğunda görünür) -->
+            <div id="waiting-room-card" class="hidden bg-gradient-to-b from-[#132f7a] to-[#08163b] border-2 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-display font-extrabold text-xs mb-2">
+                    ODA HAZIR — ARKADAŞINI BEKLİYORSUN
+                </span>
+                <p class="text-xs text-blue-200 mb-3">Aşağıdaki 6 haneli oda kodunu arkadaşına gönder:</p>
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <div id="display-room-code" class="px-6 py-3 rounded-2xl bg-[#050c21] border-2 border-amber-400 font-display font-black text-3xl sm:text-4xl tracking-[0.25em] text-amber-400">
+                        000000
+                    </div>
+                    <button id="btn-copy-code" class="px-4 py-4 rounded-2xl bg-blue-700 hover:bg-blue-600 text-white font-display font-bold text-xs shadow">
+                        Kopyala
+                    </button>
+                </div>
+                <div class="text-xs text-emerald-300 animate-pulse font-semibold mb-4">Rakip odaya girdiği an maç otomatik başlayacak...</div>
+                <button id="btn-cancel-room" class="px-4 py-2 rounded-xl bg-rose-900/70 hover:bg-rose-800 text-rose-200 text-xs font-bold">Odayı Kapat</button>
+            </div>
+
+            <!-- Oda Kur ve Odaya Katıl Kartları -->
+            <div id="lobby-actions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- ODA KUR -->
+                <div class="bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-emerald-500/50 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="text-xs font-display font-extrabold text-emerald-400 uppercase tracking-wider mb-1">1. Seçenek</div>
+                        <h2 class="font-display font-black text-xl text-white mb-3">ODA KUR</h2>
+
+                        <label class="block text-xs font-bold text-blue-200 mb-1">Kelime Uzunluğu</label>
+                        <select id="create-word-len" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
+                            <option value="5" selected>5 Harfli Kelimeler</option>
+                            <option value="4">4 Harfli Kelimeler</option>
+                            <option value="6">6 Harfli Kelimeler</option>
+                            <option value="mix">Karışık (4 - 5 - 6 Harf)</option>
+                        </select>
+
+                        <label class="block text-xs font-bold text-blue-200 mb-1">Toplam Tur Sayısı</label>
+                        <select id="create-total-rounds" class="w-full mb-4 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
+                            <option value="4">4 Tur (Kısa Maç - Kişi Başı 2 Kelime)</option>
+                            <option value="6" selected>6 Tur (Standart - Kişi Başı 3 Kelime)</option>
+                            <option value="8">8 Tur (Uzun Maç - Kişi Başı 4 Kelime)</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-create-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-sm shadow-lg border-b-4 border-emerald-800 transition">
+                        ODA KUR (6 HANELİ KOD)
+                    </button>
+                </div>
+
+                <!-- ODAYA KATIL -->
+                <div class="bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-amber-400/50 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="text-xs font-display font-extrabold text-amber-400 uppercase tracking-wider mb-1">2. Seçenek</div>
+                        <h2 class="font-display font-black text-xl text-white mb-3">ODAYA KATIL</h2>
+                        <p class="text-xs text-blue-200 mb-4 leading-relaxed">
+                            Arkadaşının kurduğu odanın <strong>6 haneli kodunu</strong> girerek canlı kapışmaya bağlan.
+                        </p>
+                        <input id="join-room-input" type="text" maxlength="6" inputmode="numeric" placeholder="Örn: 482915" class="w-full px-4 py-3.5 rounded-2xl bg-[#060f2b] border-2 border-blue-700 focus:border-amber-400 focus:outline-none text-center font-display font-black text-2xl tracking-[0.25em] text-amber-400 mb-4">
+                    </div>
+
+                    <button id="btn-join-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-display font-black text-sm shadow-lg border-b-4 border-amber-700 transition">
+                        ODAYA GİR ➔
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- EKRAN 3: CANLI 2 KİŞİLİK YARIŞMA ARENASI                                 -->
+    <!-- ======================================================================== -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto px-2 pb-2">
+        <!-- Rakip & Skor Tablosu -->
+        <div class="bg-[#071233]/90 border border-blue-700/70 rounded-2xl p-2.5 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Oyuncu 1 -->
+                <div id="p0-card" class="flex-1 p-2 rounded-xl bg-blue-950/80 border-2 border-blue-800 transition-all">
+                    <div class="flex items-center justify-between">
+                        <span id="p0-name" class="font-display font-extrabold text-xs sm:text-sm truncate text-white">Oyuncu 1</span>
+                        <span id="p0-badge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">SIRA</span>
+                    </div>
+                    <div id="p0-score" class="font-display font-black text-sm sm:text-base text-amber-400 mt-0.5">0 ₺</div>
+                </div>
+
+                <!-- Orta: Tur & Süre -->
+                <div class="flex flex-col items-center px-2">
+                    <span id="game-round-label" class="text-[10px] font-display font-extrabold text-blue-300">TUR 1/6</span>
+                    <div id="game-timer-box" class="mt-0.5 px-3 py-1 rounded-xl bg-[#040a1c] border-2 border-amber-400 font-display font-black text-lg text-white">
+                        45
+                    </div>
+                    <span id="game-room-tag" class="text-[9px] text-blue-400 font-bold mt-0.5">ODA: ------</span>
+                </div>
+
+                <!-- Oyuncu 2 -->
+                <div id="p1-card" class="flex-1 p-2 rounded-xl bg-blue-950/80 border-2 border-blue-800 text-right transition-all">
+                    <div class="flex items-center justify-between">
+                        <span id="p1-badge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">SIRA</span>
+                        <span id="p1-name" class="font-display font-extrabold text-xs sm:text-sm truncate text-white ml-auto">Oyuncu 2</span>
+                    </div>
+                    <div id="p1-score" class="font-display font-black text-sm sm:text-base text-amber-400 mt-0.5">0 ₺</div>
+                </div>
+            </div>
+
+            <!-- Canlı Durum / Çalma Hakkı Bandı -->
+            <div id="game-banner" class="mt-2 py-1.5 px-3 rounded-xl bg-blue-900/70 border border-blue-600/60 text-center font-display font-black text-xs sm:text-sm text-amber-300 tracking-wide">
+                YARIŞMA BAŞLIYOR...
+            </div>
+        </div>
+
+        <!-- Oyun Tahtası -->
+        <div class="flex-1 flex flex-col items-center justify-center my-2">
+            <div id="game-board" class="flex flex-col gap-1.5 p-2.5 sm:p-3 rounded-2xl bg-[#071233]/90 border-2 border-blue-700/60 shadow-2xl"></div>
+        </div>
+
+        <!-- Alt Kontroller & Klavye -->
+        <div>
+            <div id="spectator-lock-notice" class="hidden text-center text-xs font-bold text-blue-300 mb-1.5">
+                👀 Şu an rakibinin tahmini bekleniyor... Bilemezse çalma hakkı sana geçecek!
+            </div>
+            <div id="game-keyboard" class="flex flex-col gap-1.5"></div>
+            <div class="mt-2 flex justify-end">
+                <button id="btn-leave-match" class="text-[11px] text-rose-300 hover:text-rose-200 underline font-semibold">Odadan Ayrıl</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- MODAL: MAÇ SONU VE RÖVANŞ EKRANI                                          -->
+    <!-- ======================================================================== -->
+    <div id="modal-match-over" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
+            <div class="text-xs font-display font-extrabold text-amber-300 uppercase tracking-widest mb-1">YARIŞMA TAMAMLANDI</div>
+            <h2 id="over-winner-title" class="font-display font-black text-2xl sm:text-3xl text-white mb-4">KAZANAN: -</h2>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-[#060f2b] border border-blue-700 rounded-2xl p-3">
+                    <div id="over-p0-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 1</div>
+                    <div id="over-p0-score" class="font-display font-black text-xl text-amber-400 mt-1">0 ₺</div>
+                </div>
+                <div class="bg-[#060f2b] border border-blue-700 rounded-2xl p-3">
+                    <div id="over-p1-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 2</div>
+                    <div id="over-p1-score" class="font-display font-black text-xl text-amber-400 mt-1">0 ₺</div>
+                </div>
+            </div>
+
+            <p class="text-xs text-emerald-300 mb-5 font-semibold">Kazandığınız paralar kalıcı Kasa bakiyenize eklendi!</p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-over-lobby" class="py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-display font-extrabold text-xs sm:text-sm border border-blue-700">LOBİYE DÖN</button>
+                <button id="btn-over-rematch" class="py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-xs sm:text-sm shadow-lg border-b-2 border-emerald-800">RÖVANŞ OYNA ↻</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+(() => {
+    /**
+     * ============================================================================
+     * 1. STÜDYO SES MOTORU
+     * ============================================================================
+     */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq, type = 'sine', duration = 0.1, vol = 0.12, delay = 0) {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        } catch (e) {}
+    }
+
+    /**
+     * ============================================================================
+     * 2. UYGULAMA DURUMU
+     * ============================================================================
+     */
+    let token = localStorage.getItem('lingo_token') || null;
+    let currentUser = null;
+    let socket = null;
+    let authMode = 'login'; // 'login' | 'register'
+
+    let roomState = null;
+    let localGuess = [];
+    let lastRenderedGuessCount = 0;
+    let lastRoundKey = '';
+
+    const KEYBOARD_ROWS = [
+        ['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
+        ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
+    ];
+
+    /**
+     * ============================================================================
+     * 3. EKRAN GEÇİŞLERİ VE KİMLİK DOĞRULAMA
+     * ============================================================================
+     */
+    function showScreen(name) {
+        document.getElementById('screen-auth').classList.add('hidden');
+        document.getElementById('screen-lobby').classList.add('hidden');
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById(`screen-${name}`).classList.remove('hidden');
+
+        const hdrPill = document.getElementById('user-header-pill');
+        if (currentUser) {
+            hdrPill.classList.remove('hidden');
+            hdrPill.classList.add('flex');
+            document.getElementById('hdr-username').textContent = currentUser.username;
+            document.getElementById('hdr-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('lobby-username').textContent = currentUser.username;
+            document.getElementById('lobby-wins').textContent = currentUser.wins;
+            document.getElementById('lobby-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
+        } else {
+            hdrPill.classList.add('hidden');
+            hdrPill.classList.remove('flex');
+        }
+    }
+
+    document.getElementById('auth-tab-login').addEventListener('click', () => {
+        authMode = 'login';
+        document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow';
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('auth-submit-btn').textContent = 'GİRİŞ YAP ➔';
+        document.getElementById('auth-error').classList.add('hidden');
+    });
+
+    document.getElementById('auth-tab-register').addEventListener('click', () => {
+        authMode = 'register';
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-emerald-600 text-white shadow';
+        document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('auth-submit-btn').textContent = 'HESAP OLUŞTUR VE GİR ➔';
+        document.getElementById('auth-error').classList.add('hidden');
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('auth-username').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const errBox = document.getElementById('auth-error');
+        errBox.classList.add('hidden');
+
+        try {
+            const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                errBox.textContent = data.error || 'İşlem başarısız.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+            token = data.token;
+            currentUser = data.user;
+            localStorage.setItem('lingo_token', token);
+            connectSocket();
+            showScreen('lobby');
+        } catch (err) {
+            errBox.textContent = 'Sunucuya bağlanılamadı.';
+            errBox.classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+        localStorage.removeItem('lingo_token');
+        token = null;
+        currentUser = null;
+        if (socket) socket.disconnect();
+        showScreen('auth');
+    });
+
+    /**
+     * ============================================================================
+     * 4. SOCKET.IO BAĞLANTISI VE LOBİ / ODA YÖNETİMİ
+     * ============================================================================
+     */
+    function connectSocket() {
+        if (socket) socket.disconnect();
+        socket = io({ auth: { token } });
+
+        socket.on('room_error', (msg) => {
+            const errEl = document.getElementById('lobby-error');
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+            beep(160, 'sawtooth', 0.2, 0.12);
+        });
+
+        socket.on('opponent_left', (msg) => {
+            alert(msg);
+            roomState = null;
+            document.getElementById('modal-match-over').classList.add('hidden');
+            resetLobbyUI();
+            showScreen('lobby');
+        });
+
+        socket.on('profile_updated', (updatedUser) => {
+            currentUser = updatedUser;
+            document.getElementById('hdr-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('lobby-wins').textContent = currentUser.wins;
+            document.getElementById('lobby-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
+        });
+
+        socket.on('timer_tick', ({ timeLeft }) => {
+            const timerBox = document.getElementById('game-timer-box');
+            timerBox.textContent = timeLeft;
+            if (timeLeft <= 8 && timeLeft > 0) {
+                timerBox.classList.add('border-rose-500', 'text-rose-400');
+                beep(880, 'sine', 0.05, 0.1);
+            } else {
+                timerBox.classList.remove('border-rose-500', 'text-rose-400');
+            }
+        });
+
+        socket.on('room_state', (state) => {
+            roomState = state;
+            handleRoomStateUpdate(state);
+        });
+    }
+
+    function resetLobbyUI() {
+        document.getElementById('waiting-room-card').classList.add('hidden');
+        document.getElementById('lobby-actions-grid').classList.remove('hidden');
+        document.getElementById('lobby-error').classList.add('hidden');
+    }
+
+    document.getElementById('btn-create-room').addEventListener('click', () => {
+        document.getElementById('lobby-error').classList.add('hidden');
+        const wordLengthMode = document.getElementById('create-word-len').value;
+        const totalRounds = document.getElementById('create-total-rounds').value;
+        socket.emit('create_room', { wordLengthMode, totalRounds });
+    });
+
+    document.getElementById('btn-join-room').addEventListener('click', () => {
+        document.getElementById('lobby-error').classList.add('hidden');
+        const code = document.getElementById('join-room-input').value.trim();
+        if (code.length !== 6) {
+            const errEl = document.getElementById('lobby-error');
+            errEl.textContent = 'Lütfen 6 haneli oda kodunu eksiksiz girin.';
+            errEl.classList.remove('hidden');
+            return;
+        }
+        socket.emit('join_room', { roomCode: code });
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const code = document.getElementById('display-room-code').textContent.trim();
+        navigator.clipboard.writeText(code);
+        document.getElementById('btn-copy-code').textContent = 'Kopyalandı ✓';
+        setTimeout(() => { document.getElementById('btn-copy-code').textContent = 'Kopyala'; }, 1500);
+    });
+
+    document.getElementById('btn-cancel-room').addEventListener('click', () => {
+        socket.emit('leave_room');
+        resetLobbyUI();
+    });
+
+    document.getElementById('btn-leave-match').addEventListener('click', () => {
+        socket.emit('leave_room');
+        roomState = null;
+        resetLobbyUI();
+        showScreen('lobby');
+    });
+
+    document.getElementById('btn-over-lobby').addEventListener('click', () => {
+        socket.emit('leave_room');
+        roomState = null;
+        document.getElementById('modal-match-over').classList.add('hidden');
+        resetLobbyUI();
+        showScreen('lobby');
+    });
+
+    document.getElementById('btn-over-rematch').addEventListener('click', () => {
+        if (roomState) {
+            socket.emit('rematch_room', { roomCode: roomState.roomCode });
+        }
+    });
+
+    /**
+     * ============================================================================
+     * 5. CANLI OYUN EKRANI VE ÇALMA (STEAL) ARAYÜZÜ
+     * ============================================================================
+     */
+    function isMyTurn() {
+        if (!roomState || roomState.status !== 'PLAYING' || !currentUser) return false;
+        const activePlayer = roomState.players[roomState.activePlayerIndex];
+        return activePlayer && activePlayer.username === currentUser.username;
+    }
+
+    function handleRoomStateUpdate(state) {
+        if (state.status === 'WAITING') {
+            showScreen('lobby');
+            document.getElementById('lobby-actions-grid').classList.add('hidden');
+            document.getElementById('waiting-room-card').classList.remove('hidden');
+            document.getElementById('display-room-code').textContent = state.roomCode;
+            return;
+        }
+
+        showScreen('game');
+        document.getElementById('modal-match-over').classList.add('hidden');
+
+        // Oyuncu kartları
+        const p0 = state.players[0] || { username: '-', matchScore: 0 };
+        const p1 = state.players[1] || { username: '-', matchScore: 0 };
+        document.getElementById('p0-name').textContent = p0.username;
+        document.getElementById('p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} ₺`;
+        document.getElementById('p1-name').textContent = p1.username;
+        document.getElementById('p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} ₺`;
+
+        document.getElementById('game-round-label').textContent = `TUR ${Math.min(state.roundsPlayed + 1, state.totalRounds)}/${state.totalRounds}`;
+        document.getElementById('game-timer-box').textContent = state.turnTimeLeft;
+        document.getElementById('game-room-tag').textContent = `ODA: ${state.roomCode}`;
+
+        // Aktif oyuncu vurgusu
+        const p0Card = document.getElementById('p0-card');
+        const p1Card = document.getElementById('p1-card');
+        p0Card.className = state.activePlayerIndex === 0
+            ? 'flex-1 p-2 rounded-xl bg-blue-900/90 border-2 border-emerald-400 shadow-lg transition-all'
+            : 'flex-1 p-2 rounded-xl bg-blue-950/60 border-2 border-blue-900 opacity-75 transition-all';
+        p1Card.className = state.activePlayerIndex === 1
+            ? 'flex-1 p-2 rounded-xl bg-blue-900/90 border-2 border-emerald-400 text-right shadow-lg transition-all'
+            : 'flex-1 p-2 rounded-xl bg-blue-950/60 border-2 border-blue-900 text-right opacity-75 transition-all';
+
+        document.getElementById('p0-badge').classList.toggle('hidden', state.activePlayerIndex !== 0);
+        document.getElementById('p1-badge').classList.toggle('hidden', state.activePlayerIndex !== 1);
+
+        // Durum bandı
+        const banner = document.getElementById('game-banner');
+        banner.textContent = state.bannerMsg;
+        if (state.isSteal && state.status === 'PLAYING') {
+            banner.className = 'mt-2 py-1.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-display font-black text-xs sm:text-sm tracking-wide animate-pulse text-center';
+        } else if (state.status === 'REVEAL') {
+            banner.className = 'mt-2 py-1.5 px-3 rounded-xl bg-emerald-600 text-white font-display font-black text-xs sm:text-sm tracking-wide text-center';
+        } else {
+            banner.className = 'mt-2 py-1.5 px-3 rounded-xl bg-blue-900/80 border border-blue-600/60 text-amber-300 font-display font-black text-xs sm:text-sm tracking-wide text-center';
+        }
+
+        // Yeni tur veya çalma geçişinde yerel yazım kutusunu sıfırla
+        const roundKey = `${state.roundsPlayed}_${state.activePlayerIndex}_${state.isSteal}_${state.guesses.length}`;
+        if (roundKey !== lastRoundKey) {
+            lastRoundKey = roundKey;
+            localGuess = state.knownCorrect && state.knownCorrect[0] ? [state.knownCorrect[0]] : [];
+        }
+
+        // Ses efektleri
+        if (state.guesses.length > lastRenderedGuessCount) {
+            const lastG = state.guesses[state.guesses.length - 1];
+            if (lastG.statuses.includes('invalid')) beep(150, 'sawtooth', 0.25, 0.15);
+            else if (lastG.statuses.every(s => s === 'correct')) beep(784, 'triangle', 0.3, 0.18);
+            else beep(520, 'sine', 0.12, 0.12);
+        }
+        lastRenderedGuessCount = state.guesses.length;
+
+        // Klavye kilidi
+        const canType = isMyTurn();
+        document.getElementById('spectator-lock-notice').classList.toggle('hidden', canType || state.status !== 'PLAYING');
+        document.querySelectorAll('#game-keyboard button').forEach(btn => {
+            btn.disabled = !canType;
+        });
+
+        renderMultiplayerBoard(state);
+
+        // Maç bittiyse sonuç penceresini aç
+        if (state.status === 'FINISHED') {
+            document.getElementById('over-winner-title').textContent =
+                state.winnerUsername === 'BERABERE' ? '🤝 BERABERE!' : `🏆 KAZANAN: ${state.winnerUsername}`;
+            document.getElementById('over-p0-name').textContent = p0.username;
+            document.getElementById('over-p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('over-p1-name').textContent = p1.username;
+            document.getElementById('over-p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('modal-match-over').classList.remove('hidden');
+        }
+    }
+
+    function renderMultiplayerBoard(state) {
+        const board = document.getElementById('game-board');
+        board.innerHTML = '';
+        const len = state.wordLength;
+        const sizeClass = len <= 4
+            ? 'w-13 h-13 sm:w-15 sm:h-15 text-2xl'
+            : len === 5
+            ? 'w-11 h-11 sm:w-13 sm:h-13 text-xl'
+            : 'w-10 h-10 sm:w-12 sm:h-12 text-lg';
+
+        // Normal modda 5 satır; Çalma modunda veya 6. satırda cevap açılışında 6 satır göster
+        const totalRows = (state.isSteal || state.guesses.length >= 5 || state.status === 'REVEAL') ? 6 : 5;
+        const activeRowIdx = state.guesses.length;
+
+        for (let r = 0; r < totalRows; r++) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'flex items-center justify-center gap-1.5';
+
+            for (let c = 0; c < len; c++) {
+                const tile = document.createElement('div');
+                tile.className = `lingo-tile ${sizeClass}`;
+
+                if (r < state.guesses.length) {
+                    const g = state.guesses[r];
+                    const ch = g.word[c];
+                    const st = g.statuses[c];
+                    if (st === 'invalid') {
+                        tile.classList.add('tile-invalid-red');
+                        tile.textContent = ch;
+                    } else if (st === 'correct') {
+                        tile.classList.add('tile-correct');
+                        tile.textContent = ch;
+                    } else if (st === 'present') {
+                        tile.classList.add('tile-present');
+                        const circle = document.createElement('div');
+                        circle.className = 'yellow-circle';
+                        circle.textContent = ch;
+                        tile.appendChild(circle);
+                    } else {
+                        tile.classList.add('tile-absent');
+                        tile.textContent = ch;
+                    }
+                } else if (state.status === 'REVEAL' && r === activeRowIdx && state.revealedWord) {
+                    // Tur sonunda doğru cevabı kutuların içinde yeşil aç
+                    tile.classList.add('tile-correct');
+                    tile.textContent = state.revealedWord[c];
+                } else if (state.status === 'PLAYING' && r === activeRowIdx) {
+                    tile.classList.add(state.isSteal ? 'steal-row' : 'active-row');
+                    const typed = isMyTurn() ? localGuess[c] : (c === 0 ? state.knownCorrect[0] : null);
+                    const hint = state.knownCorrect[c];
+
+                    if (isMyTurn() && c === localGuess.length) {
+                        tile.classList.add('cursor-tile');
+                    }
+
+                    if (typed) {
+                        tile.textContent = typed;
+                        if (c === 0 && typed === state.knownCorrect[0]) {
+                            tile.classList.add('tile-correct');
+                        }
+                    } else if (hint) {
+                        if (c === 0) {
+                            tile.classList.add('tile-correct');
+                            tile.textContent = hint;
+                        } else {
+                            const ghost = document.createElement('div');
+                            ghost.className = 'ghost-green-hint';
+                            ghost.textContent = hint;
+                            tile.appendChild(ghost);
+                        }
+                    }
+                }
+
+                rowDiv.appendChild(tile);
+            }
+            board.appendChild(rowDiv);
+        }
+    }
+
+    /**
+     * ============================================================================
+     * 6. KLAVYE GİRİŞİ (EKRAN KLAVYESİ + FİZİKSEL KLAVYE)
+     * ============================================================================
+     */
+    function buildKeyboard() {
+        const kb = document.getElementById('game-keyboard');
+        kb.innerHTML = '';
+        KEYBOARD_ROWS.forEach(row => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'flex justify-center gap-1';
+            row.forEach(k => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                if (k === 'ENTER') {
+                    btn.textContent = 'GİR';
+                    btn.className = 'key-btn px-3 h-11 text-xs bg-gradient-to-b from-emerald-600 to-emerald-800 border-emerald-400';
+                } else if (k === 'BACK') {
+                    btn.textContent = '⌫';
+                    btn.className = 'key-btn px-3 h-11 text-sm bg-gradient-to-b from-slate-700 to-slate-900 border-slate-500';
+                } else {
+                    btn.textContent = k;
+                    btn.className = 'key-btn flex-1 max-w-[42px] h-11 text-sm';
+                }
+                btn.addEventListener('click', () => handleKey(k));
+                rowDiv.appendChild(btn);
+            });
+            kb.appendChild(rowDiv);
+        });
+    }
+
+    function handleKey(key) {
+        if (!isMyTurn() || !roomState) return;
+        const len = roomState.wordLength;
+
+        if (key === 'BACK') {
+            if (localGuess.length > 0) {
+                localGuess.pop();
+                beep(320, 'triangle', 0.06, 0.08);
+                renderMultiplayerBoard(roomState);
+            }
+            return;
+        }
+
+        if (key === 'ENTER') {
+            if (localGuess.length < len) {
+                beep(170, 'sawtooth', 0.15, 0.1);
+                return;
+            }
+            socket.emit('submit_guess', {
+                roomCode: roomState.roomCode,
+                guess: localGuess.join('')
+            });
+            return;
+        }
+
+        if (/^[A-ZÇĞİÖŞÜI]$/.test(key) && localGuess.length < len) {
+            localGuess.push(key);
+            beep(520, 'triangle', 0.05, 0.08);
+            renderMultiplayerBoard(roomState);
+        }
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (!isMyTurn()) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleKey('ENTER');
+            return;
+        }
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+            e.preventDefault();
+            handleKey('BACK');
+            return;
+        }
+
+        let ch = '';
+        if (e.key === 'i') ch = 'İ';
+        else if (e.key === 'ı') ch = 'I';
+        else ch = e.key.toLocaleUpperCase('tr-TR');
+
+        if (/^[A-ZÇĞİÖŞÜI]$/.test(ch)) {
+            e.preventDefault();
+            handleKey(ch);
+        }
+    });
+
+    // Başlangıç oturum kontrolü
+    window.addEventListener('DOMContentLoaded', async () => {
+        buildKeyboard();
+        if (!token) {
+            showScreen('auth');
+            return;
+        }
+        try {
+            const res = await fetch('/api/me', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            currentUser = data.user;
+            connectSocket();
+            showScreen('lobby');
+        } catch (e) {
+            localStorage.removeItem('lingo_token');
+            token = null;
+            showScreen('auth');
+        }
+    });
+})();
+</script>
+</body>
+</html>
