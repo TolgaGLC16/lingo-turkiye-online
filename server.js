@@ -1055,18 +1055,6 @@ async function finishMatch(room) {
         else if (p2.matchScore > p1.matchScore) room.winnerUsername = p2.username;
         else room.winnerUsername = 'BERABERE';
 
-        // Kazançları kalıcı veritabanı Kasasına kaydet
-        for (const p of room.players) {
-            const isWinner = room.winnerUsername === p.username;
-            const lower = p.username.trim().toLowerCase();
-            if (useMongo) {
-                const updated = await UserModel.findOneAndUpdate(
-                    { usernameLower: lower },
-                    {
-                        $inc: {
-                            totalScore: p.matchScore,
-                            wins: isWinner ? 1 : 0,
-                            gamesPlayed: 1
         // 1v1 Maç sonuçlarını kalıcı istatistiklere kaydet
         for (const p of room.players) {
             const isWinner = room.winnerUsername === p.username;
@@ -1316,29 +1304,6 @@ io.on('connection', (socket) => {
         }
     });
 
-    // Tek kişilik antrenman/final modu ödülünü kalıcı kasaya ekleme
-    socket.on('save_solo_score', async ({ earned } = {}) => {
-        const amount = Number(earned);
-        if (!amount || amount <= 0 || amount > 50000) return;
-        const lower = username.trim().toLowerCase();
-        if (useMongo) {
-            const updated = await UserModel.findOneAndUpdate(
-                { usernameLower: lower },
-                { $inc: { totalScore: amount } },
-                { new: true }
-            );
-            if (updated) {
-                socket.emit('profile_updated', {
-                    username: updated.username,
-                    totalScore: updated.totalScore,
-                    wins: updated.wins,
-                    gamesPlayed: updated.gamesPlayed
-                });
-            }
-        } else {
-            const user = memoryUsers.get(lower);
-            if (user) {
-                user.totalScore += amount;
     // Tek kişilik antrenman/final modu kelime ve hatalı tahmin istatistiklerini kaydetme
     socket.on('record_solo_event', async ({ solvedLen = 0, wrongCount = 0 } = {}) => {
         const cleanLen = [4, 5, 6, 7].includes(Number(solvedLen)) ? Number(solvedLen) : 0;
