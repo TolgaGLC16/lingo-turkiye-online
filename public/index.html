@@ -259,6 +259,12 @@
                         <div class="text-xs font-display font-extrabold text-emerald-400 uppercase tracking-wider mb-1">1. Seçenek</div>
                         <h2 class="font-display font-black text-xl text-white mb-3">ODA KUR</h2>
 
+                        <label class="block text-xs font-bold text-blue-200 mb-1">Oyun Formatı</label>
+                        <select id="create-game-mode" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-emerald-500/60 text-white text-xs font-bold">
+                            <option value="classic" selected>🎯 Klasik Düello (Kendi Kelimeni Bil + Çalma)</option>
+                            <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime • 15 Sn/Tahmin)</option>
+                        </select>
+
                         <label class="block text-xs font-bold text-blue-200 mb-1">Kelime Uzunluğu</label>
                         <select id="create-word-len" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
                             <option value="4">4 Harfli Kelimeler</option>
@@ -270,9 +276,9 @@
 
                         <label class="block text-xs font-bold text-blue-200 mb-1">Toplam Tur Sayısı</label>
                         <select id="create-total-rounds" class="w-full mb-4 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
-                            <option value="4">4 Tur (Kısa Maç - Kişi Başı 2 Kelime)</option>
-                            <option value="6" selected>6 Tur (Standart - Kişi Başı 3 Kelime)</option>
-                            <option value="8">8 Tur (Uzun Maç - Kişi Başı 4 Kelime)</option>
+                            <option value="4">4 Tur (Kısa Maç)</option>
+                            <option value="6" selected>6 Tur (Standart Maç)</option>
+                            <option value="8">8 Tur (Uzun Maç)</option>
                         </select>
                     </div>
 
@@ -872,9 +878,10 @@
 
     document.getElementById('btn-create-room').addEventListener('click', () => {
         document.getElementById('lobby-error').classList.add('hidden');
+        const gameMode = document.getElementById('create-game-mode').value;
         const wordLengthMode = document.getElementById('create-word-len').value;
         const totalRounds = document.getElementById('create-total-rounds').value;
-        socket.emit('create_room', { wordLengthMode, totalRounds });
+        socket.emit('create_room', { gameMode, wordLengthMode, totalRounds });
     });
 
     document.getElementById('btn-join-room').addEventListener('click', () => {
@@ -994,7 +1001,7 @@
         // Durum bandı
         const banner = document.getElementById('game-banner');
         banner.textContent = state.bannerMsg;
-        if (state.isSteal && state.status === 'PLAYING') {
+        if ((state.isSteal || state.lockedToOnePlayer) && state.status === 'PLAYING') {
             banner.className = 'mt-2 py-1.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-display font-black text-xs sm:text-sm tracking-wide animate-pulse text-center';
         } else if (state.status === 'REVEAL') {
             banner.className = 'mt-2 py-1.5 px-3 rounded-xl bg-emerald-600 text-white font-display font-black text-xs sm:text-sm tracking-wide text-center';
@@ -1003,7 +1010,7 @@
         }
 
         // Yeni tur veya çalma geçişinde yerel yazım kutusunu sıfırla
-        const roundKey = `${state.roundsPlayed}_${state.activePlayerIndex}_${state.isSteal}_${state.guesses.length}`;
+        const roundKey = `${state.roundsPlayed}_${state.activePlayerIndex}_${state.isSteal}_${state.lockedToOnePlayer}_${state.guesses.length}`;
         if (roundKey !== lastRoundKey) {
             lastRoundKey = roundKey;
             localGuess = state.knownCorrect && state.knownCorrect[0] ? [state.knownCorrect[0]] : [];
@@ -1341,6 +1348,7 @@
                     }
                 }
             } else if (soloState.currentRow + 1 >= 5) {
+                // 5 hak dolup kelime bulunamadığında (fail olduğunda) yalnızca 1 hatalı tahmin kaydedilir
                 if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
                 soloState.roundOver = true;
                 soloState.isRevealing = true;
@@ -1356,7 +1364,6 @@
                     }
                 }, 1700);
             } else {
-                if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
                 beep(520, 'sine', 0.1, 0.1);
                 soloState.currentRow++;
                 soloState.currentGuess = [soloState.targetWord[0]];
