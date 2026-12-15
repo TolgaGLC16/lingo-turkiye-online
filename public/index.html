@@ -398,7 +398,20 @@
             </button>
         </div>
 
-        <div id="solo-keyboard" class="flex flex-col gap-1.5"></div>
+        <!-- Mobil Cihaz Klavyesi İçin Hızlı İşlem Çubuğu -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="btn-solo-focus-kb" type="button" class="px-3 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs flex items-center gap-1.5">
+                ⌨️ Klavyeyi Aç
+            </button>
+            <div class="flex items-center gap-2">
+                <button id="btn-solo-back" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-xs">
+                    ⌫ SİL
+                </button>
+                <button id="btn-solo-enter" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-white font-display font-black text-xs shadow-lg">
+                    GİR ↵
+                </button>
+            </div>
+        </div>
     </section>
 
     <!-- ======================================================================== -->
@@ -451,16 +464,38 @@
             <div id="game-board" class="flex flex-col gap-1.5 p-2.5 sm:p-3.5 rounded-2xl bg-[#071233]/90 border-2 border-blue-700/60 shadow-2xl"></div>
         </div>
 
-        <!-- Alt Kontroller & Ekran Klavyesi -->
-        <div>
-            <div class="flex justify-end mb-1.5">
-                <button id="btn-leave-match" class="px-3 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-[11px] font-bold transition">
-                    Maçtan Ayrıl ✕
+        <!-- Alt Kontroller (Telefon Klavyesi ve Maçtan Ayrıl) -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="btn-leave-match" class="px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-xs font-bold transition">
+                Maçtan Ayrıl ✕
+            </button>
+
+            <div id="game-mobile-actions" class="flex items-center gap-1.5">
+                <button id="btn-game-focus-kb" type="button" class="px-3 py-2 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs">
+                    ⌨️ Klavye
+                </button>
+                <button id="btn-game-back" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-xs">
+                    ⌫
+                </button>
+                <button id="btn-game-enter" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-white font-display font-black text-xs shadow-lg">
+                    GİR ↵
                 </button>
             </div>
-            <div id="game-keyboard" class="flex flex-col gap-1.5"></div>
         </div>
     </section>
+
+    <!-- Telefon ve Tabletlerin Kendi Yerel Klavyesini Açan Görünmez Giriş Kutusu -->
+    <input
+        id="native-mobile-input"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        enterkeyhint="send"
+        aria-label="Kelime girişi"
+        class="fixed opacity-0 pointer-events-none w-px h-px -left-10 top-1/2"
+    />
 
     <!-- ======================================================================== -->
     <!-- MODAL: MAÇ SONU & KARŞILIKLI RÖVANŞ ONAY PENCERESİ                       -->
@@ -539,12 +574,6 @@
     let localGuess = [];
     let lastRenderedGuessCount = 0;
     let lastRoundKey = '';
-
-    const KEYBOARD_ROWS = [
-        ['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
-        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
-        ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
-    ];
 
     const SOLO_WORDS = {
         4: ["AÇIK", "ADIM", "AĞAÇ", "AİLE", "AKIL", "ALEV", "ALTI", "ANNE", "ARKA", "ATEŞ", "AYAK", "AYNA", "BABA", "BALO", "BATI", "BİNA", "BOYA", "CAMİ", "CEZA", "ÇATI", "ÇİLE", "DANS", "DEDE", "DERE", "DERS", "DOĞA", "DOST", "DÖRT", "ELMA", "EMEK", "ESKİ", "EVET", "FARE", "FİLM", "FUAR", "GECE", "GEMİ", "GENÇ", "HALI", "HAVA", "IŞIK", "İLAÇ", "İMZA", "İNCE", "İPEK", "KALE", "KALP", "KAPI", "KARA", "KART", "KASA", "KEDİ", "KENT", "KİRA", "KOKU", "KOVA", "KRAL", "KULE", "KUTU", "KUZU", "LALE", "LİRA", "MASA", "MAVİ", "MİDE", "MODA", "MÜZE", "NANE", "NOTA", "OCAK", "ODUN", "OKUL", "OLAY", "ONUR", "ORDU", "OTEL", "OYUN", "ÖDEV", "ÖDÜL", "ÖMÜR", "ÖYKÜ", "PARA", "PARK", "PERİ", "PİDE", "PLAN", "PUAN", "RENK", "RÜYA", "SAAT", "SARI", "SAYI", "SEVG", "SIRA", "SOBA", "SORU", "SPOR", "ŞAKA", "ŞANS", "ŞİİR", "TAZE", "TREN", "TÜRK", "UÇAK", "UMUT", "UZAY", "ÜLKE", "ÜZÜM", "VADİ", "VAZO", "YAPI", "YAZI", "YENİ", "YUVA", "ZEKA"],
@@ -879,9 +908,12 @@
         // Klavye kilidi
         const canType = isMyTurn();
         document.getElementById('spectator-lock-notice').classList.toggle('hidden', canType || state.status !== 'PLAYING');
-        document.querySelectorAll('#game-keyboard button').forEach(btn => {
-            btn.disabled = !canType;
-        });
+        document.getElementById('game-mobile-actions').classList.toggle('opacity-40', !canType);
+        document.getElementById('game-mobile-actions').classList.toggle('pointer-events-none', !canType);
+
+        if (canType) {
+            focusNativeKeyboard();
+        }
 
         renderMultiplayerBoard(state);
 
@@ -1058,8 +1090,8 @@
 
         document.getElementById('btn-solo-next-footer').classList.add('hidden');
         document.getElementById('solo-decision-overlay').classList.add('hidden');
-        updateSoloKeyboardColors();
         renderSoloBoard();
+        focusNativeKeyboard();
     }
 
     function startSoloClassic() {
@@ -1134,15 +1166,7 @@
     }
 
     function updateSoloKeyboardColors() {
-        document.querySelectorAll('#solo-keyboard button[data-key]').forEach(btn => {
-            const k = btn.dataset.key;
-            if (k === 'ENTER' || k === 'BACK') return;
-            btn.classList.remove('key-correct', 'key-present', 'key-absent');
-            const st = soloState.keyStatuses[k];
-            if (st === 'correct') btn.classList.add('key-correct');
-            else if (st === 'present') btn.classList.add('key-present');
-            else if (st === 'absent') btn.classList.add('key-absent');
-        });
+        // Özel ekran klavyesi kaldırıldığı için renk güncellemesi gerekmiyor
     }
 
     function handleSoloKey(key) {
@@ -1422,40 +1446,93 @@
 
     /**
      * ============================================================================
-     * 7. KLAVYE GİRİŞİ (EKRAN KLAVYESİ + FİZİKSEL KLAVYE)
+     * 7. FİZİKSEL KLAVYE & TELEFON YEREL KLAVYESİ (NATIVE INPUT) YÖNETİMİ
      * ============================================================================
      */
-    function buildKeyboardForContainer(containerId, keyHandler) {
-        const kb = document.getElementById(containerId);
-        kb.innerHTML = '';
-        KEYBOARD_ROWS.forEach(row => {
-            const rowDiv = document.createElement('div');
-            rowDiv.className = 'flex justify-center gap-1';
-            row.forEach(k => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.dataset.key = k;
-                if (k === 'ENTER') {
-                    btn.textContent = 'GİR';
-                    btn.className = 'key-btn px-3 h-11 text-xs bg-gradient-to-b from-emerald-600 to-emerald-800 border-emerald-400';
-                } else if (k === 'BACK') {
-                    btn.textContent = '⌫';
-                    btn.className = 'key-btn px-3 h-11 text-sm bg-gradient-to-b from-slate-700 to-slate-900 border-slate-500';
-                } else {
-                    btn.textContent = k;
-                    btn.className = 'key-btn flex-1 max-w-[42px] h-11 text-sm';
-                }
-                btn.addEventListener('click', () => keyHandler(k));
-                rowDiv.appendChild(btn);
-            });
-            kb.appendChild(rowDiv);
-        });
+    const nativeMobileInput = document.getElementById('native-mobile-input');
+
+    function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+               (navigator.maxTouchPoints && navigator.maxTouchPoints > 1);
     }
 
-    function buildKeyboard() {
-        buildKeyboardForContainer('game-keyboard', handleKey);
-        buildKeyboardForContainer('solo-keyboard', handleSoloKey);
+    function focusNativeKeyboard() {
+        if (!isMobileDevice()) return;
+        if (activeScreen === 'solo' || (activeScreen === 'game' && isMyTurn())) {
+            nativeMobileInput.value = '';
+            nativeMobileInput.focus({ preventScroll: true });
+        }
     }
+
+    function normalizeTurkishChar(rawChar) {
+        if (!rawChar) return '';
+        if (rawChar === 'i') return 'İ';
+        if (rawChar === 'ı') return 'I';
+        const upper = rawChar.toLocaleUpperCase('tr-TR');
+        return /^[A-ZÇĞİÖŞÜI]$/.test(upper) ? upper : '';
+    }
+
+    function dispatchGameInput(key) {
+        const isSolo = activeScreen === 'solo';
+        if (!isSolo && !isMyTurn()) return;
+
+        if (key === 'ENTER') {
+            if (isSolo && soloState.mode === 'classic' && soloState.roundOver && !soloState.isRevealing) {
+                startSoloClassic();
+            } else {
+                isSolo ? handleSoloKey('ENTER') : handleKey('ENTER');
+            }
+            return;
+        }
+        if (key === 'BACK') {
+            isSolo ? handleSoloKey('BACK') : handleKey('BACK');
+            return;
+        }
+        const validChar = normalizeTurkishChar(key);
+        if (validChar) {
+            isSolo ? handleSoloKey(validChar) : handleKey(validChar);
+        }
+    }
+
+    // Tahtaya dokunulduğunda telefondaki yerel klavyeyi aç
+    document.getElementById('game-board').addEventListener('click', focusNativeKeyboard);
+    document.getElementById('solo-board').addEventListener('click', focusNativeKeyboard);
+    document.getElementById('btn-solo-focus-kb').addEventListener('click', () => {
+        nativeMobileInput.value = '';
+        nativeMobileInput.focus({ preventScroll: true });
+    });
+    document.getElementById('btn-game-focus-kb').addEventListener('click', () => {
+        nativeMobileInput.value = '';
+        nativeMobileInput.focus({ preventScroll: true });
+    });
+
+    // Alt kontrol çubuğundaki Sil ve Gir butonları
+    document.getElementById('btn-solo-back').addEventListener('click', () => dispatchGameInput('BACK'));
+    document.getElementById('btn-solo-enter').addEventListener('click', () => dispatchGameInput('ENTER'));
+    document.getElementById('btn-game-back').addEventListener('click', () => dispatchGameInput('BACK'));
+    document.getElementById('btn-game-enter').addEventListener('click', () => dispatchGameInput('ENTER'));
+
+    // Android / iOS yerel klavye girişlerini yakala (Gboard / iOS klavye uyumlu)
+    nativeMobileInput.addEventListener('input', () => {
+        const val = nativeMobileInput.value;
+        if (!val) return;
+        for (const ch of val) {
+            dispatchGameInput(ch);
+        }
+        nativeMobileInput.value = '';
+    });
+
+    nativeMobileInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            nativeMobileInput.value = '';
+            dispatchGameInput('ENTER');
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+            e.preventDefault();
+            nativeMobileInput.value = '';
+            dispatchGameInput('BACK');
+        }
+    });
 
     function handleKey(key) {
         if (!isMyTurn() || !roomState) return;
@@ -1489,40 +1566,32 @@
         }
     }
 
+    // Fiziksel bilgisayar klavyesi desteği
     window.addEventListener('keydown', (e) => {
+        if (e.target === nativeMobileInput) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        const isSolo = activeScreen === 'solo';
-        if (!isSolo && !isMyTurn()) return;
 
         if (e.key === 'Enter') {
             e.preventDefault();
-            if (isSolo && soloState.mode === 'classic' && soloState.roundOver && !soloState.isRevealing) {
-                startSoloClassic();
-            } else {
-                isSolo ? handleSoloKey('ENTER') : handleKey('ENTER');
-            }
+            dispatchGameInput('ENTER');
             return;
         }
         if (e.key === 'Backspace' || e.key === 'Delete') {
             e.preventDefault();
-            isSolo ? handleSoloKey('BACK') : handleKey('BACK');
+            dispatchGameInput('BACK');
             return;
         }
 
-        let ch = '';
-        if (e.key === 'i') ch = 'İ';
-        else if (e.key === 'ı') ch = 'I';
-        else ch = e.key.toLocaleUpperCase('tr-TR');
-
-        if (/^[A-ZÇĞİÖŞÜI]$/.test(ch)) {
+        const ch = normalizeTurkishChar(e.key);
+        if (ch) {
             e.preventDefault();
-            isSolo ? handleSoloKey(ch) : handleKey(ch);
+            dispatchGameInput(ch);
         }
     });
 
     // Başlangıç oturum kontrolü
     window.addEventListener('DOMContentLoaded', async () => {
-        buildKeyboard();
         if (!token) {
             showScreen('auth');
             return;
