@@ -317,7 +317,7 @@
     <!-- ======================================================================== -->
     <!-- EKRAN 2.5: TEK KİŞİLİK MOD (KLASİK + 120 SN FİNAL ETABI)                 -->
     <!-- ======================================================================== -->
-    <section id="screen-solo" class="hidden flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto px-2 pb-2">
+    <section id="screen-solo" class="hidden flex-1 flex flex-col justify-start pt-1 sm:pt-3 max-w-2xl w-full mx-auto px-2 pb-4">
         <div>
             <!-- Üst Bar: Lobiye Dön & Mod Seçici -->
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -372,7 +372,7 @@
         </div>
 
         <!-- Tahta ve Final Başlat / Basamak Karar Katmanları -->
-        <div class="flex-1 flex flex-col items-center justify-center my-2 relative">
+        <div id="solo-board-area" class="flex flex-col items-center justify-center my-2 sm:my-5 relative scroll-mt-3">
             <div id="solo-final-start-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-3 bg-[#040a1c]/88 rounded-2xl">
                 <div class="bg-gradient-to-b from-[#132d73] to-[#081538] border-2 border-amber-400 rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl">
                     <div class="text-xs font-display font-extrabold text-amber-300 mb-1">⏱️ 120 SANİYE FİNAL ETABI</div>
@@ -399,7 +399,7 @@
         </div>
 
         <!-- Mobil Cihaz Klavyesi İçin Hızlı İşlem Çubuğu -->
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <div id="solo-mobile-actions" class="flex items-center justify-between gap-2 pt-1 max-w-md w-full mx-auto">
             <button id="btn-solo-focus-kb" type="button" class="px-3 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs flex items-center gap-1.5">
                 ⌨️ Klavyeyi Aç
             </button>
@@ -417,7 +417,7 @@
     <!-- ======================================================================== -->
     <!-- EKRAN 3: CANLI 2 KİŞİLİK YARIŞMA ARENASI                                 -->
     <!-- ======================================================================== -->
-    <section id="screen-game" class="hidden flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto px-2 pb-2">
+    <section id="screen-game" class="hidden flex-1 flex flex-col justify-start pt-1 sm:pt-3 max-w-2xl w-full mx-auto px-2 pb-4">
         <!-- Rakip & Skor Tablosu -->
         <div class="bg-[#071233]/90 border border-blue-700/70 rounded-2xl p-2.5 shadow-lg">
             <div class="flex items-center justify-between gap-2">
@@ -456,16 +456,16 @@
         </div>
 
         <!-- Oyun Tahtası ve İzleyici Kilidi -->
-        <div class="flex-1 flex flex-col items-center justify-center my-2 relative">
+        <div id="game-board-area" class="flex flex-col items-center justify-center my-2 sm:my-5 relative scroll-mt-3">
             <div id="spectator-lock-notice" class="hidden mb-2 px-3 py-1 rounded-full bg-blue-950/90 border border-blue-700/70 text-[11px] font-bold text-blue-200">
                 👀 Sıra rakibinde — canlı olarak izliyorsun
             </div>
 
-            <div id="game-board" class="flex flex-col gap-1.5 p-2.5 sm:p-3.5 rounded-2xl bg-[#071233]/90 border-2 border-blue-700/60 shadow-2xl"></div>
+            <div id="game-board" class="flex flex-col gap-1.5 sm:gap-2 p-2.5 sm:p-4 rounded-2xl bg-[#071233]/90 border-2 border-blue-700/60 shadow-2xl"></div>
         </div>
 
         <!-- Alt Kontroller (Telefon Klavyesi ve Maçtan Ayrıl) -->
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex items-center justify-between gap-2 pt-1 max-w-md w-full mx-auto">
             <button id="btn-leave-match" class="px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-xs font-bold transition">
                 Maçtan Ayrıl ✕
             </button>
@@ -494,7 +494,7 @@
         spellcheck="false"
         enterkeyhint="send"
         aria-label="Kelime girişi"
-        class="fixed opacity-0 pointer-events-none w-px h-px -left-10 top-1/2"
+        class="fixed opacity-0 pointer-events-none w-px h-px left-1/2 top-1/3"
     />
 
     <!-- ======================================================================== -->
@@ -953,10 +953,10 @@
     }
 
     function getAdaptiveTileSize(len) {
-        if (len <= 4) return 'w-14 h-14 sm:w-16 sm:h-16 text-2xl sm:text-3xl';
-        if (len === 5) return 'w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl';
-        if (len === 6) return 'w-11 h-11 sm:w-12 sm:h-12 text-lg sm:text-xl';
-        return 'w-9 h-10 sm:w-11 sm:h-12 text-base sm:text-lg';
+        if (len <= 4) return 'w-14 h-14 sm:w-[74px] sm:h-[74px] text-2xl sm:text-4xl';
+        if (len === 5) return 'w-12 h-12 sm:w-16 sm:h-16 text-xl sm:text-3xl';
+        if (len === 6) return 'w-11 h-11 sm:w-14 sm:h-14 text-lg sm:text-2xl';
+        return 'w-9 h-10 sm:w-13 sm:h-13 text-base sm:text-xl';
     }
 
     function renderMultiplayerBoard(state) {
@@ -1456,12 +1456,43 @@
                (navigator.maxTouchPoints && navigator.maxTouchPoints > 1);
     }
 
+    function scrollBoardIntoClearView() {
+        if (!isMobileDevice()) return;
+        const targetId = activeScreen === 'solo' ? 'solo-mobile-actions' : 'game-board-area';
+        const el = document.getElementById(targetId);
+        if (!el) return;
+
+        // Klavye açılırken görünür alan yüksekliğini hesaplayıp tahtayı klavyenin üstünde tut
+        const vv = window.visualViewport;
+        if (vv) {
+            const rect = el.getBoundingClientRect();
+            const safeBottom = vv.height - 12;
+            if (rect.bottom > safeBottom) {
+                window.scrollBy({ top: rect.bottom - safeBottom, behavior: 'smooth' });
+            } else if (rect.top < 8) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        } else {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
     function focusNativeKeyboard() {
         if (!isMobileDevice()) return;
         if (activeScreen === 'solo' || (activeScreen === 'game' && isMyTurn())) {
             nativeMobileInput.value = '';
             nativeMobileInput.focus({ preventScroll: true });
+            setTimeout(scrollBoardIntoClearView, 120);
+            setTimeout(scrollBoardIntoClearView, 350);
         }
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+            if (document.activeElement === nativeMobileInput) {
+                scrollBoardIntoClearView();
+            }
+        });
     }
 
     function normalizeTurkishChar(rawChar) {
@@ -1500,10 +1531,14 @@
     document.getElementById('btn-solo-focus-kb').addEventListener('click', () => {
         nativeMobileInput.value = '';
         nativeMobileInput.focus({ preventScroll: true });
+        setTimeout(scrollBoardIntoClearView, 120);
+        setTimeout(scrollBoardIntoClearView, 350);
     });
     document.getElementById('btn-game-focus-kb').addEventListener('click', () => {
         nativeMobileInput.value = '';
         nativeMobileInput.focus({ preventScroll: true });
+        setTimeout(scrollBoardIntoClearView, 120);
+        setTimeout(scrollBoardIntoClearView, 350);
     });
 
     // Alt kontrol çubuğundaki Sil ve Gir butonları
