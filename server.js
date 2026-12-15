@@ -1248,6 +1248,40 @@ io.on('connection', (socket) => {
         socket.emit('room_joined', { roomCode });
         broadcastRoomState(room);
     });
+
+    // 2. ODAYA KATIL (6 Haneli Kod ile Rakip Bağlantısı)
+    socket.on('join_room', ({ roomCode } = {}) => {
+        const cleanCode = String(roomCode || '').trim();
+        const room = rooms.get(cleanCode);
+
+        if (!room) {
+            socket.emit('room_error', 'Bu koda sahip aktif bir oda bulunamadı.');
+            return;
+        }
+        if (room.players.length >= 2) {
+            socket.emit('room_error', 'Bu oda zaten dolu (2/2 oyuncu).');
+            return;
+        }
+        if (room.players.some(p => p.username.toLowerCase() === username.toLowerCase())) {
+            socket.emit('room_error', 'Kendi kurduğun odaya ikinci kez katılamazsın.');
+            return;
+        }
+
+        room.players.push({
+            socketId: socket.id,
+            username,
+            matchScore: 0,
+            connected: true
+        });
+
+        socket.join(cleanCode);
+        socket.currentRoomCode = cleanCode;
+        socket.emit('room_joined', { roomCode: cleanCode });
+
+        // İki oyuncu tamamlandığında maçı 1. oyuncuyla başlat
+        startTurn(room, 0, false);
+    });
+
     // 3. TAHMİN GÖNDER (NORMAL SIRA, SIRAYLA ORTAK KELİME VE ÇALMA HAKKI)
     socket.on('submit_guess', async ({ roomCode, guess } = {}) => {
         const room = rooms.get(String(roomCode || '').trim());
