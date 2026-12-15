@@ -263,23 +263,34 @@
                         <select id="create-game-mode" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-emerald-500/60 text-white text-xs font-bold">
                             <option value="classic" selected>🎯 Klasik Düello (Kendi Kelimeni Bil + Çalma)</option>
                             <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime • 15 Sn/Tahmin)</option>
+                            <option value="tournament">🏆 Turnuva Modu (TV Formatı • 4 Etap)</option>
                         </select>
 
-                        <label class="block text-xs font-bold text-blue-200 mb-1">Kelime Uzunluğu</label>
-                        <select id="create-word-len" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
-                            <option value="4">4 Harfli Kelimeler</option>
-                            <option value="5" selected>5 Harfli Kelimeler</option>
-                            <option value="6">6 Harfli Kelimeler</option>
-                            <option value="7">7 Harfli Kelimeler</option>
-                            <option value="mix">Karışık (4 - 5 - 6 - 7 Harf)</option>
-                        </select>
+                        <div id="classic-shared-options">
+                            <label class="block text-xs font-bold text-blue-200 mb-1">Kelime Uzunluğu</label>
+                            <select id="create-word-len" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
+                                <option value="4">4 Harfli Kelimeler</option>
+                                <option value="5" selected>5 Harfli Kelimeler</option>
+                                <option value="6">6 Harfli Kelimeler</option>
+                                <option value="7">7 Harfli Kelimeler</option>
+                                <option value="mix">Karışık (4 - 5 - 6 - 7 Harf)</option>
+                            </select>
 
-                        <label class="block text-xs font-bold text-blue-200 mb-1">Toplam Tur Sayısı</label>
-                        <select id="create-total-rounds" class="w-full mb-4 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
-                            <option value="4">4 Tur (Kısa Maç)</option>
-                            <option value="6" selected>6 Tur (Standart Maç)</option>
-                            <option value="8">8 Tur (Uzun Maç)</option>
-                        </select>
+                            <label class="block text-xs font-bold text-blue-200 mb-1">Toplam Tur Sayısı</label>
+                            <select id="create-total-rounds" class="w-full mb-4 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
+                                <option value="4">4 Tur (Kısa Maç)</option>
+                                <option value="6" selected>6 Tur (Standart Maç)</option>
+                                <option value="8">8 Tur (Uzun Maç)</option>
+                            </select>
+                        </div>
+
+                        <div id="tournament-info-box" class="hidden mb-4 p-3 rounded-2xl bg-[#060f2b] border border-amber-400/50 text-[11px] text-blue-100 space-y-1">
+                            <div class="font-display font-extrabold text-amber-400">📺 TELEVİZYON TURNUVA AKIŞI:</div>
+                            <div>• <strong>1. Etap:</strong> 3'er adet 4 harfli (Çalma Yok • 1.000 ₺)</div>
+                            <div>• <strong>2. Etap:</strong> 3'er adet 5 harfli (Çalma Var • 2.000 ₺)</div>
+                            <div>• <strong>3. Etap:</strong> 4 ortak 5 harfli (3.000 ₺ → 1.000 ₺)</div>
+                            <div>• <strong>4. Etap:</strong> 4 ortak 6 harfli (3.000 ₺ → 1.000 ₺)</div>
+                        </div>
                     </div>
 
                     <button id="btn-create-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-sm shadow-lg border-b-4 border-emerald-800 transition">
@@ -876,6 +887,12 @@
         document.getElementById('lobby-error').classList.add('hidden');
     }
 
+    document.getElementById('create-game-mode').addEventListener('change', (e) => {
+        const isTournament = e.target.value === 'tournament';
+        document.getElementById('classic-shared-options').classList.toggle('hidden', isTournament);
+        document.getElementById('tournament-info-box').classList.toggle('hidden', !isTournament);
+    });
+
     document.getElementById('btn-create-room').addEventListener('click', () => {
         document.getElementById('lobby-error').classList.add('hidden');
         const gameMode = document.getElementById('create-game-mode').value;
@@ -977,13 +994,17 @@
         const p0 = state.players[0] || { username: '-', matchScore: 0 };
         const p1 = state.players[1] || { username: '-', matchScore: 0 };
         document.getElementById('p0-name').textContent = p0.username;
-        document.getElementById('p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} Puan`;
+        document.getElementById('p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} ₺`;
         document.getElementById('p1-name').textContent = p1.username;
-        document.getElementById('p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} Puan`;
+        document.getElementById('p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} ₺`;
 
-        document.getElementById('game-round-label').textContent = `TUR ${Math.min(state.roundsPlayed + 1, state.totalRounds)}/${state.totalRounds}`;
+        document.getElementById('game-round-label').textContent = state.gameMode === 'tournament'
+            ? `SORU ${Math.min(state.roundsPlayed + 1, state.totalRounds)}/${state.totalRounds}`
+            : `TUR ${Math.min(state.roundsPlayed + 1, state.totalRounds)}/${state.totalRounds}`;
         document.getElementById('game-timer-box').textContent = state.turnTimeLeft;
-        document.getElementById('game-room-tag').textContent = `ODA: ${state.roomCode}`;
+        document.getElementById('game-room-tag').textContent = state.currentQuestionPrize
+            ? `ÖDÜL: ${state.currentQuestionPrize.toLocaleString('tr-TR')} ₺`
+            : `ODA: ${state.roomCode}`;
 
         // Aktif oyuncu vurgusu
         const p0Card = document.getElementById('p0-card');
@@ -1042,9 +1063,9 @@
             document.getElementById('over-winner-title').textContent =
                 state.winnerUsername === 'BERABERE' ? '🤝 BERABERE!' : `🏆 KAZANAN: ${state.winnerUsername}`;
             document.getElementById('over-p0-name').textContent = p0.username;
-            document.getElementById('over-p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} Puan`;
+            document.getElementById('over-p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} ₺`;
             document.getElementById('over-p1-name').textContent = p1.username;
-            document.getElementById('over-p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} Puan`;
+            document.getElementById('over-p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} ₺`;
 
             const rematchBox = document.getElementById('rematch-status-box');
             const rematchText = document.getElementById('rematch-status-text');

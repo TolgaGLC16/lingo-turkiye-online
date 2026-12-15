@@ -732,6 +732,62 @@ async function loadExtendedDictionary() {
 
 const STEP_PRIZES = { 4: 1000, 5: 2000, 6: 3500, 7: 5000 };
 
+// Televizyon Formatı Turnuva Modu 20 Soruluk Etap Akışı
+function buildTournamentSchedule(starterIndex) {
+    const opp = 1 - starterIndex;
+    const steps = [];
+
+    // 1. Etap: 4 Harfli, 3'er kelime (Toplam 6 soru) — Çalma YOK, 1.000 ₺
+    for (let i = 0; i < 6; i++) {
+        steps.push({
+            stage: 1,
+            stageTitle: '1. ETAP • 4 HARF (ÇALMA YOK)',
+            type: 'solo_no_steal',
+            wordLength: 4,
+            playerIndex: i % 2 === 0 ? starterIndex : opp,
+            basePrize: 1000
+        });
+    }
+
+    // 2. Etap: 5 Harfli, 3'er kelime (Toplam 6 soru) — Çalma VAR, 2.000 ₺
+    for (let i = 0; i < 6; i++) {
+        steps.push({
+            stage: 2,
+            stageTitle: '2. ETAP • 5 HARF (ÇALMALI)',
+            type: 'solo_steal',
+            wordLength: 5,
+            playerIndex: i % 2 === 0 ? starterIndex : opp,
+            basePrize: 2000
+        });
+    }
+
+    // 3. Etap: 4 adet ortak 5 harfli kelime — 3.000 ₺'den 500'er azalan ödül
+    for (let i = 0; i < 4; i++) {
+        steps.push({
+            stage: 3,
+            stageTitle: '3. ETAP • ORTAK 5 HARF',
+            type: 'shared_decay',
+            wordLength: 5,
+            playerIndex: i % 2 === 0 ? starterIndex : opp,
+            basePrize: 3000
+        });
+    }
+
+    // 4. Etap: 4 adet ortak 6 harfli kelime — 3.000 ₺'den 500'er azalan ödül
+    for (let i = 0; i < 4; i++) {
+        steps.push({
+            stage: 4,
+            stageTitle: '4. ETAP • FİNAL 6 HARF',
+            type: 'shared_decay',
+            wordLength: 6,
+            playerIndex: i % 2 === 0 ? starterIndex : opp,
+            basePrize: 3000
+        });
+    }
+
+    return steps;
+}
+
 /**
  * ============================================================================
  * 3. KİMLİK DOĞRULAMA API ENDPOINTLERİ (KAYIT & GİRİŞ)
@@ -912,10 +968,23 @@ function evaluateGuess(guess, target) {
 
 // İstemcilere gönderilecek güvenli oda verisi (GİZLİ KELİME ASLA GÖNDERİLMEZ!)
 function sanitizeRoomForClient(room) {
+    const currentStep = room.gameMode === 'tournament' && room.tournamentSchedule
+        ? room.tournamentSchedule[room.roundsPlayed] || null
+        : null;
+
+    let currentQuestionPrize = null;
+    if (currentStep) {
+        if (currentStep.type === 'shared_decay') {
+            currentQuestionPrize = Math.max(1000, 3000 - (room.guesses.length * 500));
+        } else {
+            currentQuestionPrize = currentStep.basePrize;
+        }
+    }
+
     return {
         roomCode: room.roomCode,
         status: room.status, // 'WAITING' | 'PLAYING' | 'REVEAL' | 'FINISHED'
-        gameMode: room.gameMode || 'classic', // 'classic' | 'shared'
+        gameMode: room.gameMode || 'classic', // 'classic' | 'shared' | 'tournament'
         wordLengthMode: room.wordLengthMode,
         totalRounds: room.totalRounds,
         roundsPlayed: room.roundsPlayed,
@@ -931,6 +1000,8 @@ function sanitizeRoomForClient(room) {
         bannerMsg: room.bannerMsg,
         revealedWord: room.status === 'REVEAL' ? room.secretWord : null,
         winnerUsername: room.winnerUsername || null,
+        tournamentStageTitle: currentStep ? currentStep.stageTitle : null,
+        currentQuestionPrize,
         players: room.players.map(p => ({
             username: p.username,
             matchScore: p.matchScore,
@@ -965,6 +1036,106 @@ function getNextRoundWordLength(room) {
 
 function startTurn(room, playerIndex, isSteal = false, customBanner = '') {
     clearRoomTimer(room);
+
+    // ========================================================================
+    // MOD 3: TELEVİZYON FORMATI TURNUVA MODU (4 ETAPLI 20 SORULUK YARIŞMA)
+    // ========================================================================
+    if (room.gameMode === 'tournament') {
+        if (!isSteal) {
+            if (room.roundsPlayed >= room.totalRounds) {
+                checkMatchEndOrOvertime(room);
+                return;
+            }
+
+            const step = room.tournamentSchedule[room.roundsPlayed];
+            const len = step.wordLength;
+
+            room.wordLength = len;
+            room.secretWord = pickWordForRoom(room, len);
+            room.guesses = [];
+            room.knownCorrect = new Array(len).fill(null);
+            room.knownCorrect[0] = room.secretWord[0];
+            room.activePlayerIndex = step.playerIndex;
+            room.isSteal = false;
+            room.lockedToOnePlayer = false;
+            room.status = 'PLAYING';
+
+            if (step.type === 'shared_decay') {
+                room.turnTimeLeft = 15;
+                room.bannerMsg = customBanner || `${step.stageTitle} • 1. DENEME (3.000 ₺): ${room.players[step.playerIndex].username}`;
+            } else {
+                room.turnTimeLeft = 45;
+                const stealInfo = step.type === 'solo_no_steal' ? 'Çalma Yok' : 'Çalma Var';
+                room.bannerMsg = customBanner || `${step.stageTitle} (${step.basePrize.toLocaleString('tr-TR')} ₺ • ${stealInfo}) — ${room.players[step.playerIndex].username}`;
+            }
+        } else {
+            const step = room.tournamentSchedule[room.roundsPlayed];
+            room.activePlayerIndex = playerIndex;
+            room.turnTimeLeft = 15;
+            room.status = 'PLAYING';
+
+            if (step.type === 'shared_decay') {
+                const attemptNo = room.guesses.length + 1;
+                const nextPrize = Math.max(1000, 3000 - (room.guesses.length * 500));
+                const lockTag = room.lockedToOnePlayer ? '🔒 KALAN HAKLAR: ' : '';
+                room.bannerMsg = customBanner || `${lockTag}${attemptNo}. DENEME (${nextPrize.toLocaleString('tr-TR')} ₺): ${room.players[playerIndex].username}`;
+            } else {
+                room.isSteal = true;
+                room.bannerMsg = customBanner || `⚡ ÇALMA HAKKI (${step.basePrize.toLocaleString('tr-TR')} ₺): ${room.players[playerIndex].username}!`;
+            }
+        }
+
+        broadcastRoomState(room);
+
+        room.timerId = setInterval(() => {
+            if (room.status !== 'PLAYING') return;
+            room.turnTimeLeft -= 1;
+            io.to(room.roomCode).emit('timer_tick', { timeLeft: room.turnTimeLeft });
+
+            if (room.turnTimeLeft <= 0) {
+                clearRoomTimer(room);
+                const step = room.tournamentSchedule[room.roundsPlayed];
+                const timedOutPlayer = room.players[room.activePlayerIndex];
+
+                if (timedOutPlayer) {
+                    recordPlayerStatEvent(timedOutPlayer.username, { wrongCount: 1 }).then(updated => {
+                        if (updated && timedOutPlayer.socketId) {
+                            io.to(timedOutPlayer.socketId).emit('profile_updated', updated);
+                        }
+                    });
+                }
+
+                if (step.type === 'solo_no_steal') {
+                    resolveRoundAndAdvance(room, false, null, '⏱️ SÜRE DOLDU! HAK GİTTİ, YENİ KELİME GELİYOR');
+                } else if (step.type === 'solo_steal') {
+                    if (!room.isSteal) {
+                        const opponentIdx = 1 - room.activePlayerIndex;
+                        startTurn(room, opponentIdx, true, `⏱️ SÜRE DOLDU! ÇALMA HAKKI (${step.basePrize.toLocaleString('tr-TR')} ₺): ${room.players[opponentIdx].username}`);
+                    } else {
+                        resolveRoundAndAdvance(room, false, null, '⏱️ ÇALMA SÜRESİ DOLDU!');
+                    }
+                } else if (step.type === 'shared_decay') {
+                    room.guesses.push({
+                        word: '⏱'.repeat(room.wordLength),
+                        statuses: new Array(room.wordLength).fill('invalid'),
+                        by: timedOutPlayer ? timedOutPlayer.username : ''
+                    });
+
+                    if (room.guesses.length >= 5) {
+                        resolveRoundAndAdvance(room, false, null, '⏱️ SÜRE DOLDU! KİMSE BİLEMEDİ');
+                    } else if (!room.lockedToOnePlayer) {
+                        room.lockedToOnePlayer = true;
+                        const opponentIdx = 1 - room.activePlayerIndex;
+                        const rem = 5 - room.guesses.length;
+                        startTurn(room, opponentIdx, true, `⏱️ SÜRE DOLDU! KALAN ${rem} HAK ${room.players[opponentIdx].username}'DE!`);
+                    } else {
+                        resolveRoundAndAdvance(room, false, null, `⏱️ ${timedOutPlayer ? timedOutPlayer.username : 'OYUNCU'} DA SÜREYİ AŞTI! TUR BİTTİ`);
+                    }
+                }
+            }
+        }, 1000);
+        return;
+    }
 
     // ========================================================================
     // MOD 2: SIRAYLA KAPIŞMA (ORTAK KELİME — HER TAHMİN 15 SANİYE)
@@ -1034,8 +1205,8 @@ function startTurn(room, playerIndex, isSteal = false, customBanner = '') {
                     const rem = 5 - room.guesses.length;
                     startTurn(room, opponentIdx, true, `⏱️ SÜRE DOLDU! KALAN ${rem} HAK ${room.players[opponentIdx].username}'DE!`);
                 } else {
-                    const rem = 5 - room.guesses.length;
-                    startTurn(room, room.activePlayerIndex, true, `⏱️ SÜRE DOLDU! KALAN ${rem} HAK: ${room.players[room.activePlayerIndex].username}`);
+                    // Rakip devraldıktan sonra onun da süresi dolduysa tüm kalan haklar yanar ve cevap direkt açılır
+                    resolveRoundAndAdvance(room, false, null, `⏱️ ${timedOutPlayer ? timedOutPlayer.username : 'OYUNCU'} DA SÜREYİ AŞTI! TUR BİTTİ`);
                 }
             }
         }, 1000);
@@ -1124,9 +1295,38 @@ function checkMatchEndOrOvertime(room) {
     const p2 = room.players[1];
     if (p1 && p2 && p1.matchScore === p2.matchScore) {
         room.isOvertime = true;
-        room.totalRounds += 2; // İki oyuncuya da 1'er eşit kelime daha ekle
         const nextNormalPlayerIndex = (room.matchStarterIndex + room.roundsPlayed) % 2;
-        startTurn(room, nextNormalPlayerIndex, false, `⚖️ EŞİTLİK BOZMA UZATMASI! SIRA: ${room.players[nextNormalPlayerIndex].username}`);
+
+        if (room.gameMode === 'tournament') {
+            const opp = 1 - nextNormalPlayerIndex;
+            room.tournamentSchedule.push(
+                {
+                    stage: 5,
+                    stageTitle: '🔥 UZATMA • ORTAK 6 HARF',
+                    type: 'shared_decay',
+                    wordLength: 6,
+                    playerIndex: nextNormalPlayerIndex,
+                    basePrize: 3000
+                },
+                {
+                    stage: 5,
+                    stageTitle: '🔥 UZATMA • ORTAK 6 HARF',
+                    type: 'shared_decay',
+                    wordLength: 6,
+                    playerIndex: opp,
+                    basePrize: 3000
+                }
+            );
+            room.totalRounds += 2;
+            startTurn(room, nextNormalPlayerIndex, false, '⚖️ EŞİTLİK BOZMA! 2 ORTAK 6 HARFLİ KELİME BAŞLADI');
+            return;
+        }
+
+        room.totalRounds += 2; // İki moda da (Klasik ve Sırayla Kapışma) 2 kelime daha uzatma ekle
+        const overtimeBanner = room.gameMode === 'shared'
+            ? `⚖️ BERABERLİK! 2 KELİMELİK UZATMA BAŞLADI`
+            : `⚖️ EŞİTLİK BOZMA UZATMASI! SIRA: ${room.players[nextNormalPlayerIndex].username}`;
+        startTurn(room, nextNormalPlayerIndex, false, overtimeBanner);
         return;
     }
     finishMatch(room);
@@ -1206,9 +1406,11 @@ io.on('connection', (socket) => {
     // 1. ODA KUR (6 Haneli Rastgele Oda Kodu)
     socket.on('create_room', ({ gameMode = 'classic', wordLengthMode = '5', totalRounds = 6 } = {}) => {
         const roomCode = generateRoomCode();
-        const validRounds = [4, 6, 8].includes(Number(totalRounds)) ? Number(totalRounds) : 6;
+        const validGameMode = ['classic', 'shared', 'tournament'].includes(String(gameMode)) ? String(gameMode) : 'classic';
+        const validRounds = validGameMode === 'tournament'
+            ? 20
+            : ([4, 6, 8].includes(Number(totalRounds)) ? Number(totalRounds) : 6);
         const validMode = ['4', '5', '6', '7', 'mix'].includes(String(wordLengthMode)) ? String(wordLengthMode) : '5';
-        const validGameMode = ['classic', 'shared'].includes(String(gameMode)) ? String(gameMode) : 'classic';
 
         const room = {
             roomCode,
@@ -1221,7 +1423,8 @@ io.on('connection', (socket) => {
             isOvertime: false,
             rematchRequestedBy: null,
             mixPairLengths: [],
-            wordLength: 5,
+            tournamentSchedule: validGameMode === 'tournament' ? buildTournamentSchedule(0) : null,
+            wordLength: validGameMode === 'tournament' ? 4 : 5,
             secretWord: '',
             usedWords: new Set(),
             activePlayerIndex: 0,
@@ -1295,6 +1498,184 @@ io.on('connection', (socket) => {
         if (word.length !== len) return;
 
         // ====================================================================
+        // TURNUVA MODU TAHMİN İŞLEME (4 ETAP TV FORMATI)
+        // ====================================================================
+        if (room.gameMode === 'tournament') {
+            const step = room.tournamentSchedule[room.roundsPlayed];
+
+            // 1. Etap: 4 Harfli — Çalma YOK, 1.000 ₺
+            if (step.type === 'solo_no_steal') {
+                if (!VALID_DICTIONARY[len].has(word)) {
+                    room.guesses.push({
+                        word,
+                        statuses: new Array(len).fill('invalid'),
+                        by: currentPlayer.username
+                    });
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    resolveRoundAndAdvance(room, false, null, '🚫 SÖZLÜK DIŞI! HAK GİTTİ, YENİ KELİME GELİYOR');
+                    return;
+                }
+
+                const statuses = evaluateGuess(word, room.secretWord);
+                statuses.forEach((st, idx) => {
+                    if (st === 'correct') room.knownCorrect[idx] = word[idx];
+                });
+
+                room.guesses.push({ word, statuses, by: currentPlayer.username });
+
+                if (statuses.every(s => s === 'correct')) {
+                    currentPlayer.matchScore += step.basePrize;
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { solvedLen: len });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    resolveRoundAndAdvance(
+                        room,
+                        true,
+                        currentPlayer.username,
+                        `🎉 ${currentPlayer.username} BİLDİ! (+${step.basePrize.toLocaleString('tr-TR')} ₺)`
+                    );
+                    return;
+                }
+
+                if (room.guesses.length >= 5) {
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    resolveRoundAndAdvance(room, false, null, '❌ 5 HAK DOLDU! ÇALMA YOK, YENİ KELİME GELİYOR');
+                } else {
+                    broadcastRoomState(room);
+                }
+                return;
+            }
+
+            // 2. Etap: 5 Harfli — Çalma VAR, 2.000 ₺
+            if (step.type === 'solo_steal') {
+                if (!VALID_DICTIONARY[len].has(word)) {
+                    room.guesses.push({
+                        word,
+                        statuses: new Array(len).fill('invalid'),
+                        by: currentPlayer.username
+                    });
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    if (!room.isSteal) {
+                        const opponentIdx = 1 - room.activePlayerIndex;
+                        startTurn(room, opponentIdx, true, `🚫 SÖZLÜK DIŞI! ÇALMA HAKKI (2.000 ₺): ${room.players[opponentIdx].username}`);
+                    } else {
+                        resolveRoundAndAdvance(room, false, null, '🚫 SÖZLÜK DIŞI KELİME! KİMSE BİLEMEDİ');
+                    }
+                    return;
+                }
+
+                const statuses = evaluateGuess(word, room.secretWord);
+                statuses.forEach((st, idx) => {
+                    if (st === 'correct') room.knownCorrect[idx] = word[idx];
+                });
+
+                room.guesses.push({ word, statuses, by: currentPlayer.username });
+
+                if (statuses.every(s => s === 'correct')) {
+                    currentPlayer.matchScore += step.basePrize;
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { solvedLen: len });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    const winLabel = room.isSteal
+                        ? `⚡ ${currentPlayer.username} KELİMEYİ ÇALDI! (+2.000 ₺)`
+                        : `🎉 ${currentPlayer.username} BİLDİ! (+2.000 ₺)`;
+                    resolveRoundAndAdvance(room, true, currentPlayer.username, winLabel);
+                    return;
+                }
+
+                if (!room.isSteal) {
+                    if (room.guesses.length >= 5) {
+                        const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                        if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                        const opponentIdx = 1 - room.activePlayerIndex;
+                        startTurn(room, opponentIdx, true, `⚡ 5 HAK DOLDU! ÇALMA HAKKI (2.000 ₺): ${room.players[opponentIdx].username}`);
+                    } else {
+                        broadcastRoomState(room);
+                    }
+                } else {
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    resolveRoundAndAdvance(room, false, null, '❌ ÇALMA TAHMİNİ YANLIŞ! TUR BİTTİ');
+                }
+                return;
+            }
+
+            // 3. ve 4. Etap: Ortak 5 & 6 Harfli Kelime — 3.000 ₺'den 500'er azalan ödül
+            if (step.type === 'shared_decay') {
+                if (!VALID_DICTIONARY[len].has(word)) {
+                    room.guesses.push({
+                        word,
+                        statuses: new Array(len).fill('invalid'),
+                        by: currentPlayer.username
+                    });
+
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    if (room.guesses.length >= 5) {
+                        resolveRoundAndAdvance(room, false, null, '🚫 SÖZLÜK DIŞI! 5 HAK BİTTİ, KİMSE BİLEMEDİ');
+                    } else if (!room.lockedToOnePlayer) {
+                        room.lockedToOnePlayer = true;
+                        const opponentIdx = 1 - room.activePlayerIndex;
+                        const rem = 5 - room.guesses.length;
+                        startTurn(room, opponentIdx, true, `🚫 SÖZLÜK DIŞI! KALAN ${rem} HAK ${room.players[opponentIdx].username}'DE!`);
+                    } else {
+                        resolveRoundAndAdvance(room, false, null, `🚫 ${currentPlayer.username} DE SÖZLÜK DIŞI YAZDI! TUR BİTTİ`);
+                    }
+                    return;
+                }
+
+                // Hangi denemede bilindiğine göre ödül: 1->3000, 2->2500, 3->2000, 4->1500, 5->1000
+                const currentAttemptPrize = Math.max(1000, 3000 - (room.guesses.length * 500));
+                const statuses = evaluateGuess(word, room.secretWord);
+                statuses.forEach((st, idx) => {
+                    if (st === 'correct') room.knownCorrect[idx] = word[idx];
+                });
+
+                room.guesses.push({ word, statuses, by: currentPlayer.username });
+
+                if (statuses.every(s => s === 'correct')) {
+                    currentPlayer.matchScore += currentAttemptPrize;
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { solvedLen: len });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    resolveRoundAndAdvance(
+                        room,
+                        true,
+                        currentPlayer.username,
+                        `🎉 ${currentPlayer.username} BİLDİ! (+${currentAttemptPrize.toLocaleString('tr-TR')} ₺)`
+                    );
+                    return;
+                }
+
+                if (room.guesses.length >= 5) {
+                    const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                    if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                    resolveRoundAndAdvance(room, false, null, '❌ 5 DENEME DOLDU! KİMSE BİLEMEDİ');
+                    return;
+                }
+
+                const nextPlayerIdx = room.lockedToOnePlayer ? room.activePlayerIndex : (1 - room.activePlayerIndex);
+                const nextAttempt = room.guesses.length + 1;
+                const nextPrize = Math.max(1000, 3000 - (room.guesses.length * 500));
+                const customMsg = room.lockedToOnePlayer
+                    ? `🔒 KALAN HAK (${nextAttempt}/5 • ${nextPrize.toLocaleString('tr-TR')} ₺) — ${room.players[nextPlayerIdx].username}`
+                    : `🔄 ${nextAttempt}. DENEME (${nextPrize.toLocaleString('tr-TR')} ₺): ${room.players[nextPlayerIdx].username}`;
+                startTurn(room, nextPlayerIdx, true, customMsg);
+                return;
+            }
+        }
+
+        // ====================================================================
         // ORTAK KELİME (SIRAYLA KAPIŞMA) MODU TAHMİN İŞLEME
         // ====================================================================
         if (room.gameMode === 'shared') {
@@ -1317,8 +1698,8 @@ io.on('connection', (socket) => {
                     const rem = 5 - room.guesses.length;
                     startTurn(room, opponentIdx, true, `🚫 SÖZLÜK DIŞI! KALAN ${rem} HAK ${room.players[opponentIdx].username}'DE!`);
                 } else {
-                    const rem = 5 - room.guesses.length;
-                    startTurn(room, room.activePlayerIndex, true, `🚫 SÖZLÜK DIŞI! KALAN ${rem} HAK: ${currentPlayer.username}`);
+                    // Rakip hakları devraldıktan sonra sözlük dışı kelime yazarsa onun da tüm hakları biter ve cevap açıklanır
+                    resolveRoundAndAdvance(room, false, null, `🚫 ${currentPlayer.username} DE SÖZLÜK DIŞI YAZDI! TUR BİTTİ`);
                 }
                 return;
             }
@@ -1452,7 +1833,12 @@ io.on('connection', (socket) => {
         if (room.rematchRequestedBy && room.rematchRequestedBy !== username) {
             room.matchStarterIndex = 1 - (room.matchStarterIndex || 0);
             room.roundsPlayed = 0;
-            room.totalRounds = room.totalRounds % 2 === 0 ? room.totalRounds : 6;
+            if (room.gameMode === 'tournament') {
+                room.tournamentSchedule = buildTournamentSchedule(room.matchStarterIndex);
+                room.totalRounds = 20;
+            } else {
+                room.totalRounds = room.totalRounds % 2 === 0 ? room.totalRounds : 6;
+            }
             room.isOvertime = false;
             room.rematchRequestedBy = null;
             room.mixPairLengths = [];
@@ -1474,7 +1860,12 @@ io.on('connection', (socket) => {
         if (accept) {
             room.matchStarterIndex = 1 - (room.matchStarterIndex || 0);
             room.roundsPlayed = 0;
-            room.totalRounds = room.totalRounds % 2 === 0 ? room.totalRounds : 6;
+            if (room.gameMode === 'tournament') {
+                room.tournamentSchedule = buildTournamentSchedule(room.matchStarterIndex);
+                room.totalRounds = 20;
+            } else {
+                room.totalRounds = room.totalRounds % 2 === 0 ? room.totalRounds : 6;
+            }
             room.isOvertime = false;
             room.rematchRequestedBy = null;
             room.mixPairLengths = [];
