@@ -43,13 +43,70 @@ const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true, trim: true },
     usernameLower: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
-    totalScore: { type: Number, default: 0 },
     wins: { type: Number, default: 0 },
     gamesPlayed: { type: Number, default: 0 },
+    wordsSolvedTotal: { type: Number, default: 0 },
+    wordsSolved4: { type: Number, default: 0 },
+    wordsSolved5: { type: Number, default: 0 },
+    wordsSolved6: { type: Number, default: 0 },
+    wordsSolved7: { type: Number, default: 0 },
+    wrongAttempts: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now }
 });
 
 const UserModel = mongoose.model('User', userSchema);
+
+function formatUserStats(user) {
+    const gamesPlayed = user.gamesPlayed || 0;
+    const wins = user.wins || 0;
+    const winRate = gamesPlayed > 0 ? Math.round((wins / gamesPlayed) * 100) : 0;
+    return {
+        username: user.username,
+        wins,
+        gamesPlayed,
+        winRate,
+        wordsSolvedTotal: user.wordsSolvedTotal || 0,
+        wordsSolved4: user.wordsSolved4 || 0,
+        wordsSolved5: user.wordsSolved5 || 0,
+        wordsSolved6: user.wordsSolved6 || 0,
+        wordsSolved7: user.wordsSolved7 || 0,
+        wrongAttempts: user.wrongAttempts || 0
+    };
+}
+
+async function recordPlayerStatEvent(username, { solvedLen = 0, wrongCount = 0 } = {}) {
+    if (!username || (!solvedLen && !wrongCount)) return null;
+    const lower = username.trim().toLowerCase();
+    const incObj = {};
+    if (solvedLen >= 4 && solvedLen <= 7) {
+        incObj.wordsSolvedTotal = 1;
+        incObj[`wordsSolved${solvedLen}`] = 1;
+    }
+    if (wrongCount > 0) {
+        incObj.wrongAttempts = wrongCount;
+    }
+
+    if (useMongo) {
+        const updated = await UserModel.findOneAndUpdate(
+            { usernameLower: lower },
+            { $inc: incObj },
+            { new: true }
+        );
+        return updated ? formatUserStats(updated) : null;
+    } else {
+        const user = memoryUsers.get(lower);
+        if (!user) return null;
+        if (incObj.wordsSolvedTotal) {
+            user.wordsSolvedTotal = (user.wordsSolvedTotal || 0) + 1;
+            const key = `wordsSolved${solvedLen}`;
+            user[key] = (user[key] || 0) + 1;
+        }
+        if (wrongCount > 0) {
+            user.wrongAttempts = (user.wrongAttempts || 0) + wrongCount;
+        }
+        return formatUserStats(user);
+    }
+}
 
 async function initDatabase() {
     if (!MONGODB_URI) {
@@ -710,18 +767,29 @@ app.post('/api/register', async (req, res) => {
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({
                 token,
-                user: { username: user.username, totalScore: user.totalScore, wins: user.wins, gamesPlayed: user.gamesPlayed }
+                user: formatUserStats(user)
             });
         } else {
             if (memoryUsers.has(lower)) {
                 return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
             }
-            const userObj = { username: cleanUser, passwordHash, totalScore: 0, wins: 0, gamesPlayed: 0 };
+            const userObj = {
+                username: cleanUser,
+                passwordHash,
+                wins: 0,
+                gamesPlayed: 0,
+                wordsSolvedTotal: 0,
+                wordsSolved4: 0,
+                wordsSolved5: 0,
+                wordsSolved6: 0,
+                wordsSolved7: 0,
+                wrongAttempts: 0
+            };
             memoryUsers.set(lower, userObj);
             const token = jwt.sign({ username: cleanUser }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({
                 token,
-                user: { username: userObj.username, totalScore: 0, wins: 0, gamesPlayed: 0 }
+                user: formatUserStats(userObj)
             });
         }
     } catch (err) {
@@ -746,7 +814,7 @@ app.post('/api/login', async (req, res) => {
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({
                 token,
-                user: { username: user.username, totalScore: user.totalScore, wins: user.wins, gamesPlayed: user.gamesPlayed }
+                user: formatUserStats(user)
             });
         } else {
             const user = memoryUsers.get(lower);
@@ -757,7 +825,7 @@ app.post('/api/login', async (req, res) => {
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({
                 token,
-                user: { username: user.username, totalScore: user.totalScore, wins: user.wins, gamesPlayed: user.gamesPlayed }
+                user: formatUserStats(user)
             });
         }
     } catch (err) {
@@ -776,13 +844,13 @@ app.get('/api/me', async (req, res) => {
             const user = await UserModel.findOne({ usernameLower: lower });
             if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
             return res.json({
-                user: { username: user.username, totalScore: user.totalScore, wins: user.wins, gamesPlayed: user.gamesPlayed }
+                user: formatUserStats(user)
             });
         } else {
             const user = memoryUsers.get(lower);
             if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
             return res.json({
-                user: { username: user.username, totalScore: user.totalScore, wins: user.wins, gamesPlayed: user.gamesPlayed }
+                user: formatUserStats(user)
             });
         }
     } catch (err) {
@@ -999,31 +1067,31 @@ async function finishMatch(room) {
                             totalScore: p.matchScore,
                             wins: isWinner ? 1 : 0,
                             gamesPlayed: 1
+        // 1v1 Maç sonuçlarını kalıcı istatistiklere kaydet
+        for (const p of room.players) {
+            const isWinner = room.winnerUsername === p.username;
+            const lower = p.username.trim().toLowerCase();
+            if (useMongo) {
+                const updated = await UserModel.findOneAndUpdate(
+                    { usernameLower: lower },
+                    {
+                        $inc: {
+                            wins: isWinner ? 1 : 0,
+                            gamesPlayed: 1
                         }
                     },
                     { new: true }
                 );
                 if (updated && p.socketId) {
-                    io.to(p.socketId).emit('profile_updated', {
-                        username: updated.username,
-                        totalScore: updated.totalScore,
-                        wins: updated.wins,
-                        gamesPlayed: updated.gamesPlayed
-                    });
+                    io.to(p.socketId).emit('profile_updated', formatUserStats(updated));
                 }
             } else {
                 const user = memoryUsers.get(lower);
                 if (user) {
-                    user.totalScore += p.matchScore;
-                    if (isWinner) user.wins += 1;
-                    user.gamesPlayed += 1;
+                    if (isWinner) user.wins = (user.wins || 0) + 1;
+                    user.gamesPlayed = (user.gamesPlayed || 0) + 1;
                     if (p.socketId) {
-                        io.to(p.socketId).emit('profile_updated', {
-                            username: user.username,
-                            totalScore: user.totalScore,
-                            wins: user.wins,
-                            gamesPlayed: user.gamesPlayed
-                        });
+                        io.to(p.socketId).emit('profile_updated', formatUserStats(user));
                     }
                 }
             }
@@ -1130,7 +1198,7 @@ io.on('connection', (socket) => {
     });
 
     // 3. TAHMİN GÖNDER (NORMAL SIRA VE ÇALMA HAKKI)
-    socket.on('submit_guess', ({ roomCode, guess } = {}) => {
+    socket.on('submit_guess', async ({ roomCode, guess } = {}) => {
         const room = rooms.get(String(roomCode || '').trim());
         if (!room || room.status !== 'PLAYING') return;
 
@@ -1148,6 +1216,9 @@ io.on('connection', (socket) => {
                 statuses: new Array(len).fill('invalid'),
                 by: currentPlayer.username
             });
+
+            const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+            if (updatedStats) socket.emit('profile_updated', updatedStats);
 
             if (!room.isSteal) {
                 const opponentIdx = 1 - room.activePlayerIndex;
@@ -1176,12 +1247,19 @@ io.on('connection', (socket) => {
 
         if (isSolved) {
             currentPlayer.matchScore += prize;
+            const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { solvedLen: len });
+            if (updatedStats) socket.emit('profile_updated', updatedStats);
+
             const winLabel = room.isSteal
-                ? `⚡ ${currentPlayer.username} KELİMEYİ ÇALDI! (+${prize.toLocaleString('tr-TR')} ₺)`
-                : `🎉 ${currentPlayer.username} BİLDİ! (+${prize.toLocaleString('tr-TR')} ₺)`;
+                ? `⚡ ${currentPlayer.username} KELİMEYİ ÇALDI! (+${prize.toLocaleString('tr-TR')} Puan)`
+                : `🎉 ${currentPlayer.username} BİLDİ! (+${prize.toLocaleString('tr-TR')} Puan)`;
             resolveRoundAndAdvance(room, true, currentPlayer.username, winLabel);
             return;
         }
+
+        // Yanlış tahmin sayacını artır
+        const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+        if (updatedStats) socket.emit('profile_updated', updatedStats);
 
         // Yanlış tahmin durumu
         if (!room.isSteal) {
@@ -1261,13 +1339,13 @@ io.on('connection', (socket) => {
             const user = memoryUsers.get(lower);
             if (user) {
                 user.totalScore += amount;
-                socket.emit('profile_updated', {
-                    username: user.username,
-                    totalScore: user.totalScore,
-                    wins: user.wins,
-                    gamesPlayed: user.gamesPlayed
-                });
-            }
+    // Tek kişilik antrenman/final modu kelime ve hatalı tahmin istatistiklerini kaydetme
+    socket.on('record_solo_event', async ({ solvedLen = 0, wrongCount = 0 } = {}) => {
+        const cleanLen = [4, 5, 6, 7].includes(Number(solvedLen)) ? Number(solvedLen) : 0;
+        const cleanWrong = Number(wrongCount) > 0 ? Math.min(Number(wrongCount), 10) : 0;
+        const updated = await recordPlayerStatEvent(username, { solvedLen: cleanLen, wrongCount: cleanWrong });
+        if (updated) {
+            socket.emit('profile_updated', updated);
         }
     });
 

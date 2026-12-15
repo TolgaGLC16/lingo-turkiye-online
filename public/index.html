@@ -168,10 +168,13 @@
         </div>
 
         <div id="user-header-pill" class="hidden items-center gap-2">
-            <div class="px-3 py-1 rounded-xl bg-blue-950/90 border border-amber-400/40 text-right">
-                <div id="hdr-username" class="text-[11px] font-bold text-blue-200 leading-none">-</div>
-                <div id="hdr-kasa" class="font-display font-black text-xs sm:text-sm text-amber-400">0 ₺</div>
-            </div>
+            <button id="btn-open-stats" type="button" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-amber-400/40 flex items-center gap-2 transition shadow">
+                <div class="text-right">
+                    <div id="hdr-username" class="text-[11px] font-bold text-white leading-none">-</div>
+                    <div id="hdr-winrate" class="font-display font-black text-[11px] text-emerald-400 mt-0.5">%0 Win • 0 Kelime</div>
+                </div>
+                <span class="text-sm">📊</span>
+            </button>
             <button id="btn-logout" class="px-2.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-xs font-bold transition">Çıkış</button>
         </div>
     </header>
@@ -215,22 +218,17 @@
     <!-- ======================================================================== -->
     <section id="screen-lobby" class="hidden flex-1 flex items-center justify-center px-4 py-4">
         <div class="w-full max-w-xl space-y-4">
-            <!-- Oyuncu İstatistik Kartı -->
-            <div class="bg-[#081538]/90 border border-blue-700/60 rounded-2xl p-4 flex items-center justify-between">
+            <!-- Oyuncu Özet ve Geçmiş Kartı -->
+            <div class="bg-[#081538]/90 border border-blue-700/60 rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div>
                     <div class="text-xs text-blue-300">Hoş geldin yarışmacı,</div>
                     <div id="lobby-username" class="font-display font-black text-xl text-white">-</div>
+                    <div id="lobby-summary-line" class="text-[11px] text-emerald-400 font-bold mt-0.5">0/0 Maç • %0 Win Rate</div>
                 </div>
-                <div class="flex gap-4 text-right">
-                    <div>
-                        <div class="text-[10px] uppercase text-blue-300 font-bold">Galibiyet</div>
-                        <div id="lobby-wins" class="font-display font-black text-lg text-emerald-400">0</div>
-                    </div>
-                    <div>
-                        <div class="text-[10px] uppercase text-amber-300 font-bold">Toplam Kasa</div>
-                        <div id="lobby-kasa" class="font-display font-black text-lg text-amber-400">0 ₺</div>
-                    </div>
-                </div>
+                <button id="btn-lobby-history" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 border border-blue-400/50 text-white font-display font-extrabold text-xs shadow-lg flex items-center gap-1.5 shrink-0 transition">
+                    <span>📊</span>
+                    <span>GEÇMİŞ & İSTATİSTİK</span>
+                </button>
             </div>
 
             <div id="lobby-error" class="hidden p-3 rounded-2xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-bold text-center"></div>
@@ -305,7 +303,7 @@
                 <div>
                     <div class="text-[11px] font-display font-extrabold text-sky-300 uppercase tracking-wider">3. Seçenek — Tek Kişilik Mod</div>
                     <h3 class="font-display font-black text-lg text-white">TEK BAŞINA OYNA (KLASİK & 120 SN FİNAL)</h3>
-                    <p class="text-xs text-blue-200 mt-0.5">Arkadaşını beklemeden pratik yap, kazandığın paralar doğrudan Kasana eklensin!</p>
+                    <p class="text-xs text-blue-200 mt-0.5">Arkadaşını beklemeden pratik yap, bildiğin tüm kelimeler istatistiklerine işlensin!</p>
                 </div>
                 <button id="btn-open-solo" class="w-full sm:w-auto shrink-0 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-display font-black text-xs sm:text-sm shadow-lg border-b-4 border-blue-900 transition">
                     TEK KİŞİLİK OYNA 🎮
@@ -507,15 +505,15 @@
             <div class="grid grid-cols-2 gap-3 mb-4">
                 <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
                     <div id="over-p0-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 1</div>
-                    <div id="over-p0-score" class="font-display font-black text-xl text-amber-400 mt-1">0 ₺</div>
+                    <div id="over-p0-score" class="font-display font-black text-xl text-amber-400 mt-1">0 Puan</div>
                 </div>
                 <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
                     <div id="over-p1-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 2</div>
-                    <div id="over-p1-score" class="font-display font-black text-xl text-amber-400 mt-1">0 ₺</div>
+                    <div id="over-p1-score" class="font-display font-black text-xl text-amber-400 mt-1">0 Puan</div>
                 </div>
             </div>
 
-            <p class="text-xs text-emerald-300 mb-4 font-semibold">Kazandığınız paralar kalıcı Kasa bakiyenize eklendi!</p>
+            <p class="text-xs text-emerald-300 mb-4 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
 
             <!-- Rövanş Onay Durum Kutusu -->
             <div id="rematch-status-box" class="hidden mb-4 p-3 rounded-2xl bg-blue-950/90 border border-amber-400/70">
@@ -530,6 +528,84 @@
                 <button id="btn-over-lobby" class="py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-display font-extrabold text-xs sm:text-sm border border-blue-700">LOBİYE DÖN</button>
                 <button id="btn-over-rematch" class="py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-xs sm:text-sm shadow-lg border-b-2 border-emerald-800">RÖVANŞ İSTE ↻</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- MODAL: YARIŞMACI GEÇMİŞİ VE DETAYLI İSTATİSTİK PANELİ                    -->
+    <!-- ======================================================================== -->
+    <div id="modal-stats" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-blue-500/70 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-[11px] font-display font-extrabold text-amber-400 uppercase tracking-wider">Yarışmacı Geçmişi</div>
+                    <h2 id="stats-modal-username" class="font-display font-black text-xl sm:text-2xl text-white">-</h2>
+                </div>
+                <button id="btn-close-stats" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
+            </div>
+
+            <!-- 1 vs 1 Karşılaşma İstatistikleri -->
+            <div class="mb-4">
+                <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">⚔️ 1 vs 1 Düello Performansı</div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
+                        <div class="text-[10px] font-bold text-blue-300 uppercase">Toplam Maç</div>
+                        <div id="stat-games-played" class="font-display font-black text-xl text-white mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-emerald-700/60">
+                        <div class="text-[10px] font-bold text-emerald-300 uppercase">Galibiyet</div>
+                        <div id="stat-wins" class="font-display font-black text-xl text-emerald-400 mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-amber-500/50">
+                        <div class="text-[10px] font-bold text-amber-300 uppercase">Win Rate</div>
+                        <div id="stat-winrate" class="font-display font-black text-xl text-amber-400 mt-0.5">%0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Genel Kelime & Tahmin Doğruluğu -->
+            <div class="mb-4">
+                <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">🎯 Kelime & Tahmin Özeti</div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-emerald-700/60">
+                        <div class="text-[10px] font-bold text-emerald-300 uppercase">Bilinen Kelime</div>
+                        <div id="stat-words-total" class="font-display font-black text-xl text-emerald-400 mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-rose-700/60">
+                        <div class="text-[10px] font-bold text-rose-300 uppercase">Hatalı Tahmin</div>
+                        <div id="stat-wrong-attempts" class="font-display font-black text-xl text-rose-400 mt-0.5">0</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-sky-700/60">
+                        <div class="text-[10px] font-bold text-sky-300 uppercase">İsabet Oranı</div>
+                        <div id="stat-accuracy" class="font-display font-black text-xl text-sky-300 mt-0.5">%0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Harf Uzunluğuna Göre Bilinen Kelimeler -->
+            <div class="mb-5">
+                <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">🔤 Harf Sayısına Göre Bilinenler</div>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="p-2.5 rounded-2xl bg-[#060f2b] border border-blue-800">
+                        <div class="text-[11px] font-display font-extrabold text-amber-300">4 Harf</div>
+                        <div id="stat-len-4" class="font-display font-black text-lg text-white mt-0.5">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-[#060f2b] border border-blue-800">
+                        <div class="text-[11px] font-display font-extrabold text-amber-300">5 Harf</div>
+                        <div id="stat-len-5" class="font-display font-black text-lg text-white mt-0.5">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-[#060f2b] border border-blue-800">
+                        <div class="text-[11px] font-display font-extrabold text-amber-300">6 Harf</div>
+                        <div id="stat-len-6" class="font-display font-black text-lg text-white mt-0.5">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-[#060f2b] border border-blue-800">
+                        <div class="text-[11px] font-display font-extrabold text-amber-300">7 Harf</div>
+                        <div id="stat-len-7" class="font-display font-black text-lg text-white mt-0.5">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-close-stats-bottom" type="button" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-display font-black text-xs sm:text-sm shadow-lg">KAPAT</button>
         </div>
     </div>
 
@@ -607,9 +683,52 @@
 
     /**
      * ============================================================================
-     * 3. EKRAN GEÇİŞLERİ VE KİMLİK DOĞRULAMA
+     * 3. EKRAN GEÇİŞLERİ, İSTATİSTİK PANELİ VE KİMLİK DOĞRULAMA
      * ============================================================================
      */
+    function refreshUserStatsUI() {
+        if (!currentUser) return;
+        const games = currentUser.gamesPlayed || 0;
+        const wins = currentUser.wins || 0;
+        const winRate = games > 0 ? Math.round((wins / games) * 100) : 0;
+        const solvedTotal = currentUser.wordsSolvedTotal || 0;
+        const wrongTotal = currentUser.wrongAttempts || 0;
+        const totalGuesses = solvedTotal + wrongTotal;
+        const accuracy = totalGuesses > 0 ? Math.round((solvedTotal / totalGuesses) * 100) : 0;
+
+        document.getElementById('hdr-username').textContent = currentUser.username;
+        document.getElementById('hdr-winrate').textContent = `%${winRate} Win • ${solvedTotal} Kelime`;
+
+        document.getElementById('lobby-username').textContent = currentUser.username;
+        document.getElementById('lobby-summary-line').textContent = `${wins}/${games} Galibiyet • %${winRate} Win Rate • ${solvedTotal} Kelime`;
+
+        document.getElementById('stats-modal-username').textContent = currentUser.username;
+        document.getElementById('stat-games-played').textContent = games;
+        document.getElementById('stat-wins').textContent = wins;
+        document.getElementById('stat-winrate').textContent = `%${winRate}`;
+        document.getElementById('stat-words-total').textContent = solvedTotal;
+        document.getElementById('stat-wrong-attempts').textContent = wrongTotal;
+        document.getElementById('stat-accuracy').textContent = `%${accuracy}`;
+        document.getElementById('stat-len-4').textContent = currentUser.wordsSolved4 || 0;
+        document.getElementById('stat-len-5').textContent = currentUser.wordsSolved5 || 0;
+        document.getElementById('stat-len-6').textContent = currentUser.wordsSolved6 || 0;
+        document.getElementById('stat-len-7').textContent = currentUser.wordsSolved7 || 0;
+    }
+
+    function openStatsModal() {
+        refreshUserStatsUI();
+        document.getElementById('modal-stats').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-open-stats').addEventListener('click', openStatsModal);
+    document.getElementById('btn-lobby-history').addEventListener('click', openStatsModal);
+    document.getElementById('btn-close-stats').addEventListener('click', () => {
+        document.getElementById('modal-stats').classList.add('hidden');
+    });
+    document.getElementById('btn-close-stats-bottom').addEventListener('click', () => {
+        document.getElementById('modal-stats').classList.add('hidden');
+    });
+
     function showScreen(name) {
         activeScreen = name;
         document.getElementById('screen-auth').classList.add('hidden');
@@ -622,11 +741,7 @@
         if (currentUser) {
             hdrPill.classList.remove('hidden');
             hdrPill.classList.add('flex');
-            document.getElementById('hdr-username').textContent = currentUser.username;
-            document.getElementById('hdr-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
-            document.getElementById('lobby-username').textContent = currentUser.username;
-            document.getElementById('lobby-wins').textContent = currentUser.wins;
-            document.getElementById('lobby-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
+            refreshUserStatsUI();
         } else {
             hdrPill.classList.add('hidden');
             hdrPill.classList.remove('flex');
@@ -728,9 +843,7 @@
 
         socket.on('profile_updated', (updatedUser) => {
             currentUser = updatedUser;
-            document.getElementById('hdr-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
-            document.getElementById('lobby-wins').textContent = currentUser.wins;
-            document.getElementById('lobby-kasa').textContent = `${currentUser.totalScore.toLocaleString('tr-TR')} ₺`;
+            refreshUserStatsUI();
         });
 
         socket.on('timer_tick', ({ timeLeft }) => {
@@ -857,9 +970,9 @@
         const p0 = state.players[0] || { username: '-', matchScore: 0 };
         const p1 = state.players[1] || { username: '-', matchScore: 0 };
         document.getElementById('p0-name').textContent = p0.username;
-        document.getElementById('p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} ₺`;
+        document.getElementById('p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} Puan`;
         document.getElementById('p1-name').textContent = p1.username;
-        document.getElementById('p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} ₺`;
+        document.getElementById('p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} Puan`;
 
         document.getElementById('game-round-label').textContent = `TUR ${Math.min(state.roundsPlayed + 1, state.totalRounds)}/${state.totalRounds}`;
         document.getElementById('game-timer-box').textContent = state.turnTimeLeft;
@@ -922,9 +1035,9 @@
             document.getElementById('over-winner-title').textContent =
                 state.winnerUsername === 'BERABERE' ? '🤝 BERABERE!' : `🏆 KAZANAN: ${state.winnerUsername}`;
             document.getElementById('over-p0-name').textContent = p0.username;
-            document.getElementById('over-p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('over-p0-score').textContent = `${p0.matchScore.toLocaleString('tr-TR')} Puan`;
             document.getElementById('over-p1-name').textContent = p1.username;
-            document.getElementById('over-p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} ₺`;
+            document.getElementById('over-p1-score').textContent = `${p1.matchScore.toLocaleString('tr-TR')} Puan`;
 
             const rematchBox = document.getElementById('rematch-status-box');
             const rematchText = document.getElementById('rematch-status-text');
@@ -1210,25 +1323,25 @@
                 beep(784, 'triangle', 0.3, 0.18);
                 renderSoloBoard(false); // Tahmin satırı zaten yeşil oldu, ikinci cevap satırı açılmaz!
                 const earned = STEP_PRIZES[len] || 1000;
-                if (socket) socket.emit('save_solo_score', { earned });
+                if (socket) socket.emit('record_solo_event', { solvedLen: len });
 
                 if (soloState.mode === 'classic') {
-                    document.getElementById('solo-banner').textContent = `🎉 DOĞRU BİLDİN! +${earned.toLocaleString('tr-TR')} ₺ Kasana Eklendi!`;
+                    document.getElementById('solo-banner').textContent = `🎉 DOĞRU BİLDİN! (${len} Harfli Kelime İstatistiğine Eklendi)`;
                     document.getElementById('btn-solo-next-footer').classList.remove('hidden');
                 } else {
                     pauseSoloFinalTimer();
                     soloState.finalPrize += earned;
                     if (soloState.finalStepLength >= 7) {
                         const bonus = 10000;
-                        if (socket) socket.emit('save_solo_score', { earned: bonus });
                         soloState.finalActive = false;
-                        document.getElementById('solo-banner').textContent = `🏆 BÜYÜK FİNAL ŞAMPİYONU! +${(earned + bonus).toLocaleString('tr-TR')} ₺`;
+                        document.getElementById('solo-banner').textContent = `🏆 BÜYÜK FİNAL ŞAMPİYONU! (${(earned + bonus).toLocaleString('tr-TR')} Puan)`;
                         document.getElementById('solo-final-start-overlay').classList.remove('hidden');
                     } else {
                         showSoloDecision(len);
                     }
                 }
             } else if (soloState.currentRow + 1 >= 5) {
+                if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
                 soloState.roundOver = true;
                 soloState.isRevealing = true;
                 beep(160, 'sawtooth', 0.25, 0.15);
@@ -1243,6 +1356,7 @@
                     }
                 }, 1700);
             } else {
+                if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
                 beep(520, 'sine', 0.1, 0.1);
                 soloState.currentRow++;
                 soloState.currentGuess = [soloState.targetWord[0]];
@@ -1286,7 +1400,7 @@
                 soloState.finalActive = false;
                 soloState.roundOver = true;
                 document.getElementById('btn-solo-pass').disabled = true;
-                document.getElementById('solo-banner').textContent = `⏱️ SÜRE DOLDU! TOPLAM KAZANÇ: ${soloState.finalPrize.toLocaleString('tr-TR')} ₺`;
+                document.getElementById('solo-banner').textContent = `⏱️ SÜRE DOLDU! FİNAL PUANI: ${soloState.finalPrize.toLocaleString('tr-TR')} Puan`;
                 document.getElementById('solo-final-start-overlay').classList.remove('hidden');
             }
         }, 1000);
@@ -1331,7 +1445,7 @@
             btnNo.onclick = () => {
                 overlay.classList.add('hidden');
                 soloState.finalActive = false;
-                document.getElementById('solo-banner').textContent = `🏁 FİNAL TAMAMLANDI! KAZANÇ: ${soloState.finalPrize.toLocaleString('tr-TR')} ₺`;
+                document.getElementById('solo-banner').textContent = `🏁 FİNAL TAMAMLANDI! PUAN: ${soloState.finalPrize.toLocaleString('tr-TR')}`;
                 document.getElementById('solo-final-start-overlay').classList.remove('hidden');
             };
             actionsEl.append(btnYes, btnNo);
