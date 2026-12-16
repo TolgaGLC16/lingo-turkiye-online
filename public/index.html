@@ -169,6 +169,9 @@
         </div>
 
         <div id="user-header-pill" class="hidden items-center gap-2">
+            <button id="btn-open-admin" type="button" class="hidden px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/70 text-amber-300 font-display font-black text-xs transition shadow">
+                🛡️ Admin
+            </button>
             <button id="btn-open-stats" type="button" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-amber-400/40 flex items-center gap-2 transition shadow">
                 <div class="text-right">
                     <div id="hdr-username" class="text-[11px] font-bold text-white leading-none">-</div>
@@ -636,6 +639,69 @@
         </div>
     </div>
 
+    <!-- ======================================================================== -->
+    <!-- MODAL: SADECE ADMİNİN GÖREBİLECEĞİ YÖNETİM VE CANLI İZLEME PANELİ        -->
+    <!-- ======================================================================== -->
+    <div id="modal-admin" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-amber-400/80 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-[11px] font-display font-extrabold text-amber-400 uppercase tracking-wider">🛡️ Sistem Yönetimi (Sadece Admin)</div>
+                    <h2 class="font-display font-black text-xl sm:text-2xl text-white">CANLI ODALAR & KULLANICILAR</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-refresh-admin" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs shadow">
+                        Yenile ↻
+                    </button>
+                    <button id="btn-close-admin" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
+                </div>
+            </div>
+
+            <!-- Özet Kartları -->
+            <div class="grid grid-cols-3 gap-2 mb-5 text-center">
+                <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
+                    <div class="text-[10px] font-bold text-blue-300 uppercase">Kayıtlı Kullanıcı</div>
+                    <div id="admin-total-users" class="font-display font-black text-xl text-white mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#060f2b] border border-emerald-700/60">
+                    <div class="text-[10px] font-bold text-emerald-300 uppercase">Aktif Oda</div>
+                    <div id="admin-active-rooms" class="font-display font-black text-xl text-emerald-400 mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#060f2b] border border-amber-500/50">
+                    <div class="text-[10px] font-bold text-amber-300 uppercase">Sözlük Kelimesi</div>
+                    <div id="admin-dict-count" class="font-display font-black text-xl text-amber-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <!-- Aktif Odalar Listesi -->
+            <div class="mb-5">
+                <div class="text-xs font-display font-extrabold text-amber-300 uppercase tracking-wider mb-2">🎮 Aktif Odalar ve Canlı Durum</div>
+                <div id="admin-rooms-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    <div class="text-xs text-blue-300 text-center py-3">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- Kayıtlı Kullanıcılar Listesi -->
+            <div>
+                <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">👥 Kayıtlı Kullanıcılar & İstatistikler</div>
+                <div class="overflow-x-auto rounded-2xl border border-blue-800 bg-[#060f2b]">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-blue-800 text-[10px] font-display font-extrabold text-blue-300 uppercase">
+                                <th class="py-2.5 px-3">Kullanıcı</th>
+                                <th class="py-2.5 px-2 text-center">Maç</th>
+                                <th class="py-2.5 px-2 text-center">Win</th>
+                                <th class="py-2.5 px-2 text-center">Bilinen</th>
+                                <th class="py-2.5 px-3 text-right">Yetki / İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-tbody" class="divide-y divide-blue-900/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
 <script>
 (() => {
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -750,15 +816,111 @@
         document.getElementById(`screen-${name}`).classList.remove('hidden');
 
         const hdrPill = document.getElementById('user-header-pill');
+        const adminBtn = document.getElementById('btn-open-admin');
         if (currentUser) {
             hdrPill.classList.remove('hidden');
             hdrPill.classList.add('flex');
+            if (currentUser.isAdmin) {
+                adminBtn.classList.remove('hidden');
+            } else {
+                adminBtn.classList.add('hidden');
+            }
             refreshUserStatsUI();
         } else {
             hdrPill.classList.add('hidden');
             hdrPill.classList.remove('flex');
+            adminBtn.classList.add('hidden');
         }
     }
+
+    async function loadAdminDashboard() {
+        if (!currentUser || !currentUser.isAdmin || !token) return;
+        try {
+            const res = await fetch('/api/admin/overview', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            document.getElementById('admin-total-users').textContent = data.users.length;
+            document.getElementById('admin-active-rooms').textContent = data.rooms.length;
+            document.getElementById('admin-dict-count').textContent = (data.dictionaryCount || 0).toLocaleString('tr-TR');
+
+            const roomsList = document.getElementById('admin-rooms-list');
+            if (data.rooms.length === 0) {
+                roomsList.innerHTML = '<div class="p-3 rounded-xl bg-[#060f2b] border border-blue-900 text-xs text-blue-300 text-center">Şu anda aktif oda bulunmuyor.</div>';
+            } else {
+                roomsList.innerHTML = data.rooms.map(r => `
+                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-black text-amber-400 text-xs">ODA #${r.roomCode}</span>
+                                <span class="px-2 py-0.5 rounded bg-blue-900 text-[10px] font-bold text-blue-200">${r.gameMode.toUpperCase()} • ${r.status}</span>
+                                ${r.secretWord ? `<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-[10px] font-black text-emerald-300">KELİME: ${r.secretWord}</span>` : ''}
+                            </div>
+                            <div class="text-[11px] text-blue-200 mt-1">
+                                ${r.players.map(p => `${p.username} (${p.matchScore} ₺)`).join(' vs ')}
+                            </div>
+                        </div>
+                        <button type="button" onclick="window.__adminCloseRoom('${r.roomCode}')" class="px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 text-rose-100 font-display font-bold text-[11px] shrink-0">
+                            Odayı Kapat ✕
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            const tbody = document.getElementById('admin-users-tbody');
+            tbody.innerHTML = data.users.map(u => `
+                <tr>
+                    <td class="py-2 px-3 font-bold text-white">
+                        ${u.username}
+                        ${u.isAdmin ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px]">ADMİN</span>' : ''}
+                    </td>
+                    <td class="py-2 px-2 text-center text-blue-200">${u.gamesPlayed}</td>
+                    <td class="py-2 px-2 text-center text-emerald-400 font-bold">${u.wins}</td>
+                    <td class="py-2 px-2 text-center text-amber-300 font-bold">${u.wordsSolvedTotal}</td>
+                    <td class="py-2 px-3 text-right">
+                        ${u.username.toLowerCase() !== currentUser.username.toLowerCase()
+                            ? `<button type="button" onclick="window.__adminToggleRole('${u.username}', ${!u.isAdmin})" class="px-2 py-1 rounded-lg ${u.isAdmin ? 'bg-rose-900/70 text-rose-200' : 'bg-blue-800 text-blue-100'} text-[10px] font-bold">
+                                ${u.isAdmin ? 'Adminliği Al' : 'Admin Yap'}
+                               </button>`
+                            : '<span class="text-[10px] text-blue-400">Sen</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {}
+    }
+
+    window.__adminCloseRoom = async (roomCode) => {
+        if (!token) return;
+        await fetch(`/api/admin/rooms/${encodeURIComponent(roomCode)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        loadAdminDashboard();
+    };
+
+    window.__adminToggleRole = async (targetUsername, makeAdmin) => {
+        if (!token) return;
+        await fetch('/api/admin/set-role', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ username: targetUsername, isAdmin: makeAdmin })
+        });
+        loadAdminDashboard();
+    };
+
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+        document.getElementById('modal-admin').classList.remove('hidden');
+        loadAdminDashboard();
+    });
+    document.getElementById('btn-refresh-admin').addEventListener('click', loadAdminDashboard);
+    document.getElementById('btn-close-admin').addEventListener('click', () => {
+        document.getElementById('modal-admin').classList.add('hidden');
+    });
 
     document.getElementById('auth-tab-login').addEventListener('click', () => {
         authMode = 'login';
@@ -1084,10 +1246,7 @@
     }
 
     function getAdaptiveTileSize(len) {
-        if (len <= 4) return 'w-14 h-14 sm:w-[74px] sm:h-[74px] text-2xl sm:text-4xl';
-        if (len === 5) return 'w-12 h-12 sm:w-16 sm:h-16 text-xl sm:text-3xl';
-        if (len === 6) return 'w-11 h-11 sm:w-14 sm:h-14 text-lg sm:text-2xl';
-        return 'w-9 h-10 sm:w-13 sm:h-13 text-base sm:text-xl';
+        return 'w-10 h-10 sm:w-16 sm:h-16 text-lg sm:text-3xl';
     }
 
     function renderMultiplayerBoard(state) {
@@ -1466,10 +1625,12 @@
         soloState.currentGuess = [soloState.targetWord[0]];
 
         const isSolved = statuses.every(s => s === 'correct');
+        if (isSolved) {
+            soloState.roundOver = true;
+        }
         renderSoloBoard(false);
 
         if (isSolved) {
-            soloState.roundOver = true;
             beep(784, 'triangle', 0.25, 0.16);
             if (socket) {
                 socket.emit('record_solo_event', { solvedLen: len });
@@ -1611,19 +1772,19 @@
         updateSoloFinalStepsUI();
     });
 
-    document.querySelectorAll('.solo-len-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const val = btn.dataset.len;
-            soloState.lengthSetting = val === 'mix' ? 'mix' : Number(val);
-            document.querySelectorAll('.solo-len-btn').forEach(b => {
-                b.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
-            });
-            btn.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
-            startSoloClassic();
-        });
+    document.getElementById('btn-solo-new-word').addEventListener('click', () => {
+        if (soloState.mode === 'classic' && !soloState.roundOver && soloState.targetWord) {
+            soloState.roundOver = true;
+            if (socket) {
+                socket.emit('record_solo_event', { wrongCount: 1 });
+            }
+            renderSoloBoard(true);
+            document.getElementById('solo-banner').textContent = `⏭ PAS GEÇİLDİ! DOĞRU KELİME: ${soloState.targetWord}`;
+            document.getElementById('btn-solo-next-footer').classList.remove('hidden');
+            return;
+        }
+        startSoloClassic();
     });
-
-    document.getElementById('btn-solo-new-word').addEventListener('click', startSoloClassic);
     document.getElementById('btn-solo-next-footer').addEventListener('click', startSoloClassic);
     document.getElementById('btn-solo-start-final').addEventListener('click', startSoloFinalRun);
 
@@ -1725,7 +1886,21 @@
 
     function handleEnterInput() {
         if (activeScreen === 'solo') {
-            if (soloState.roundOver || soloState.isRevealing) return;
+            const decisionOverlay = document.getElementById('solo-decision-overlay');
+            if (!decisionOverlay.classList.contains('hidden')) {
+                const actionBtns = decisionOverlay.querySelectorAll('button');
+                if (actionBtns.length > 0) {
+                    actionBtns[actionBtns.length - 1].click();
+                }
+                return;
+            }
+            if (soloState.roundOver) {
+                if (soloState.mode === 'classic') {
+                    startSoloClassic();
+                }
+                return;
+            }
+            if (soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
             submitSoloGuess();
             return;

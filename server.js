@@ -21,6 +21,12 @@ const io = new Server(server, {
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'kelime_kapismasi_gizli_anahtar_2025';
 const MONGODB_URI = process.env.MONGODB_URI || '';
+const ADMIN_USERS = new Set(
+    (process.env.ADMIN_USERS || 'admin')
+        .split(',')
+        .map(u => u.trim().toLowerCase())
+        .filter(Boolean)
+);
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -40,10 +46,17 @@ const userSchema = new mongoose.Schema({
     wordsSolved6: { type: Number, default: 0 },
     wordsSolved7: { type: Number, default: 0 },
     wrongAttempts: { type: Number, default: 0 },
+    isAdmin: { type: Boolean, default: false },
     createdAt: { type: Date, default: Date.now }
 });
 
 const UserModel = mongoose.model('User', userSchema);
+
+function checkIsAdmin(user) {
+    if (!user) return false;
+    const lower = (user.username || '').trim().toLowerCase();
+    return Boolean(user.isAdmin || ADMIN_USERS.has(lower));
+}
 
 function formatUserStats(user) {
     const gamesPlayed = user.gamesPlayed || 0;
@@ -51,6 +64,7 @@ function formatUserStats(user) {
     const winRate = gamesPlayed > 0 ? Math.round((wins / gamesPlayed) * 100) : 0;
     return {
         username: user.username,
+        isAdmin: checkIsAdmin(user),
         wins,
         gamesPlayed,
         winRate,
@@ -803,10 +817,13 @@ app.post('/api/register', async (req, res) => {
             if (existing) {
                 return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
             }
+            const totalUsersCount = await UserModel.countDocuments();
+            const isFirstOrListedAdmin = totalUsersCount === 0 || ADMIN_USERS.has(lower);
             const user = await UserModel.create({
                 username: cleanUser,
                 usernameLower: lower,
-                passwordHash
+                passwordHash,
+                isAdmin: isFirstOrListedAdmin
             });
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -814,9 +831,11 @@ app.post('/api/register', async (req, res) => {
             if (memoryUsers.has(lower)) {
                 return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
             }
+            const isFirstOrListedAdmin = memoryUsers.size === 0 || ADMIN_USERS.has(lower);
             const userObj = {
                 username: cleanUser,
                 passwordHash,
+                isAdmin: isFirstOrListedAdmin,
                 wins: 0,
                 gamesPlayed: 0,
                 wordsSolvedTotal: 0,
@@ -895,6 +914,102 @@ app.get('/api/check-word', (req, res) => {
     }
     const isValid = VALID_DICTIONARY[len] && VALID_DICTIONARY[len].has(word);
     return res.json({ valid: Boolean(isValid) });
+});
+
+// ============================================================================
+// ADMİN YETKİ DOĞRULAMA VE YÖNETİM UÇ NOKTALARI
+// ============================================================================
+async function requireAdmin(req, res, next) {
+    try {
+        const auth = req.headers.authorization || '';
+        const token = auth.replace('Bearer ', '');
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const lower = decoded.username.toLowerCase();
+
+        if (useMongo) {
+            const user = await UserModel.findOne({ usernameLower: lower });
+            if (!user || !checkIsAdmin(user)) {
+                return res.status(403).json({ error: 'Bu alana sadece admin erişebilir.' });
+            }
+            req.adminUser = user;
+            return next();
+        } else {
+            const user = memoryUsers.get(lower);
+            if (!user || !checkIsAdmin(user)) {
+                return res.status(403).json({ error: 'Bu alana sadece admin erişebilir.' });
+            }
+            req.adminUser = user;
+            return next();
+        }
+    } catch (err) {
+        return res.status(401).json({ error: 'Yetkisiz erişim.' });
+    }
+}
+
+app.get('/api/admin/overview', requireAdmin, async (req, res) => {
+    try {
+        let usersList = [];
+        if (useMongo) {
+            const allUsers = await UserModel.find({}).sort({ wins: -1, wordsSolvedTotal: -1 }).lean();
+            usersList = allUsers.map(formatUserStats);
+        } else {
+            usersList = Array.from(memoryUsers.values()).map(formatUserStats);
+        }
+
+        const activeRooms = Array.from(rooms.values()).map(r => ({
+            roomCode: r.roomCode,
+            status: r.status,
+            gameMode: r.gameMode,
+            roundsPlayed: r.roundsPlayed,
+            totalRounds: r.totalRounds,
+            secretWord: r.secretWord,
+            players: r.players.map(p => ({ username: p.username, matchScore: p.matchScore }))
+        }));
+
+        const dictionaryCount =
+            VALID_DICTIONARY[4].size +
+            VALID_DICTIONARY[5].size +
+            VALID_DICTIONARY[6].size +
+            VALID_DICTIONARY[7].size;
+
+        res.json({
+            users: usersList,
+            rooms: activeRooms,
+            dictionaryCount
+        });
+    } catch (err) {
+        res.status(500).json({ error: 'Admin verileri alınamadı.' });
+    }
+});
+
+app.delete('/api/admin/rooms/:roomCode', requireAdmin, (req, res) => {
+    const code = String(req.params.roomCode || '').trim();
+    const room = rooms.get(code);
+    if (!room) {
+        return res.status(404).json({ error: 'Oda bulunamadı.' });
+    }
+    clearRoomTimer(room);
+    io.to(code).emit('opponent_left', 'Bu oda yönetici tarafından sonlandırıldı.');
+    rooms.delete(code);
+    res.json({ ok: true });
+});
+
+app.post('/api/admin/set-role', requireAdmin, async (req, res) => {
+    try {
+        const targetLower = String(req.body.username || '').trim().toLowerCase();
+        const makeAdmin = Boolean(req.body.isAdmin);
+        if (!targetLower) return res.status(400).json({ error: 'Kullanıcı adı gerekli.' });
+
+        if (useMongo) {
+            await UserModel.updateOne({ usernameLower: targetLower }, { $set: { isAdmin: makeAdmin } });
+        } else {
+            const u = memoryUsers.get(targetLower);
+            if (u) u.isAdmin = makeAdmin;
+        }
+        res.json({ ok: true });
+    } catch (err) {
+        res.status(500).json({ error: 'Yetki güncellenemedi.' });
+    }
 });
 
 const rooms = new Map();
