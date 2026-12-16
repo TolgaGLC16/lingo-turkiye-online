@@ -48,6 +48,8 @@ const userSchema = new mongoose.Schema({
     wordsSolved7: { type: Number, default: 0 },
     wrongAttempts: { type: Number, default: 0 },
     isAdmin: { type: Boolean, default: false },
+    loginCount: { type: Number, default: 0 },
+    lastLoginAt: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now }
 });
 
@@ -74,7 +76,9 @@ function formatUserStats(user) {
         wordsSolved5: user.wordsSolved5 || 0,
         wordsSolved6: user.wordsSolved6 || 0,
         wordsSolved7: user.wordsSolved7 || 0,
-        wrongAttempts: user.wrongAttempts || 0
+        wrongAttempts: user.wrongAttempts || 0,
+        loginCount: user.loginCount || 0,
+        lastLoginAt: user.lastLoginAt || null
     };
 }
 
@@ -817,7 +821,9 @@ app.post('/api/register', async (req, res) => {
                 username: cleanUser,
                 usernameLower: lower,
                 passwordHash,
-                isAdmin: isTolgaAdmin
+                isAdmin: isTolgaAdmin,
+                loginCount: 1,
+                lastLoginAt: new Date()
             });
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -830,6 +836,8 @@ app.post('/api/register', async (req, res) => {
                 username: cleanUser,
                 passwordHash,
                 isAdmin: isTolgaAdmin,
+                loginCount: 1,
+                lastLoginAt: new Date(),
                 wins: 0,
                 gamesPlayed: 0,
                 wordsSolvedTotal: 0,
@@ -867,8 +875,10 @@ app.post('/api/login', async (req, res) => {
 
             if (ADMIN_USERS.has(lower) && !user.isAdmin) {
                 user.isAdmin = true;
-                await user.save();
             }
+            user.loginCount = (user.loginCount || 0) + 1;
+            user.lastLoginAt = new Date();
+            await user.save();
 
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -881,6 +891,8 @@ app.post('/api/login', async (req, res) => {
             if (ADMIN_USERS.has(lower)) {
                 user.isAdmin = true;
             }
+            user.loginCount = (user.loginCount || 0) + 1;
+            user.lastLoginAt = new Date();
 
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -968,7 +980,6 @@ app.get('/api/admin/overview', requireAdmin, async (req, res) => {
             gameMode: r.gameMode,
             roundsPlayed: r.roundsPlayed,
             totalRounds: r.totalRounds,
-            secretWord: r.secretWord,
             players: r.players.map(p => ({ username: p.username, matchScore: p.matchScore }))
         }));
 

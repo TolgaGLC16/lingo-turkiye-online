@@ -692,6 +692,8 @@
                                 <th class="py-2.5 px-2 text-center">Maç</th>
                                 <th class="py-2.5 px-2 text-center">Win</th>
                                 <th class="py-2.5 px-2 text-center">Bilinen</th>
+                                <th class="py-2.5 px-2 text-center">Giriş</th>
+                                <th class="py-2.5 px-2 text-center">Son Giriş</th>
                                 <th class="py-2.5 px-3 text-right">Yetki / İşlem</th>
                             </tr>
                         </thead>
@@ -856,7 +858,6 @@
                             <div class="flex items-center gap-2">
                                 <span class="font-display font-black text-amber-400 text-xs">ODA #${r.roomCode}</span>
                                 <span class="px-2 py-0.5 rounded bg-blue-900 text-[10px] font-bold text-blue-200">${r.gameMode.toUpperCase()} • ${r.status}</span>
-                                ${r.secretWord ? `<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-[10px] font-black text-emerald-300">KELİME: ${r.secretWord}</span>` : ''}
                             </div>
                             <div class="text-[11px] text-blue-200 mt-1">
                                 ${r.players.map(p => `${p.username} (${p.matchScore} ₺)`).join(' vs ')}
@@ -869,6 +870,22 @@
                 `).join('');
             }
 
+            const formatLastLogin = (isoDate) => {
+                if (!isoDate) return '-';
+                try {
+                    const d = new Date(isoDate);
+                    return d.toLocaleString('tr-TR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                } catch (e) {
+                    return '-';
+                }
+            };
+
             const tbody = document.getElementById('admin-users-tbody');
             tbody.innerHTML = data.users.map(u => `
                 <tr>
@@ -879,6 +896,8 @@
                     <td class="py-2 px-2 text-center text-blue-200">${u.gamesPlayed}</td>
                     <td class="py-2 px-2 text-center text-emerald-400 font-bold">${u.wins}</td>
                     <td class="py-2 px-2 text-center text-amber-300 font-bold">${u.wordsSolvedTotal}</td>
+                    <td class="py-2 px-2 text-center text-sky-300 font-bold">${u.loginCount || 0}</td>
+                    <td class="py-2 px-2 text-center text-blue-200 text-[11px] whitespace-nowrap">${formatLastLogin(u.lastLoginAt)}</td>
                     <td class="py-2 px-3 text-right">
                         ${u.username.toLowerCase() !== currentUser.username.toLowerCase()
                             ? `<button type="button" onclick="window.__adminToggleRole('${u.username}', ${!u.isAdmin})" class="px-2 py-1 rounded-lg ${u.isAdmin ? 'bg-rose-900/70 text-rose-200' : 'bg-blue-800 text-blue-100'} text-[10px] font-bold">
