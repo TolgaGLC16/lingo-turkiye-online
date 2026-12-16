@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LİNGO TÜRKİYE — Canlı Multiplayer Kapışma</title>
+    <title>KELİME KAPIŞMASI — Canlı Multiplayer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -156,15 +156,16 @@
 
     <!-- ÜST LOGO BAR -->
     <header class="w-full max-w-3xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between">
-        <div class="flex items-center gap-1.5">
-            <span class="w-7 h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-base shadow">L</span>
-            <span class="w-7 h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-base shadow">
-                <span class="w-5 h-5 rounded-full bg-[#facc15] text-slate-950 flex items-center justify-center text-xs font-black">İ</span>
+        <div class="flex items-center gap-1">
+            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">K</span>
+            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">
+                <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#facc15] text-slate-950 flex items-center justify-center text-[10px] sm:text-xs font-black">E</span>
             </span>
-            <span class="w-7 h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-base shadow">N</span>
-            <span class="w-7 h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-base shadow">G</span>
-            <span class="w-7 h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-base shadow">O</span>
-            <span class="ml-1.5 font-display font-extrabold text-xs sm:text-sm tracking-widest text-amber-400">ONLINE</span>
+            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">L</span>
+            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">İ</span>
+            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">M</span>
+            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">E</span>
+            <span class="ml-1 font-display font-extrabold text-[11px] sm:text-sm tracking-wider text-amber-400">KAPIŞMASI</span>
         </div>
 
         <div id="user-header-pill" class="hidden items-center gap-2">
@@ -185,7 +186,7 @@
     <section id="screen-auth" class="flex-1 flex items-center justify-center px-4 py-6">
         <div class="w-full max-w-md bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-blue-500/50 rounded-3xl p-6 shadow-2xl">
             <div class="text-center mb-5">
-                <h1 class="font-display font-black text-2xl text-white">YARIŞMACI GİRİŞİ</h1>
+                <h1 class="font-display font-black text-2xl text-white">KELİME KAPIŞMASI</h1>
                 <p class="text-xs text-blue-200 mt-1">Hesabınla giriş yap, oda kur veya arkadaşına meydan oku!</p>
             </div>
 
@@ -218,7 +219,6 @@
     <!-- ======================================================================== -->
     <section id="screen-lobby" class="hidden flex-1 flex items-center justify-center px-4 py-4">
         <div class="w-full max-w-xl space-y-4">
-            <!-- Oyuncu Özet ve Geçmiş Kartı -->
             <div class="bg-[#081538]/90 border border-blue-700/60 rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div>
                     <div class="text-xs text-blue-300">Hoş geldin yarışmacı,</div>
@@ -233,7 +233,7 @@
 
             <div id="lobby-error" class="hidden p-3 rounded-2xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-bold text-center"></div>
 
-            <!-- Bekleme Odası (Oda kurulduğunda görünür) -->
+            <!-- Bekleme Odası -->
             <div id="waiting-room-card" class="hidden bg-gradient-to-b from-[#132f7a] to-[#08163b] border-2 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
                 <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-display font-extrabold text-xs mb-2">
                     ODA HAZIR — ARKADAŞINI BEKLİYORSUN
@@ -263,7 +263,7 @@
                         <select id="create-game-mode" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-emerald-500/60 text-white text-xs font-bold">
                             <option value="classic" selected>🎯 Klasik Düello (Kendi Kelimeni Bil + Çalma)</option>
                             <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime • 15 Sn/Tahmin)</option>
-                            <option value="tournament">🏆 Turnuva Modu (TV Formatı • 4 Etap)</option>
+                            <option value="tournament">🏆 Turnuva Modu (4 Etaplı Büyük Yarışma)</option>
                         </select>
 
                         <div id="classic-shared-options">
@@ -285,9 +285,9 @@
                         </div>
 
                         <div id="tournament-info-box" class="hidden mb-4 p-3 rounded-2xl bg-[#060f2b] border border-amber-400/50 text-[11px] text-blue-100 space-y-1">
-                            <div class="font-display font-extrabold text-amber-400">📺 TELEVİZYON TURNUVA AKIŞI:</div>
-                            <div>• <strong>1. Etap:</strong> 3'er adet 4 harfli (Çalma Yok • 1.000 ₺)</div>
-                            <div>• <strong>2. Etap:</strong> 3'er adet 5 harfli (Çalma Var • 2.000 ₺)</div>
+                            <div class="font-display font-extrabold text-amber-400">🏆 TURNUVA AKIŞI & ÖDÜLLERİ:</div>
+                            <div>• <strong>1. Etap:</strong> 3'er adet 4 harfli (Çalma Yok • 1.000 ₺ + <strong>3 bilince +1.000 ₺</strong>)</div>
+                            <div>• <strong>2. Etap:</strong> 3'er adet 5 harfli (Çalma Var • 2.000 ₺ + <strong>tekte bilince +1.000 ₺</strong>)</div>
                             <div>• <strong>3. Etap:</strong> 4 ortak 5 harfli (3.000 ₺ → 1.000 ₺)</div>
                             <div>• <strong>4. Etap:</strong> 4 ortak 6 harfli (3.000 ₺ → 1.000 ₺)</div>
                         </div>
@@ -334,7 +334,6 @@
     <!-- ======================================================================== -->
     <section id="screen-solo" class="hidden flex-1 flex flex-col justify-start pt-1 sm:pt-3 max-w-2xl w-full mx-auto px-2 pb-4">
         <div>
-            <!-- Üst Bar: Lobiye Dön & Mod Seçici -->
             <div class="flex items-center justify-between gap-2 mb-2">
                 <button id="btn-solo-back-lobby" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700 text-blue-200 font-display font-bold text-xs flex items-center gap-1">
                     ← Lobiye Dön
@@ -345,7 +344,6 @@
                 </div>
             </div>
 
-            <!-- Klasik Kontroller -->
             <div id="solo-controls-classic" class="flex flex-wrap items-center justify-between gap-1.5 bg-[#09183d]/90 border border-blue-800/70 rounded-2xl p-2">
                 <div class="flex items-center gap-1 flex-wrap" id="solo-length-selector">
                     <button data-len="4" class="solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60">4 Harf</button>
@@ -359,7 +357,6 @@
                 </button>
             </div>
 
-            <!-- Final Etabı Kontroller -->
             <div id="solo-controls-final" class="hidden flex items-center justify-between gap-2 bg-[#09183d]/90 border border-emerald-500/40 rounded-2xl p-2">
                 <div class="flex items-center gap-1" id="solo-final-steps">
                     <span data-step="4" class="solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-amber-400 text-slate-950">4</span>
@@ -380,13 +377,11 @@
                 </button>
             </div>
 
-            <!-- Kısa Bildirim Bandı -->
             <div id="solo-banner" class="mt-2 py-1 px-3 rounded-xl bg-blue-950/80 border border-blue-700/60 text-center font-display font-extrabold text-xs text-amber-300">
                 TEK KİŞİLİK ANTRENMAN — TAHMİNİNİ YAZ!
             </div>
         </div>
 
-        <!-- Tahta ve Final Başlat / Basamak Karar Katmanları -->
         <div id="solo-board-area" class="flex flex-col items-center justify-center my-2 sm:my-5 relative scroll-mt-3">
             <div id="solo-final-start-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-3 bg-[#040a1c]/88 rounded-2xl">
                 <div class="bg-gradient-to-b from-[#132d73] to-[#081538] border-2 border-amber-400 rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl">
@@ -413,11 +408,25 @@
             </button>
         </div>
 
-        <!-- Mobil Cihaz Klavyesi İçin Hızlı İşlem Çubuğu -->
+        <!-- Türkçe Harf Çekmecesi (Solo) -->
+        <div id="solo-tr-bar" class="hidden items-center justify-center gap-1.5 mb-2 max-w-md w-full mx-auto">
+            <button type="button" data-tr-char="Ç" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ç</button>
+            <button type="button" data-tr-char="Ğ" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ğ</button>
+            <button type="button" data-tr-char="İ" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">İ</button>
+            <button type="button" data-tr-char="Ö" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ö</button>
+            <button type="button" data-tr-char="Ş" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ş</button>
+            <button type="button" data-tr-char="Ü" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ü</button>
+        </div>
+
         <div id="solo-mobile-actions" class="flex items-center justify-between gap-2 pt-1 max-w-md w-full mx-auto">
-            <button id="btn-solo-focus-kb" type="button" class="px-3 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs flex items-center gap-1.5">
-                ⌨️ Klavyeyi Aç
-            </button>
+            <div class="flex items-center gap-1.5">
+                <button id="btn-solo-focus-kb" type="button" class="px-3 py-2.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs flex items-center gap-1">
+                    ⌨️ Klavye
+                </button>
+                <button id="btn-solo-tr-toggle" type="button" class="px-2.5 py-2.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-amber-300 font-display font-black text-xs">
+                    ÇĞİÖŞÜ
+                </button>
+            </div>
             <div class="flex items-center gap-2">
                 <button id="btn-solo-back" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-xs">
                     ⌫ SİL
@@ -433,10 +442,8 @@
     <!-- EKRAN 3: CANLI 2 KİŞİLİK YARIŞMA ARENASI                                 -->
     <!-- ======================================================================== -->
     <section id="screen-game" class="hidden flex-1 flex flex-col justify-start pt-1 sm:pt-3 max-w-2xl w-full mx-auto px-2 pb-4">
-        <!-- Rakip & Skor Tablosu -->
         <div class="bg-[#071233]/90 border border-blue-700/70 rounded-2xl p-2.5 shadow-lg">
             <div class="flex items-center justify-between gap-2">
-                <!-- Oyuncu 1 -->
                 <div id="p0-card" class="flex-1 p-2 rounded-xl bg-blue-950/80 border-2 border-blue-800 transition-all">
                     <div class="flex items-center justify-between">
                         <span id="p0-name" class="font-display font-extrabold text-xs sm:text-sm truncate text-white">Oyuncu 1</span>
@@ -445,7 +452,6 @@
                     <div id="p0-score" class="font-display font-black text-sm sm:text-base text-amber-400 mt-0.5">0 ₺</div>
                 </div>
 
-                <!-- Orta: Tur & Süre -->
                 <div class="flex flex-col items-center px-2">
                     <span id="game-round-label" class="text-[10px] font-display font-extrabold text-blue-300">TUR 1/6</span>
                     <div id="game-timer-box" class="mt-0.5 px-3 py-1 rounded-xl bg-[#040a1c] border-2 border-amber-400 font-display font-black text-lg text-white">
@@ -454,7 +460,6 @@
                     <span id="game-room-tag" class="text-[9px] text-blue-400 font-bold mt-0.5">ODA: ------</span>
                 </div>
 
-                <!-- Oyuncu 2 -->
                 <div id="p1-card" class="flex-1 p-2 rounded-xl bg-blue-950/80 border-2 border-blue-800 text-right transition-all">
                     <div class="flex items-center justify-between">
                         <span id="p1-badge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">SIRA</span>
@@ -464,13 +469,11 @@
                 </div>
             </div>
 
-            <!-- Canlı Durum Bildirim Bandı -->
             <div id="game-banner" class="mt-2 py-1.5 px-3 rounded-xl bg-blue-900/80 border border-blue-600/60 text-amber-300 font-display font-black text-xs sm:text-sm tracking-wide text-center">
                 OYUN BAŞLIYOR...
             </div>
         </div>
 
-        <!-- Oyun Tahtası ve İzleyici Kilidi -->
         <div id="game-board-area" class="flex flex-col items-center justify-center my-2 sm:my-5 relative scroll-mt-3">
             <div id="spectator-lock-notice" class="hidden mb-2 px-3 py-1 rounded-full bg-blue-950/90 border border-blue-700/70 text-[11px] font-bold text-blue-200">
                 👀 Sıra rakibinde — canlı olarak izliyorsun
@@ -479,15 +482,27 @@
             <div id="game-board" class="flex flex-col gap-1.5 sm:gap-2 p-2.5 sm:p-4 rounded-2xl bg-[#071233]/90 border-2 border-blue-700/60 shadow-2xl"></div>
         </div>
 
-        <!-- Alt Kontroller (Telefon Klavyesi ve Maçtan Ayrıl) -->
+        <!-- Türkçe Harf Çekmecesi (Multiplayer) -->
+        <div id="game-tr-bar" class="hidden items-center justify-center gap-1.5 mb-2 max-w-md w-full mx-auto">
+            <button type="button" data-tr-char="Ç" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ç</button>
+            <button type="button" data-tr-char="Ğ" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ğ</button>
+            <button type="button" data-tr-char="İ" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">İ</button>
+            <button type="button" data-tr-char="Ö" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ö</button>
+            <button type="button" data-tr-char="Ş" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ş</button>
+            <button type="button" data-tr-char="Ü" class="tr-shortcut-btn flex-1 py-2 rounded-xl bg-blue-900/90 hover:bg-blue-800 border border-blue-500/70 font-display font-black text-sm text-amber-300 shadow">Ü</button>
+        </div>
+
         <div class="flex items-center justify-between gap-2 pt-1 max-w-md w-full mx-auto">
             <button id="btn-leave-match" class="px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-xs font-bold transition">
                 Maçtan Ayrıl ✕
             </button>
 
             <div id="game-mobile-actions" class="flex items-center gap-1.5">
-                <button id="btn-game-focus-kb" type="button" class="px-3 py-2 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs">
-                    ⌨️ Klavye
+                <button id="btn-game-focus-kb" type="button" class="px-2.5 py-2 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700/70 text-blue-200 font-display font-bold text-xs">
+                    ⌨️
+                </button>
+                <button id="btn-game-tr-toggle" type="button" class="px-2.5 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-amber-300 font-display font-black text-xs">
+                    ÇĞİÖŞÜ
                 </button>
                 <button id="btn-game-back" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-xs">
                     ⌫
@@ -499,7 +514,6 @@
         </div>
     </section>
 
-    <!-- Telefon ve Tabletlerin Kendi Yerel Klavyesini Açan Görünmez Giriş Kutusu -->
     <input
         id="native-mobile-input"
         type="text"
@@ -532,7 +546,6 @@
 
             <p class="text-xs text-emerald-300 mb-4 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
 
-            <!-- Rövanş Onay Durum Kutusu -->
             <div id="rematch-status-box" class="hidden mb-4 p-3 rounded-2xl bg-blue-950/90 border border-amber-400/70">
                 <div id="rematch-status-text" class="text-xs font-bold text-amber-300 mb-2">Rakibinin rövanş onayı bekleniyor...</div>
                 <div id="rematch-confirm-buttons" class="hidden grid grid-cols-2 gap-2">
@@ -561,7 +574,6 @@
                 <button id="btn-close-stats" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
             </div>
 
-            <!-- 1 vs 1 Karşılaşma İstatistikleri -->
             <div class="mb-4">
                 <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">⚔️ 1 vs 1 Düello Performansı</div>
                 <div class="grid grid-cols-3 gap-2 text-center">
@@ -580,7 +592,6 @@
                 </div>
             </div>
 
-            <!-- Genel Kelime & Tahmin Doğruluğu -->
             <div class="mb-4">
                 <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">🎯 Kelime & Tahmin Özeti</div>
                 <div class="grid grid-cols-3 gap-2 text-center">
@@ -599,7 +610,6 @@
                 </div>
             </div>
 
-            <!-- Harf Uzunluğuna Göre Bilinen Kelimeler -->
             <div class="mb-5">
                 <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">🔤 Harf Sayısına Göre Bilinenler</div>
                 <div class="grid grid-cols-4 gap-2 text-center">
@@ -628,11 +638,6 @@
 
 <script>
 (() => {
-    /**
-     * ============================================================================
-     * 1. STÜDYO SES MOTORU
-     * ============================================================================
-     */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function beep(freq, type = 'sine', duration = 0.1, vol = 0.12, delay = 0) {
         try {
@@ -652,15 +657,10 @@
         } catch (e) {}
     }
 
-    /**
-     * ============================================================================
-     * 2. UYGULAMA DURUMU VE TEK KİŞİLİK KELİME HAVUZU
-     * ============================================================================
-     */
     let token = localStorage.getItem('lingo_token') || null;
     let currentUser = null;
     let socket = null;
-    let authMode = 'login'; // 'login' | 'register'
+    let authMode = 'login';
     let activeScreen = 'auth';
 
     let roomState = null;
@@ -676,7 +676,7 @@
     };
 
     const soloState = {
-        mode: 'classic', // 'classic' | 'final'
+        mode: 'classic',
         lengthSetting: 5,
         wordLength: 5,
         targetWord: '',
@@ -698,11 +698,6 @@
 
     const STEP_PRIZES = { 4: 1000, 5: 2000, 6: 3500, 7: 5000 };
 
-    /**
-     * ============================================================================
-     * 3. EKRAN GEÇİŞLERİ, İSTATİSTİK PANELİ VE KİMLİK DOĞRULAMA
-     * ============================================================================
-     */
     function refreshUserStatsUI() {
         if (!currentUser) return;
         const games = currentUser.gamesPlayed || 0;
@@ -820,11 +815,6 @@
         showScreen('auth');
     });
 
-    /**
-     * ============================================================================
-     * 4. SOCKET.IO BAĞLANTISI VE LOBİ / ODA YÖNETİMİ
-     * ============================================================================
-     */
     function connectSocket() {
         if (socket) socket.disconnect();
         socket = io({ auth: { token } });
@@ -845,6 +835,18 @@
             errEl.textContent = msg;
             errEl.classList.remove('hidden');
             beep(200, 'sawtooth', 0.2, 0.12);
+        });
+
+        socket.on('duplicate_guess_warning', (msg) => {
+            const banner = document.getElementById('game-banner');
+            const prevText = banner.textContent;
+            banner.textContent = `⚠️ ${msg}`;
+            beep(180, 'sawtooth', 0.18, 0.14);
+            setTimeout(() => {
+                if (roomState && banner.textContent === `⚠️ ${msg}`) {
+                    banner.textContent = roomState.bannerMsg || prevText;
+                }
+            }, 1800);
         });
 
         socket.on('rematch_declined', (msg) => {
@@ -964,11 +966,6 @@
         }
     });
 
-    /**
-     * ============================================================================
-     * 5. CANLI OYUN EKRANI VE ÇALMA (STEAL) ARAYÜZÜ
-     * ============================================================================
-     */
     function isMyTurn() {
         if (!roomState || roomState.status !== 'PLAYING' || !currentUser) return false;
         const activePlayer = roomState.players[roomState.activePlayerIndex];
@@ -990,7 +987,6 @@
             document.getElementById('modal-match-over').classList.add('hidden');
         }
 
-        // Oyuncu kartları
         const p0 = state.players[0] || { username: '-', matchScore: 0 };
         const p1 = state.players[1] || { username: '-', matchScore: 0 };
         document.getElementById('p0-name').textContent = p0.username;
@@ -1006,7 +1002,6 @@
             ? `ÖDÜL: ${state.currentQuestionPrize.toLocaleString('tr-TR')} ₺`
             : `ODA: ${state.roomCode}`;
 
-        // Aktif oyuncu vurgusu
         const p0Card = document.getElementById('p0-card');
         const p1Card = document.getElementById('p1-card');
         p0Card.className = state.activePlayerIndex === 0
@@ -1019,7 +1014,6 @@
         document.getElementById('p0-badge').classList.toggle('hidden', state.activePlayerIndex !== 0);
         document.getElementById('p1-badge').classList.toggle('hidden', state.activePlayerIndex !== 1);
 
-        // Durum bandı
         const banner = document.getElementById('game-banner');
         banner.textContent = state.bannerMsg;
         if ((state.isSteal || state.lockedToOnePlayer) && state.status === 'PLAYING') {
@@ -1030,14 +1024,12 @@
             banner.className = 'mt-2 py-1.5 px-3 rounded-xl bg-blue-900/80 border border-blue-600/60 text-amber-300 font-display font-black text-xs sm:text-sm tracking-wide text-center';
         }
 
-        // Yeni tur veya çalma geçişinde yerel yazım kutusunu sıfırla
         const roundKey = `${state.roundsPlayed}_${state.activePlayerIndex}_${state.isSteal}_${state.lockedToOnePlayer}_${state.guesses.length}`;
         if (roundKey !== lastRoundKey) {
             lastRoundKey = roundKey;
             localGuess = state.knownCorrect && state.knownCorrect[0] ? [state.knownCorrect[0]] : [];
         }
 
-        // Ses efektleri
         if (state.guesses.length > lastRenderedGuessCount) {
             const lastG = state.guesses[state.guesses.length - 1];
             if (lastG.statuses.includes('invalid')) beep(150, 'sawtooth', 0.25, 0.15);
@@ -1046,7 +1038,6 @@
         }
         lastRenderedGuessCount = state.guesses.length;
 
-        // Klavye kilidi
         const canType = isMyTurn();
         document.getElementById('spectator-lock-notice').classList.toggle('hidden', canType || state.status !== 'PLAYING');
         document.getElementById('game-mobile-actions').classList.toggle('opacity-40', !canType);
@@ -1058,7 +1049,6 @@
 
         renderMultiplayerBoard(state);
 
-        // Maç bittiyse sonuç penceresini aç ve karşılıklı rövanş onayını yönet
         if (state.status === 'FINISHED') {
             document.getElementById('over-winner-title').textContent =
                 state.winnerUsername === 'BERABERE' ? '🤝 BERABERE!' : `🏆 KAZANAN: ${state.winnerUsername}`;
@@ -1106,7 +1096,6 @@
         const len = state.wordLength;
         const sizeClass = getAdaptiveTileSize(len);
 
-        // Eğer son tahmin zaten doğru bilindiyse altta ikinci kez yeşil cevap satırı açma!
         const alreadySolvedInGuesses = state.guesses.some(g => g.statuses.every(s => s === 'correct'));
         const showRevealRow = state.status === 'REVEAL' && state.revealedWord && !alreadySolvedInGuesses;
 
@@ -1142,7 +1131,6 @@
                         tile.textContent = ch;
                     }
                 } else if (showRevealRow && r === activeRowIdx) {
-                    // Yalnızca bilemediklerinde doğru cevabı kutuların içinde yeşil aç
                     tile.classList.add('tile-correct');
                     tile.textContent = state.revealedWord[c];
                 } else if (state.status === 'PLAYING' && r === activeRowIdx) {
@@ -1178,11 +1166,6 @@
         }
     }
 
-    /**
-     * ============================================================================
-     * 6. TEK KİŞİLİK MOD MOTORU (KLASİK + 120 SN FİNAL ETABI)
-     * ============================================================================
-     */
     function evaluateSoloGuess(guess, target) {
         const len = target.length;
         const result = new Array(len).fill('absent');
@@ -1287,7 +1270,7 @@
                     const hint = soloState.knownCorrect[c];
                     if (typed) {
                         tile.textContent = typed;
-                        if (c === 0 && typed === soloState.targetWord[0]) tile.classList.add('tile-correct');
+                        if (c === 0 && typed === soloState.knownCorrect[0]) tile.classList.add('tile-correct');
                     } else if (hint) {
                         if (c === 0) {
                             tile.classList.add('tile-correct');
@@ -1306,121 +1289,89 @@
         }
     }
 
-    function updateSoloKeyboardColors() {
-        // Özel ekran klavyesi kaldırıldığı için renk güncellemesi gerekmiyor
+    function updateSoloFinalTimerUI() {
+        const timerEl = document.getElementById('solo-final-timer');
+        const boxEl = document.getElementById('solo-final-timer-box');
+        const iconEl = document.getElementById('solo-timer-icon');
+        const labelEl = document.getElementById('solo-timer-label');
+        timerEl.textContent = soloState.finalTimeLeft;
+
+        boxEl.classList.remove('timer-urgent', 'timer-paused');
+        if (soloState.finalPaused) {
+            boxEl.classList.add('timer-paused');
+            iconEl.textContent = '⏸';
+            labelEl.textContent = 'DURDU';
+        } else {
+            iconEl.textContent = '⏱';
+            labelEl.textContent = 'SN';
+            if (soloState.finalTimeLeft <= 15 && soloState.finalActive) {
+                boxEl.classList.add('timer-urgent');
+            }
+        }
     }
 
-    function handleSoloKey(key) {
-        if (soloState.roundOver || soloState.isRevealing) return;
-        if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-
-        const len = soloState.wordLength;
-        if (key === 'BACK') {
-            if (soloState.currentGuess.length > 0) {
-                soloState.currentGuess.pop();
-                beep(320, 'triangle', 0.06, 0.08);
-                renderSoloBoard();
-            }
-            return;
-        }
-        if (key === 'ENTER') {
-            if (soloState.currentGuess.length < len) {
-                beep(170, 'sawtooth', 0.15, 0.1);
-                document.getElementById('solo-banner').textContent = `⚠️ ${len} harfli kelime girmelisin!`;
-                return;
-            }
-            const guessWord = soloState.currentGuess.join('');
-            const statuses = evaluateSoloGuess(guessWord, soloState.targetWord);
-            statuses.forEach((st, idx) => {
-                const ch = guessWord[idx];
-                if (st === 'correct') {
-                    soloState.knownCorrect[idx] = ch;
-                    soloState.keyStatuses[ch] = 'correct';
-                } else if (st === 'present' && soloState.keyStatuses[ch] !== 'correct') {
-                    soloState.keyStatuses[ch] = 'present';
-                } else if (!soloState.keyStatuses[ch]) {
-                    soloState.keyStatuses[ch] = 'absent';
-                }
-            });
-            soloState.guesses.push({ word: guessWord, statuses });
-            updateSoloKeyboardColors();
-
-            const won = statuses.every(s => s === 'correct');
-            if (won) {
-                soloState.roundOver = true;
-                beep(784, 'triangle', 0.3, 0.18);
-                renderSoloBoard(false); // Tahmin satırı zaten yeşil oldu, ikinci cevap satırı açılmaz!
-                const earned = STEP_PRIZES[len] || 1000;
-                if (socket) socket.emit('record_solo_event', { solvedLen: len });
-
-                if (soloState.mode === 'classic') {
-                    document.getElementById('solo-banner').textContent = `🎉 DOĞRU BİLDİN! (${len} Harfli Kelime İstatistiğine Eklendi)`;
-                    document.getElementById('btn-solo-next-footer').classList.remove('hidden');
-                } else {
-                    pauseSoloFinalTimer();
-                    soloState.finalPrize += earned;
-                    if (soloState.finalStepLength >= 7) {
-                        const bonus = 10000;
-                        soloState.finalActive = false;
-                        document.getElementById('solo-banner').textContent = `🏆 BÜYÜK FİNAL ŞAMPİYONU! (${(earned + bonus).toLocaleString('tr-TR')} Puan)`;
-                        document.getElementById('solo-final-start-overlay').classList.remove('hidden');
-                    } else {
-                        showSoloDecision(len);
-                    }
-                }
-            } else if (soloState.currentRow + 1 >= 5) {
-                // 5 hak dolup kelime bulunamadığında (fail olduğunda) yalnızca 1 hatalı tahmin kaydedilir
-                if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
-                soloState.roundOver = true;
-                soloState.isRevealing = true;
-                beep(160, 'sawtooth', 0.25, 0.15);
-                renderSoloBoard(true);
-                document.getElementById('solo-banner').textContent = '❌ 5 HAK DOLDU! DOĞRU CEVAP AÇILDI';
-                setTimeout(() => {
-                    soloState.isRevealing = false;
-                    if (soloState.mode === 'classic') startSoloClassic();
-                    else if (soloState.finalActive) {
-                        startSoloNewWord(soloState.finalStepLength);
-                        resumeSoloFinalTimer();
-                    }
-                }, 1700);
+    function updateSoloFinalStepsUI() {
+        document.querySelectorAll('.solo-step-pill').forEach(pill => {
+            const st = Number(pill.dataset.step);
+            if (st < soloState.finalStepLength) {
+                pill.className = 'solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-emerald-600 text-white border border-emerald-300';
+            } else if (st === soloState.finalStepLength) {
+                pill.className = 'solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-amber-400 text-slate-950 shadow';
             } else {
-                beep(520, 'sine', 0.1, 0.1);
-                soloState.currentRow++;
-                soloState.currentGuess = [soloState.targetWord[0]];
-                renderSoloBoard();
+                pill.className = 'solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-blue-950 text-blue-400 border border-blue-800';
             }
-            return;
-        }
-        if (/^[A-ZÇĞİÖŞÜI]$/.test(key) && soloState.currentGuess.length < len) {
-            soloState.currentGuess.push(key);
-            beep(520, 'triangle', 0.05, 0.08);
-            renderSoloBoard();
-        }
+        });
     }
 
     function pauseSoloFinalTimer() {
         soloState.finalPaused = true;
-        if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
-        document.getElementById('solo-final-timer-box').classList.add('timer-paused');
-        document.getElementById('solo-timer-icon').textContent = '⏸';
-        document.getElementById('solo-timer-label').textContent = 'DURDU';
         document.getElementById('btn-solo-pass').disabled = true;
+        updateSoloFinalTimerUI();
     }
 
     function resumeSoloFinalTimer() {
+        if (!soloState.finalActive) return;
         soloState.finalPaused = false;
-        document.getElementById('solo-final-timer-box').classList.remove('timer-paused');
-        document.getElementById('solo-timer-icon').textContent = '⏱';
-        document.getElementById('solo-timer-label').textContent = 'SN';
         document.getElementById('btn-solo-pass').disabled = false;
+        updateSoloFinalTimerUI();
+    }
+
+    function showSoloDecision(title, desc, buttons) {
+        document.getElementById('solo-decision-title').textContent = title;
+        document.getElementById('solo-decision-desc').textContent = desc;
+        const container = document.getElementById('solo-decision-actions');
+        container.innerHTML = '';
+        buttons.forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = b.cls;
+            btn.textContent = b.text;
+            btn.onclick = b.onClick;
+            container.appendChild(btn);
+        });
+        document.getElementById('solo-decision-overlay').classList.remove('hidden');
+    }
+
+    function startSoloFinalRun() {
         if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+        soloState.finalActive = true;
+        soloState.finalPaused = false;
+        soloState.finalTimeLeft = 120;
+        soloState.finalStepLength = 4;
+        soloState.finalPrize = 0;
+
+        document.getElementById('solo-final-start-overlay').classList.add('hidden');
+        document.getElementById('solo-decision-overlay').classList.add('hidden');
+        document.getElementById('btn-solo-pass').disabled = false;
+        updateSoloFinalStepsUI();
+        updateSoloFinalTimerUI();
+        document.getElementById('solo-banner').textContent = `FİNAL 1. BASAMAK — 4 HARF (${STEP_PRIZES[4].toLocaleString('tr-TR')} ₺)`;
+        startSoloNewWord(4);
+
         soloState.finalTimerId = setInterval(() => {
-            if (soloState.finalPaused || !soloState.finalActive) return;
-            soloState.finalTimeLeft--;
-            document.getElementById('solo-final-timer').textContent = soloState.finalTimeLeft;
+            if (!soloState.finalActive || soloState.finalPaused) return;
+            soloState.finalTimeLeft -= 1;
+            updateSoloFinalTimerUI();
             if (soloState.finalTimeLeft <= 10 && soloState.finalTimeLeft > 0) {
-                document.getElementById('solo-final-timer-box').classList.add('timer-urgent');
                 beep(880, 'sine', 0.05, 0.1);
             }
             if (soloState.finalTimeLeft <= 0) {
@@ -1428,77 +1379,198 @@
                 soloState.finalActive = false;
                 soloState.roundOver = true;
                 document.getElementById('btn-solo-pass').disabled = true;
-                document.getElementById('solo-banner').textContent = `⏱️ SÜRE DOLDU! FİNAL PUANI: ${soloState.finalPrize.toLocaleString('tr-TR')} Puan`;
-                document.getElementById('solo-final-start-overlay').classList.remove('hidden');
+                if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
+                renderSoloBoard(true);
+                showSoloDecision(
+                    '⏱️ SÜRE DOLDU!',
+                    `Doğru kelime: ${soloState.targetWord}. Kazanılan Ödül: ${soloState.finalPrize.toLocaleString('tr-TR')} ₺`,
+                    [{
+                        text: 'TEKRAR OYNA ↻',
+                        cls: 'px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs',
+                        onClick: () => startSoloFinalRun()
+                    }]
+                );
             }
         }, 1000);
     }
 
-    function updateSoloStepPills() {
-        document.querySelectorAll('#solo-final-steps .solo-step-pill').forEach(p => {
-            const s = Number(p.dataset.step);
-            if (s === soloState.finalStepLength) {
-                p.className = 'solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-amber-400 text-slate-950 shadow';
-            } else if (s < soloState.finalStepLength) {
-                p.className = 'solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-emerald-600 text-white';
-            } else {
-                p.className = 'solo-step-pill px-2.5 py-1 rounded-lg font-display font-black text-xs bg-blue-950 text-blue-400 border border-blue-800';
-            }
-        });
-    }
+    const soloValidatedWords = new Set();
 
-    function showSoloDecision(completedLen) {
-        const overlay = document.getElementById('solo-decision-overlay');
-        const titleEl = document.getElementById('solo-decision-title');
-        const descEl = document.getElementById('solo-decision-desc');
-        const actionsEl = document.getElementById('solo-decision-actions');
-        actionsEl.innerHTML = '';
-
-        if (completedLen === 6) {
-            titleEl.textContent = '7 HARFLİ KELİMEYE GEÇMEK İSTİYOR MUSUN?';
-            descEl.textContent = `Süre durduruldu (${soloState.finalTimeLeft} sn kaldı). 7 harfli final kelimesine geçebilir veya burada bitirebilirsin.`;
-            const btnYes = document.createElement('button');
-            btnYes.className = 'px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-black text-xs';
-            btnYes.textContent = 'EVET, 7 HARFE GEÇ ➔';
-            btnYes.onclick = () => {
-                overlay.classList.add('hidden');
-                soloState.finalStepLength = 7;
-                updateSoloStepPills();
-                startSoloNewWord(7);
-                resumeSoloFinalTimer();
-            };
-            const btnNo = document.createElement('button');
-            btnNo.className = 'px-4 py-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400 font-display font-extrabold text-xs';
-            btnNo.textContent = 'HAYIR, BİTİR';
-            btnNo.onclick = () => {
-                overlay.classList.add('hidden');
-                soloState.finalActive = false;
-                document.getElementById('solo-banner').textContent = `🏁 FİNAL TAMAMLANDI! PUAN: ${soloState.finalPrize.toLocaleString('tr-TR')}`;
-                document.getElementById('solo-final-start-overlay').classList.remove('hidden');
-            };
-            actionsEl.append(btnYes, btnNo);
-        } else {
-            const nextLen = completedLen + 1;
-            titleEl.textContent = `${completedLen} HARFLİ KELİME BİLİNDİ!`;
-            descEl.textContent = `Süre durduruldu (${soloState.finalTimeLeft} sn kaldı). Hazır olduğunda ${nextLen} harfli kelimeye geç!`;
-            const btnNext = document.createElement('button');
-            btnNext.className = 'px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-xs';
-            btnNext.textContent = `${nextLen} HARFLİ KELİMEYE GEÇ ➔`;
-            btnNext.onclick = () => {
-                overlay.classList.add('hidden');
-                soloState.finalStepLength = nextLen;
-                updateSoloStepPills();
-                startSoloNewWord(nextLen);
-                resumeSoloFinalTimer();
-            };
-            actionsEl.appendChild(btnNext);
+    async function checkSoloWordInDictionary(word) {
+        if (word === soloState.targetWord || soloValidatedWords.has(word)) return true;
+        try {
+            const res = await fetch(`/api/check-word?word=${encodeURIComponent(word)}`);
+            if (!res.ok) return true;
+            const data = await res.json();
+            if (data.valid) soloValidatedWords.add(word);
+            return Boolean(data.valid);
+        } catch (e) {
+            return true;
         }
-        overlay.classList.remove('hidden');
     }
 
-    // Tek kişilik buton olayları
+    async function submitSoloGuess() {
+        if (soloState.roundOver || soloState.isRevealing) return;
+        const len = soloState.wordLength;
+        if (soloState.currentGuess.length < len) return;
+
+        const guessWord = soloState.currentGuess.join('');
+        // İlk harf kontrolü ve aynı tahmin engeli
+        if (guessWord[0] !== soloState.targetWord[0]) {
+            soloState.currentGuess[0] = soloState.targetWord[0];
+            renderSoloBoard();
+            return;
+        }
+        if (soloState.guesses.some(g => g.word === guessWord)) {
+            const bannerEl = document.getElementById('solo-banner');
+            const prevText = bannerEl.textContent;
+            bannerEl.textContent = `⚠️ "${guessWord}" KELİMESİNİ ZATEN DENEDİN!`;
+            beep(180, 'sawtooth', 0.18, 0.14);
+            setTimeout(() => {
+                if (!soloState.roundOver) bannerEl.textContent = prevText;
+            }, 1600);
+            return;
+        }
+
+        // TDK sözlük doğrulaması
+        soloState.isRevealing = true;
+        const isDictValid = await checkSoloWordInDictionary(guessWord);
+        soloState.isRevealing = false;
+
+        if (!isDictValid) {
+            const bannerEl = document.getElementById('solo-banner');
+            const prevText = bannerEl.textContent;
+            bannerEl.textContent = `🚫 "${guessWord}" SÖZLÜKTE YOK! GEÇERLİ BİR KELİME YAZ`;
+            beep(150, 'sawtooth', 0.22, 0.15);
+            setTimeout(() => {
+                if (!soloState.roundOver && bannerEl.textContent.includes('SÖZLÜKTE YOK')) {
+                    bannerEl.textContent = prevText;
+                }
+            }, 1800);
+            return;
+        }
+
+        const statuses = evaluateSoloGuess(guessWord, soloState.targetWord);
+
+        statuses.forEach((st, idx) => {
+            if (st === 'correct') soloState.knownCorrect[idx] = guessWord[idx];
+            const ch = guessWord[idx];
+            const prev = soloState.keyStatuses[ch];
+            if (st === 'correct') soloState.keyStatuses[ch] = 'correct';
+            else if (st === 'present' && prev !== 'correct') soloState.keyStatuses[ch] = 'present';
+            else if (st === 'absent' && !prev) soloState.keyStatuses[ch] = 'absent';
+        });
+
+        soloState.guesses.push({ word: guessWord, statuses });
+        soloState.currentRow += 1;
+        soloState.currentGuess = [soloState.targetWord[0]];
+
+        const isSolved = statuses.every(s => s === 'correct');
+        renderSoloBoard(false);
+
+        if (isSolved) {
+            soloState.roundOver = true;
+            beep(784, 'triangle', 0.25, 0.16);
+            if (socket) {
+                socket.emit('record_solo_event', { solvedLen: len });
+            }
+
+            if (soloState.mode === 'classic') {
+                document.getElementById('solo-banner').textContent = `🎉 TEBRİKLER! "${soloState.targetWord}" BİLDİN!`;
+                document.getElementById('btn-solo-next-footer').classList.remove('hidden');
+            } else {
+                pauseSoloFinalTimer();
+                const earned = STEP_PRIZES[len];
+                soloState.finalPrize = earned;
+                document.getElementById('solo-banner').textContent = `🎉 ${len} HARF TAMAMLANDI! KASA: ${earned.toLocaleString('tr-TR')} ₺`;
+
+                if (len < 7) {
+                    const nextLen = len + 1;
+                    showSoloDecision(
+                        `🎉 ${len} HARFLİ KELİME BİLİNDİ!`,
+                        `Mevcut Kasa: ${earned.toLocaleString('tr-TR')} ₺ • Kalan Süre: ${soloState.finalTimeLeft} sn`,
+                        [
+                            {
+                                text: `ÇEKİL (${earned.toLocaleString('tr-TR')} ₺ AL)`,
+                                cls: 'px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs',
+                                onClick: () => {
+                                    soloState.finalActive = false;
+                                    if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+                                    showSoloDecision('🏆 YARIŞMADAN ÇEKİLDİN!', `Toplam Ödülün: ${earned.toLocaleString('tr-TR')} ₺`, [
+                                        { text: 'YENİDEN OYNA ↻', cls: 'px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-display font-black text-xs', onClick: () => startSoloFinalRun() }
+                                    ]);
+                                }
+                            },
+                            {
+                                text: `DEVAM ET (${nextLen} HARF) ▶`,
+                                cls: 'px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-display font-black text-xs',
+                                onClick: () => {
+                                    soloState.finalStepLength = nextLen;
+                                    updateSoloFinalStepsUI();
+                                    document.getElementById('solo-banner').textContent = `FİNAL BASAMAĞI — ${nextLen} HARF (${STEP_PRIZES[nextLen].toLocaleString('tr-TR')} ₺)`;
+                                    startSoloNewWord(nextLen);
+                                    resumeSoloFinalTimer();
+                                }
+                            }
+                        ]
+                    );
+                } else {
+                    soloState.finalActive = false;
+                    if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+                    updateSoloFinalStepsUI();
+                    showSoloDecision(
+                        '🏆 BÜYÜK ÖDÜLÜ KAZANDIN!',
+                        `4, 5, 6 ve 7 harfli tüm basamakları ${soloState.finalTimeLeft} saniye kala tamamladın! (5.000 ₺)`,
+                        [{
+                            text: 'TEKRAR OYNA ↻',
+                            cls: 'px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs',
+                            onClick: () => startSoloFinalRun()
+                        }]
+                    );
+                }
+            }
+            return;
+        }
+
+        if (soloState.currentRow >= 5) {
+            soloState.roundOver = true;
+            beep(160, 'sawtooth', 0.25, 0.14);
+            if (socket) {
+                socket.emit('record_solo_event', { wrongCount: 1 });
+            }
+            renderSoloBoard(true);
+
+            if (soloState.mode === 'classic') {
+                document.getElementById('solo-banner').textContent = `❌ BİLEMEDİN! DOĞRU KELİME: ${soloState.targetWord}`;
+                document.getElementById('btn-solo-next-footer').classList.remove('hidden');
+            } else {
+                pauseSoloFinalTimer();
+                const failedWord = soloState.targetWord;
+                showSoloDecision(
+                    '❌ 5 TAHMİN HAKKI DOLDU!',
+                    `Doğru kelime: ${failedWord} — Yeni ${len} harfli kelimeye geçmeye hazır mısın?`,
+                    [{
+                        text: `YENİ ${len} HARFLİ KELİME ▶`,
+                        cls: 'px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs',
+                        onClick: () => {
+                            startSoloNewWord(len);
+                            resumeSoloFinalTimer();
+                        }
+                    }]
+                );
+            }
+        }
+    }
+
     document.getElementById('btn-open-solo').addEventListener('click', () => {
         showScreen('solo');
+        soloState.mode = 'classic';
+        document.getElementById('solo-tab-classic').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs bg-blue-600 text-white';
+        document.getElementById('solo-tab-final').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-controls-classic').classList.remove('hidden');
+        document.getElementById('solo-controls-final').classList.add('hidden');
+        document.getElementById('solo-final-start-overlay').classList.add('hidden');
+        document.getElementById('solo-decision-overlay').classList.add('hidden');
         startSoloClassic();
     });
 
@@ -1522,253 +1594,246 @@
     });
 
     document.getElementById('solo-tab-final').addEventListener('click', () => {
-        soloState.mode = 'final';
+        if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
         soloState.finalActive = false;
+        soloState.mode = 'final';
         document.getElementById('solo-tab-final').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs bg-emerald-600 text-white';
         document.getElementById('solo-tab-classic').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs text-blue-300 hover:text-white';
         document.getElementById('solo-controls-classic').classList.add('hidden');
         document.getElementById('solo-controls-final').classList.remove('hidden');
         document.getElementById('btn-solo-next-footer').classList.add('hidden');
-        document.getElementById('solo-final-timer').textContent = '120';
+        document.getElementById('solo-decision-overlay').classList.add('hidden');
         document.getElementById('solo-final-start-overlay').classList.remove('hidden');
+        soloState.finalTimeLeft = 120;
+        soloState.finalStepLength = 4;
+        soloState.finalPaused = false;
+        updateSoloFinalTimerUI();
+        updateSoloFinalStepsUI();
     });
 
-    document.querySelectorAll('#solo-length-selector .solo-len-btn').forEach(btn => {
+    document.querySelectorAll('.solo-len-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('#solo-length-selector .solo-len-btn').forEach(b => {
+            const val = btn.dataset.len;
+            soloState.lengthSetting = val === 'mix' ? 'mix' : Number(val);
+            document.querySelectorAll('.solo-len-btn').forEach(b => {
                 b.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
             });
             btn.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
-            soloState.lengthSetting = btn.dataset.len === 'mix' ? 'mix' : Number(btn.dataset.len);
             startSoloClassic();
         });
     });
 
-    document.getElementById('btn-solo-new-word').addEventListener('click', () => {
-        if (soloState.isRevealing) return;
-        if (!soloState.roundOver && soloState.targetWord) {
-            soloState.isRevealing = true;
-            soloState.roundOver = true;
-            renderSoloBoard(true);
-            setTimeout(() => { soloState.isRevealing = false; startSoloClassic(); }, 1500);
-        } else {
-            startSoloClassic();
-        }
-    });
-
+    document.getElementById('btn-solo-new-word').addEventListener('click', startSoloClassic);
     document.getElementById('btn-solo-next-footer').addEventListener('click', startSoloClassic);
-
-    document.getElementById('btn-solo-start-final').addEventListener('click', () => {
-        soloState.finalActive = true;
-        soloState.finalTimeLeft = 120;
-        soloState.finalStepLength = 4;
-        soloState.finalPrize = 0;
-        document.getElementById('solo-final-timer').textContent = '120';
-        document.getElementById('solo-final-timer-box').classList.remove('timer-urgent', 'timer-paused');
-        document.getElementById('solo-final-start-overlay').classList.add('hidden');
-        updateSoloStepPills();
-        startSoloNewWord(4);
-        resumeSoloFinalTimer();
-    });
+    document.getElementById('btn-solo-start-final').addEventListener('click', startSoloFinalRun);
 
     document.getElementById('btn-solo-pass').addEventListener('click', () => {
-        if (!soloState.finalActive || soloState.finalPaused || soloState.isRevealing || soloState.roundOver) return;
-        pauseSoloFinalTimer();
+        if (soloState.mode !== 'final' || !soloState.finalActive || soloState.finalPaused || soloState.roundOver) return;
+        const skippedWord = soloState.targetWord;
+        const len = soloState.finalStepLength;
         soloState.roundOver = true;
-        soloState.isRevealing = true;
+        if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
         renderSoloBoard(true);
-        setTimeout(() => {
-            soloState.isRevealing = false;
-            if (soloState.finalActive) {
-                startSoloNewWord(soloState.finalStepLength);
-                resumeSoloFinalTimer();
-            }
-        }, 1500);
+        pauseSoloFinalTimer();
+        showSoloDecision(
+            '⏭ PAS GEÇİLDİ!',
+            `Önceki kelime: ${skippedWord} — Yeni ${len} harfli kelimeye hazır mısın?`,
+            [{
+                text: `YENİ ${len} HARFLİ KELİME ▶`,
+                cls: 'px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs',
+                onClick: () => {
+                    startSoloNewWord(len);
+                    resumeSoloFinalTimer();
+                }
+            }]
+        );
     });
 
-    /**
-     * ============================================================================
-     * 7. FİZİKSEL KLAVYE & TELEFON YEREL KLAVYESİ (NATIVE INPUT) YÖNETİMİ
-     * ============================================================================
-     */
+    const TR_LETTERS = new Set(['A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'Ğ', 'H', 'I', 'İ', 'J', 'K', 'L', 'M', 'N', 'O', 'Ö', 'P', 'R', 'S', 'Ş', 'T', 'U', 'Ü', 'V', 'Y', 'Z']);
     const nativeMobileInput = document.getElementById('native-mobile-input');
 
-    function isMobileDevice() {
-        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-               (navigator.maxTouchPoints && navigator.maxTouchPoints > 1);
-    }
-
-    function scrollBoardIntoClearView() {
-        if (!isMobileDevice()) return;
-        const targetId = activeScreen === 'solo' ? 'solo-mobile-actions' : 'game-board-area';
-        const el = document.getElementById(targetId);
-        if (!el) return;
-
-        // Klavye açılırken görünür alan yüksekliğini hesaplayıp tahtayı klavyenin üstünde tut
-        const vv = window.visualViewport;
-        if (vv) {
-            const rect = el.getBoundingClientRect();
-            const safeBottom = vv.height - 12;
-            if (rect.bottom > safeBottom) {
-                window.scrollBy({ top: rect.bottom - safeBottom, behavior: 'smooth' });
-            } else if (rect.top < 8) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        } else {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+    function normalizeTurkishChar(raw) {
+        if (!raw) return '';
+        if (raw === 'i') return 'İ';
+        if (raw === 'ı') return 'I';
+        return raw.toLocaleUpperCase('tr-TR');
     }
 
     function focusNativeKeyboard() {
-        if (!isMobileDevice()) return;
-        if (activeScreen === 'solo' || (activeScreen === 'game' && isMyTurn())) {
+        try {
             nativeMobileInput.value = '';
             nativeMobileInput.focus({ preventScroll: true });
-            setTimeout(scrollBoardIntoClearView, 120);
-            setTimeout(scrollBoardIntoClearView, 350);
+            const boardEl = activeScreen === 'solo'
+                ? document.getElementById('solo-board-area')
+                : document.getElementById('game-board-area');
+            if (boardEl) {
+                setTimeout(() => {
+                    boardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 120);
+            }
+        } catch (e) {}
+    }
+
+    function handleCharacterInput(char) {
+        if (!TR_LETTERS.has(char)) return;
+
+        if (activeScreen === 'solo') {
+            if (soloState.roundOver || soloState.isRevealing) return;
+            if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
+            if (soloState.currentGuess.length < soloState.wordLength) {
+                soloState.currentGuess.push(char);
+                beep(440, 'sine', 0.04, 0.08);
+                renderSoloBoard();
+            }
+            return;
+        }
+
+        if (activeScreen === 'game') {
+            if (!isMyTurn()) return;
+            const len = roomState.wordLength;
+            if (localGuess.length < len) {
+                localGuess.push(char);
+                beep(440, 'sine', 0.04, 0.08);
+                renderMultiplayerBoard(roomState);
+            }
         }
     }
 
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-            if (document.activeElement === nativeMobileInput) {
-                scrollBoardIntoClearView();
+    function handleBackspaceInput() {
+        if (activeScreen === 'solo') {
+            if (soloState.roundOver || soloState.isRevealing) return;
+            if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
+            // İlk harf (index 0) asla silinmez
+            if (soloState.currentGuess.length > 1) {
+                soloState.currentGuess.pop();
+                beep(280, 'sine', 0.04, 0.07);
+                renderSoloBoard();
             }
+            return;
+        }
+
+        if (activeScreen === 'game') {
+            if (!isMyTurn()) return;
+            // İlk harf (index 0) asla silinmez
+            if (localGuess.length > 1) {
+                localGuess.pop();
+                beep(280, 'sine', 0.04, 0.07);
+                renderMultiplayerBoard(roomState);
+            }
+        }
+    }
+
+    function handleEnterInput() {
+        if (activeScreen === 'solo') {
+            if (soloState.roundOver || soloState.isRevealing) return;
+            if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
+            submitSoloGuess();
+            return;
+        }
+
+        if (activeScreen === 'game') {
+            if (!isMyTurn()) return;
+            const len = roomState.wordLength;
+            if (localGuess.length === len) {
+                const candidate = localGuess.join('');
+                // Aynı kelimenin tekrar gönderilmesini istemci tarafında da engelle
+                if (roomState.guesses && roomState.guesses.some(g => g.word === candidate)) {
+                    const banner = document.getElementById('game-banner');
+                    banner.textContent = `⚠️ "${candidate}" ZATEN DENENDİ! FARKLI KELİME YAZ`;
+                    beep(180, 'sawtooth', 0.18, 0.14);
+                    setTimeout(() => {
+                        if (roomState) banner.textContent = roomState.bannerMsg;
+                    }, 1800);
+                    return;
+                }
+                socket.emit('submit_guess', {
+                    roomCode: roomState.roomCode,
+                    guess: candidate
+                });
+            }
+        }
+    }
+
+    // Türkçe eksik harf kısayol çekmecesi kontrolleri
+    document.getElementById('btn-solo-tr-toggle').addEventListener('click', () => {
+        const bar = document.getElementById('solo-tr-bar');
+        bar.classList.toggle('hidden');
+        bar.classList.toggle('flex');
+    });
+
+    document.getElementById('btn-game-tr-toggle').addEventListener('click', () => {
+        const bar = document.getElementById('game-tr-bar');
+        bar.classList.toggle('hidden');
+        bar.classList.toggle('flex');
+    });
+
+    document.querySelectorAll('.tr-shortcut-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const ch = btn.dataset.trChar;
+            if (ch) handleCharacterInput(ch);
         });
-    }
-
-    function normalizeTurkishChar(rawChar) {
-        if (!rawChar) return '';
-        if (rawChar === 'i') return 'İ';
-        if (rawChar === 'ı') return 'I';
-        const upper = rawChar.toLocaleUpperCase('tr-TR');
-        return /^[A-ZÇĞİÖŞÜI]$/.test(upper) ? upper : '';
-    }
-
-    function dispatchGameInput(key) {
-        const isSolo = activeScreen === 'solo';
-        if (!isSolo && !isMyTurn()) return;
-
-        if (key === 'ENTER') {
-            if (isSolo && soloState.mode === 'classic' && soloState.roundOver && !soloState.isRevealing) {
-                startSoloClassic();
-            } else {
-                isSolo ? handleSoloKey('ENTER') : handleKey('ENTER');
-            }
-            return;
-        }
-        if (key === 'BACK') {
-            isSolo ? handleSoloKey('BACK') : handleKey('BACK');
-            return;
-        }
-        const validChar = normalizeTurkishChar(key);
-        if (validChar) {
-            isSolo ? handleSoloKey(validChar) : handleKey(validChar);
-        }
-    }
-
-    // Tahtaya dokunulduğunda telefondaki yerel klavyeyi aç
-    document.getElementById('game-board').addEventListener('click', focusNativeKeyboard);
-    document.getElementById('solo-board').addEventListener('click', focusNativeKeyboard);
-    document.getElementById('btn-solo-focus-kb').addEventListener('click', () => {
-        nativeMobileInput.value = '';
-        nativeMobileInput.focus({ preventScroll: true });
-        setTimeout(scrollBoardIntoClearView, 120);
-        setTimeout(scrollBoardIntoClearView, 350);
-    });
-    document.getElementById('btn-game-focus-kb').addEventListener('click', () => {
-        nativeMobileInput.value = '';
-        nativeMobileInput.focus({ preventScroll: true });
-        setTimeout(scrollBoardIntoClearView, 120);
-        setTimeout(scrollBoardIntoClearView, 350);
     });
 
-    // Alt kontrol çubuğundaki Sil ve Gir butonları
-    document.getElementById('btn-solo-back').addEventListener('click', () => dispatchGameInput('BACK'));
-    document.getElementById('btn-solo-enter').addEventListener('click', () => dispatchGameInput('ENTER'));
-    document.getElementById('btn-game-back').addEventListener('click', () => dispatchGameInput('BACK'));
-    document.getElementById('btn-game-enter').addEventListener('click', () => dispatchGameInput('ENTER'));
-
-    // Android / iOS yerel klavye girişlerini yakala (Gboard / iOS klavye uyumlu)
     nativeMobileInput.addEventListener('input', () => {
-        const val = nativeMobileInput.value;
-        if (!val) return;
-        for (const ch of val) {
-            dispatchGameInput(ch);
-        }
+        const raw = nativeMobileInput.value;
         nativeMobileInput.value = '';
+        if (!raw) return;
+        for (const ch of raw) {
+            const normalized = normalizeTurkishChar(ch);
+            if (TR_LETTERS.has(normalized)) {
+                handleCharacterInput(normalized);
+            }
+        }
     });
 
     nativeMobileInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Backspace') {
             e.preventDefault();
-            nativeMobileInput.value = '';
-            dispatchGameInput('ENTER');
-        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+            handleBackspaceInput();
+        } else if (e.key === 'Enter') {
             e.preventDefault();
-            nativeMobileInput.value = '';
-            dispatchGameInput('BACK');
+            handleEnterInput();
         }
     });
 
-    function handleKey(key) {
-        if (!isMyTurn() || !roomState) return;
-        const len = roomState.wordLength;
+    document.getElementById('solo-board').addEventListener('click', focusNativeKeyboard);
+    document.getElementById('btn-solo-focus-kb').addEventListener('click', focusNativeKeyboard);
+    document.getElementById('btn-solo-back').addEventListener('click', handleBackspaceInput);
+    document.getElementById('btn-solo-enter').addEventListener('click', handleEnterInput);
 
-        if (key === 'BACK') {
-            if (localGuess.length > 0) {
-                localGuess.pop();
-                beep(320, 'triangle', 0.06, 0.08);
-                renderMultiplayerBoard(roomState);
-            }
-            return;
-        }
+    document.getElementById('game-board').addEventListener('click', () => {
+        if (isMyTurn()) focusNativeKeyboard();
+    });
+    document.getElementById('btn-game-focus-kb').addEventListener('click', () => {
+        if (isMyTurn()) focusNativeKeyboard();
+    });
+    document.getElementById('btn-game-back').addEventListener('click', handleBackspaceInput);
+    document.getElementById('btn-game-enter').addEventListener('click', handleEnterInput);
 
-        if (key === 'ENTER') {
-            if (localGuess.length < len) {
-                beep(170, 'sawtooth', 0.15, 0.1);
-                return;
-            }
-            socket.emit('submit_guess', {
-                roomCode: roomState.roomCode,
-                guess: localGuess.join('')
-            });
-            return;
-        }
-
-        if (/^[A-ZÇĞİÖŞÜI]$/.test(key) && localGuess.length < len) {
-            localGuess.push(key);
-            beep(520, 'triangle', 0.05, 0.08);
-            renderMultiplayerBoard(roomState);
-        }
-    }
-
-    // Fiziksel bilgisayar klavyesi desteği
     window.addEventListener('keydown', (e) => {
         if (e.target === nativeMobileInput) return;
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+        if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+        if (e.key === 'Backspace') {
+            e.preventDefault();
+            handleBackspaceInput();
+            return;
+        }
         if (e.key === 'Enter') {
             e.preventDefault();
-            dispatchGameInput('ENTER');
+            handleEnterInput();
             return;
         }
-        if (e.key === 'Backspace' || e.key === 'Delete') {
-            e.preventDefault();
-            dispatchGameInput('BACK');
-            return;
-        }
-
         const ch = normalizeTurkishChar(e.key);
-        if (ch) {
+        if (TR_LETTERS.has(ch)) {
             e.preventDefault();
-            dispatchGameInput(ch);
+            handleCharacterInput(ch);
         }
     });
 
-    // Başlangıç oturum kontrolü
-    window.addEventListener('DOMContentLoaded', async () => {
+    async function bootstrap() {
         if (!token) {
             showScreen('auth');
             return;
@@ -1777,17 +1842,19 @@
             const res = await fetch('/api/me', {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            if (!res.ok) throw new Error();
+            if (!res.ok) throw new Error('Geçersiz token');
             const data = await res.json();
             currentUser = data.user;
             connectSocket();
             showScreen('lobby');
-        } catch (e) {
+        } catch (err) {
             localStorage.removeItem('lingo_token');
             token = null;
             showScreen('auth');
         }
-    });
+    }
+
+    bootstrap();
 })();
 </script>
 </body>
