@@ -21,12 +21,13 @@ const io = new Server(server, {
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'kelime_kapismasi_gizli_anahtar_2025';
 const MONGODB_URI = process.env.MONGODB_URI || '';
-const ADMIN_USERS = new Set(
-    (process.env.ADMIN_USERS || '')
+const ADMIN_USERS = new Set([
+    'tolga',
+    ...(process.env.ADMIN_USERS || '')
         .split(',')
-        .map(u => u.trim().toLowerCase())
+        .map(u => u.trim().toLocaleLowerCase('tr-TR'))
         .filter(Boolean)
-);
+]);
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -54,7 +55,7 @@ const UserModel = mongoose.model('User', userSchema);
 
 function checkIsAdmin(user) {
     if (!user) return false;
-    const lower = (user.username || '').trim().toLowerCase();
+    const lower = (user.username || '').trim().toLocaleLowerCase('tr-TR');
     return Boolean(user.isAdmin || ADMIN_USERS.has(lower));
 }
 
@@ -762,7 +763,7 @@ function buildTournamentSchedule(starterIndex) {
     for (let i = 0; i < 6; i++) {
         steps.push({
             stage: 2,
-            stageTitle: '2. ETAP • 5 HARF (ÇALMALI)',
+            stageTitle: '2. ETAP • 5 HARF (ÇALMA VAR)',
             type: 'solo_steal',
             wordLength: 5,
             playerIndex: i % 2 === 0 ? starterIndex : opp,
@@ -784,7 +785,7 @@ function buildTournamentSchedule(starterIndex) {
     for (let i = 0; i < 4; i++) {
         steps.push({
             stage: 4,
-            stageTitle: '4. ETAP • FİNAL 6 HARF',
+            stageTitle: '4. ETAP • ORTAK 6 HARF',
             type: 'shared_decay',
             wordLength: 6,
             playerIndex: i % 2 === 0 ? starterIndex : opp,
@@ -798,18 +799,12 @@ function buildTournamentSchedule(starterIndex) {
 app.post('/api/register', async (req, res) => {
     try {
         const { username, password } = req.body;
-        if (!username || !password) {
-            return res.status(400).json({ error: 'Kullanıcı adı ve şifre zorunludur.' });
-        }
-        const cleanUser = username.trim();
-        if (cleanUser.length < 3 || cleanUser.length > 16) {
-            return res.status(400).json({ error: 'Kullanıcı adı 3 ile 16 karakter arasında olmalıdır.' });
-        }
-        if (password.length < 4) {
-            return res.status(400).json({ error: 'Şifre en az 4 karakter olmalıdır.' });
+        const cleanUser = String(username || '').trim();
+        if (cleanUser.length < 3 || cleanUser.length > 16 || !password || password.length < 4) {
+            return res.status(400).json({ error: 'Kullanıcı adı 3-16 karakter, şifre en az 4 karakter olmalıdır.' });
         }
 
-        const lower = cleanUser.toLowerCase();
+        const lower = cleanUser.toLocaleLowerCase('tr-TR');
         const passwordHash = await bcrypt.hash(password, 10);
 
         if (useMongo) {
@@ -817,13 +812,12 @@ app.post('/api/register', async (req, res) => {
             if (existing) {
                 return res.status(409).json({ error: 'Bu kullanıcı adı zaten var.' });
             }
-            const totalUsersCount = await UserModel.countDocuments();
-            const isFirstOrListedAdmin = totalUsersCount === 0 || ADMIN_USERS.has(lower);
+            const isTolgaAdmin = ADMIN_USERS.has(lower);
             const user = await UserModel.create({
                 username: cleanUser,
                 usernameLower: lower,
                 passwordHash,
-                isAdmin: isFirstOrListedAdmin
+                isAdmin: isTolgaAdmin
             });
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -831,11 +825,11 @@ app.post('/api/register', async (req, res) => {
             if (memoryUsers.has(lower)) {
                 return res.status(409).json({ error: 'Bu kullanıcı adı zaten var.' });
             }
-            const isFirstOrListedAdmin = memoryUsers.size === 0 || ADMIN_USERS.has(lower);
+            const isTolgaAdmin = ADMIN_USERS.has(lower);
             const userObj = {
                 username: cleanUser,
                 passwordHash,
-                isAdmin: isFirstOrListedAdmin,
+                isAdmin: isTolgaAdmin,
                 wins: 0,
                 gamesPlayed: 0,
                 wordsSolvedTotal: 0,
@@ -850,6 +844,9 @@ app.post('/api/register', async (req, res) => {
             return res.json({ token, user: formatUserStats(userObj) });
         }
     } catch (err) {
+        if (err && err.code === 11000) {
+            return res.status(409).json({ error: 'Bu kullanıcı adı zaten var.' });
+        }
         res.status(500).json({ error: 'Kayıt sırasında sunucu hatası oluştu.' });
     }
 });
@@ -860,13 +857,18 @@ app.post('/api/login', async (req, res) => {
         if (!username || !password) {
             return res.status(400).json({ error: 'Kullanıcı adı ve şifre giriniz.' });
         }
-        const lower = username.trim().toLowerCase();
+        const lower = username.trim().toLocaleLowerCase('tr-TR');
 
         if (useMongo) {
             const user = await UserModel.findOne({ usernameLower: lower });
             if (!user) return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
             const valid = await bcrypt.compare(password, user.passwordHash);
             if (!valid) return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
+
+            if (ADMIN_USERS.has(lower) && !user.isAdmin) {
+                user.isAdmin = true;
+                await user.save();
+            }
 
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -875,6 +877,10 @@ app.post('/api/login', async (req, res) => {
             if (!user) return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
             const valid = await bcrypt.compare(password, user.passwordHash);
             if (!valid) return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
+
+            if (ADMIN_USERS.has(lower)) {
+                user.isAdmin = true;
+            }
 
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -889,7 +895,7 @@ app.get('/api/me', async (req, res) => {
         const auth = req.headers.authorization || '';
         const token = auth.replace('Bearer ', '');
         const decoded = jwt.verify(token, JWT_SECRET);
-        const lower = decoded.username.toLowerCase();
+        const lower = decoded.username.trim().toLocaleLowerCase('tr-TR');
 
         if (useMongo) {
             const user = await UserModel.findOne({ usernameLower: lower });
