@@ -1788,6 +1788,20 @@
     document.getElementById('btn-solo-next-footer').addEventListener('click', startSoloClassic);
     document.getElementById('btn-solo-start-final').addEventListener('click', startSoloFinalRun);
 
+    document.querySelectorAll('.solo-len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const rawLen = btn.dataset.len;
+            soloState.lengthSetting = rawLen === 'mix' ? 'mix' : Number(rawLen);
+
+            document.querySelectorAll('.solo-len-btn').forEach(b => {
+                b.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
+            });
+            btn.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
+
+            startSoloClassic();
+        });
+    });
+
     document.getElementById('btn-solo-pass').addEventListener('click', () => {
         if (soloState.mode !== 'final' || !soloState.finalActive || soloState.finalPaused || soloState.roundOver) return;
         const skippedWord = soloState.targetWord;
