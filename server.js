@@ -910,12 +910,18 @@ app.get('/api/me', async (req, res) => {
         const lower = decoded.username.trim().toLocaleLowerCase('tr-TR');
 
         if (useMongo) {
-            const user = await UserModel.findOne({ usernameLower: lower });
+            const user = await UserModel.findOneAndUpdate(
+                { usernameLower: lower },
+                { $inc: { loginCount: 1 }, $set: { lastLoginAt: new Date() } },
+                { new: true }
+            );
             if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
             return res.json({ user: formatUserStats(user) });
         } else {
             const user = memoryUsers.get(lower);
             if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+            user.loginCount = (user.loginCount || 0) + 1;
+            user.lastLoginAt = new Date();
             return res.json({ user: formatUserStats(user) });
         }
     } catch (err) {
