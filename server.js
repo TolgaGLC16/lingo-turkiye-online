@@ -22,7 +22,7 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'kelime_kapismasi_gizli_anahtar_2025';
 const MONGODB_URI = process.env.MONGODB_URI || '';
 const ADMIN_USERS = new Set(
-    (process.env.ADMIN_USERS || 'admin')
+    (process.env.ADMIN_USERS || '')
         .split(',')
         .map(u => u.trim().toLowerCase())
         .filter(Boolean)
@@ -815,7 +815,7 @@ app.post('/api/register', async (req, res) => {
         if (useMongo) {
             const existing = await UserModel.findOne({ usernameLower: lower });
             if (existing) {
-                return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
+                return res.status(409).json({ error: 'Bu kullanıcı adı zaten var.' });
             }
             const totalUsersCount = await UserModel.countDocuments();
             const isFirstOrListedAdmin = totalUsersCount === 0 || ADMIN_USERS.has(lower);
@@ -829,7 +829,7 @@ app.post('/api/register', async (req, res) => {
             return res.json({ token, user: formatUserStats(user) });
         } else {
             if (memoryUsers.has(lower)) {
-                return res.status(409).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
+                return res.status(409).json({ error: 'Bu kullanıcı adı zaten var.' });
             }
             const isFirstOrListedAdmin = memoryUsers.size === 0 || ADMIN_USERS.has(lower);
             const userObj = {
