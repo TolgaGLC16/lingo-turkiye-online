@@ -169,6 +169,9 @@
         </div>
 
         <div id="user-header-pill" class="hidden items-center gap-2">
+            <button id="btn-open-admin" type="button" class="hidden px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/70 text-amber-300 font-display font-black text-xs transition shadow">
+                🛡️ Admin
+            </button>
             <button id="btn-open-stats" type="button" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-amber-400/40 flex items-center gap-2 transition shadow">
                 <div class="text-right">
                     <div id="hdr-username" class="text-[11px] font-bold text-white leading-none">-</div>
@@ -225,10 +228,16 @@
                     <div id="lobby-username" class="font-display font-black text-xl text-white">-</div>
                     <div id="lobby-summary-line" class="text-[11px] text-emerald-400 font-bold mt-0.5">0/0 Maç • %0 Win Rate</div>
                 </div>
-                <button id="btn-lobby-history" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 border border-blue-400/50 text-white font-display font-extrabold text-xs shadow-lg flex items-center gap-1.5 shrink-0 transition">
-                    <span>📊</span>
-                    <span>GEÇMİŞ & İSTATİSTİK</span>
-                </button>
+                <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                    <button id="btn-lobby-leaderboard" type="button" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border border-amber-300/60 text-slate-950 font-display font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+                        <span>🏆</span>
+                        <span>LİDERLİK</span>
+                    </button>
+                    <button id="btn-lobby-history" type="button" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 border border-blue-400/50 text-white font-display font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+                        <span>📊</span>
+                        <span>GEÇMİŞ</span>
+                    </button>
+                </div>
             </div>
 
             <div id="lobby-error" class="hidden p-3 rounded-2xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-bold text-center"></div>
@@ -315,12 +324,12 @@
                 </div>
             </div>
 
-            <!-- 3. SEÇENEK: TEK KİŞİLİK ANTRENMAN & FİNAL ETABI -->
+            <!-- 3. SEÇENEK: TEK KİŞİLİK ANTRENMAN, FİNAL ETABI & 120 SN HIZLI YARIŞ -->
             <div id="lobby-solo-card" class="bg-gradient-to-r from-[#112a6b] to-[#0a1945] border-2 border-sky-400/50 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
                 <div>
                     <div class="text-[11px] font-display font-extrabold text-sky-300 uppercase tracking-wider">3. Seçenek — Tek Kişilik Mod</div>
-                    <h3 class="font-display font-black text-lg text-white">TEK BAŞINA OYNA (KLASİK & 120 SN FİNAL)</h3>
-                    <p class="text-xs text-blue-200 mt-0.5">Arkadaşını beklemeden pratik yap, bildiğin tüm kelimeler istatistiklerine işlensin!</p>
+                    <h3 class="font-display font-black text-lg text-white">KLASİK • FİNAL • ⚡ 120 SN HIZLI YARIŞ</h3>
+                    <p class="text-xs text-blue-200 mt-0.5">Pratik yap, 120 sn hızlı yarışta rekor kır ve liderlik tablosuna gir!</p>
                 </div>
                 <button id="btn-open-solo" class="w-full sm:w-auto shrink-0 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-display font-black text-xs sm:text-sm shadow-lg border-b-4 border-blue-900 transition">
                     TEK KİŞİLİK OYNA 🎮
@@ -330,17 +339,18 @@
     </section>
 
     <!-- ======================================================================== -->
-    <!-- EKRAN 2.5: TEK KİŞİLİK MOD (KLASİK + 120 SN FİNAL ETABI)                 -->
+    <!-- EKRAN 2.5: TEK KİŞİLİK MOD (KLASİK + 120 SN FİNAL + 120 SN HIZLI YARIŞ)  -->
     <!-- ======================================================================== -->
     <section id="screen-solo" class="hidden flex-1 flex flex-col justify-start pt-1 sm:pt-3 max-w-2xl w-full mx-auto px-2 pb-4">
         <div>
             <div class="flex items-center justify-between gap-2 mb-2">
                 <button id="btn-solo-back-lobby" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-blue-700 text-blue-200 font-display font-bold text-xs flex items-center gap-1">
-                    ← Lobiye Dön
+                    ← Lobi
                 </button>
-                <div class="flex-1 grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#07112b] border border-blue-800">
-                    <button id="solo-tab-classic" class="py-1.5 px-2 rounded-lg font-display font-extrabold text-xs bg-blue-600 text-white">🎯 KLASİK MOD</button>
-                    <button id="solo-tab-final" class="py-1.5 px-2 rounded-lg font-display font-extrabold text-xs text-blue-300 hover:text-white">⏱️ FİNAL (120 SN)</button>
+                <div class="flex-1 grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#07112b] border border-blue-800">
+                    <button id="solo-tab-classic" class="py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs bg-blue-600 text-white">🎯 KLASİK</button>
+                    <button id="solo-tab-final" class="py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white">🏆 FİNAL</button>
+                    <button id="solo-tab-rush" class="py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white">⚡ 120 SN</button>
                 </div>
             </div>
 
@@ -377,6 +387,27 @@
                 </button>
             </div>
 
+            <div id="solo-controls-rush" class="hidden flex flex-wrap items-center justify-between gap-2 bg-[#09183d]/90 border border-amber-400/50 rounded-2xl p-2">
+                <div class="flex items-center gap-1" id="solo-rush-length-selector">
+                    <button data-len="4" class="rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow">4H</button>
+                    <button data-len="5" class="rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60">5H</button>
+                    <button data-len="6" class="rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60">6H</button>
+                    <button data-len="7" class="rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60">7H</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="px-2.5 py-1 rounded-xl bg-emerald-950 border border-emerald-500/60 text-emerald-300 font-display font-black text-xs">
+                        SKOR: <span id="solo-rush-score">0</span>
+                    </div>
+                    <div id="solo-rush-timer-box" class="px-3 py-1 rounded-xl bg-blue-950 border-2 border-amber-400/70 flex items-center gap-1">
+                        <span class="text-amber-400 text-xs">⚡</span>
+                        <span id="solo-rush-timer" class="font-display font-black text-lg text-white">120</span>
+                    </div>
+                    <button id="btn-solo-rush-pass" disabled class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-display font-black text-xs shadow">
+                        PAS ⏭
+                    </button>
+                </div>
+            </div>
+
             <div id="solo-banner" class="mt-2 py-1 px-3 rounded-xl bg-blue-950/80 border border-blue-700/60 text-center font-display font-extrabold text-xs text-amber-300">
                 TEK KİŞİLİK ANTRENMAN — TAHMİNİNİ YAZ!
             </div>
@@ -392,9 +423,18 @@
                 </div>
             </div>
 
+            <div id="solo-rush-start-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-3 bg-[#040a1c]/88 rounded-2xl">
+                <div class="bg-gradient-to-b from-[#451a03] to-[#081538] border-2 border-amber-400 rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl">
+                    <div class="text-xs font-display font-extrabold text-amber-300 mb-1">⚡ 120 SN HIZLI YARIŞ</div>
+                    <h3 class="font-display font-black text-xl text-white mb-2">EN ÇOK KELİMEYİ BİL!</h3>
+                    <p class="text-xs text-blue-200 mb-4">Seçtiğin harf uzunluğunda 120 saniye boyunca durmadan kelime çöz ve liderlik tablosuna adını yazdır!</p>
+                    <button id="btn-solo-start-rush" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-black text-sm shadow-lg">YARIŞI BAŞLAT (120 SN) ▶</button>
+                </div>
+            </div>
+
             <div id="solo-decision-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-3 bg-[#040a1c]/88 rounded-2xl">
                 <div class="bg-gradient-to-b from-[#132d73] to-[#081538] border-2 border-emerald-400 rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl">
-                    <div class="text-[11px] font-display font-extrabold text-sky-300 mb-1">⏸ SÜRE DURDURULDU</div>
+                    <div class="text-[11px] font-display font-extrabold text-sky-300 mb-1">⏸ BİLGİ</div>
                     <h3 id="solo-decision-title" class="font-display font-black text-lg text-white mb-1.5">KELİME BİLİNDİ!</h3>
                     <p id="solo-decision-desc" class="text-xs text-blue-200 mb-4">Sonraki basamağa geçmeye hazır mısın?</p>
                     <div id="solo-decision-actions" class="flex flex-col sm:flex-row gap-2 justify-center"></div>
@@ -521,30 +561,53 @@
         autocorrect="off"
         autocapitalize="characters"
         spellcheck="false"
-        enterkeyhint="send"
-        aria-label="Kelime girişi"
-        class="fixed opacity-0 pointer-events-none w-px h-px left-1/2 top-1/3"
+        class="fixed opacity-0 pointer-events-none -left-96 top-0 w-px h-px"
     />
 
     <!-- ======================================================================== -->
-    <!-- MODAL: MAÇ SONU & KARŞILIKLI RÖVANŞ ONAY PENCERESİ                       -->
+    <!-- MODAL: MAÇ SONU VE RÖVANŞ                                                -->
     <!-- ======================================================================== -->
     <div id="modal-match-over" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
-            <h2 id="over-winner-title" class="font-display font-black text-2xl sm:text-3xl text-amber-400 mb-4">🏆 KAZANAN: -</h2>
+            <div class="text-xs font-display font-extrabold text-amber-400 uppercase tracking-wider mb-1">MAÇ SONA ERDİ</div>
+            <h2 id="over-winner-title" class="font-display font-black text-2xl text-white mb-4">KAZANAN: -</h2>
 
-            <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
                 <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
-                    <div id="over-p0-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 1</div>
-                    <div id="over-p0-score" class="font-display font-black text-xl text-amber-400 mt-1">0 Puan</div>
+                    <div id="over-p0-name" class="text-xs font-bold text-blue-200 truncate">-</div>
+                    <div id="over-p0-score" class="font-display font-black text-lg text-amber-400 mt-0.5">0 ₺</div>
                 </div>
                 <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
-                    <div id="over-p1-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 2</div>
-                    <div id="over-p1-score" class="font-display font-black text-xl text-amber-400 mt-1">0 Puan</div>
+                    <div id="over-p1-name" class="text-xs font-bold text-blue-200 truncate">-</div>
+                    <div id="over-p1-score" class="font-display font-black text-lg text-amber-400 mt-0.5">0 ₺</div>
                 </div>
             </div>
 
-            <p class="text-xs text-emerald-300 mb-4 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
+            <p class="text-xs text-emerald-300 mb-3 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
+
+            <!-- Rövanşta Mod Değiştirme Seçici -->
+            <div id="rematch-settings-box" class="mb-4 p-3 rounded-2xl bg-[#060f2b] border border-blue-800/80 text-left space-y-2">
+                <div class="text-[11px] font-display font-extrabold text-amber-300 uppercase tracking-wider">🔄 Rövanş Ayarları (İstersen Modu Değiştir)</div>
+                <select id="rematch-game-mode" class="w-full px-3 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
+                    <option value="classic">🎯 Klasik Düello</option>
+                    <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime)</option>
+                    <option value="tournament">🏆 Turnuva Modu (4 Etap)</option>
+                </select>
+                <div id="rematch-sub-options" class="grid grid-cols-2 gap-2">
+                    <select id="rematch-word-len" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
+                        <option value="4">4 Harf</option>
+                        <option value="5">5 Harf</option>
+                        <option value="6">6 Harf</option>
+                        <option value="7">7 Harf</option>
+                        <option value="mix">Karışık</option>
+                    </select>
+                    <select id="rematch-total-rounds" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
+                        <option value="4">4 Tur</option>
+                        <option value="6">6 Tur</option>
+                        <option value="8">8 Tur</option>
+                    </select>
+                </div>
+            </div>
 
             <div id="rematch-status-box" class="hidden mb-4 p-3 rounded-2xl bg-blue-950/90 border border-amber-400/70">
                 <div id="rematch-status-text" class="text-xs font-bold text-amber-300 mb-2">Rakibinin rövanş onayı bekleniyor...</div>
@@ -557,6 +620,52 @@
             <div class="grid grid-cols-2 gap-2.5">
                 <button id="btn-over-lobby" class="py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-display font-extrabold text-xs sm:text-sm border border-blue-700">LOBİYE DÖN</button>
                 <button id="btn-over-rematch" class="py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-xs sm:text-sm shadow-lg border-b-2 border-emerald-800">RÖVANŞ İSTE ↻</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- MODAL: LİDERLİK TABLOSU (GENEL & 120 SN HIZLI YARIŞ)                     -->
+    <!-- ======================================================================== -->
+    <div id="modal-leaderboard" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-amber-400/70 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[90dvh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-[11px] font-display font-extrabold text-amber-400 uppercase tracking-wider">🏆 Sıralama</div>
+                    <h2 class="font-display font-black text-xl sm:text-2xl text-white">LİDERLİK TABLOSU</h2>
+                </div>
+                <button id="btn-close-leaderboard" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
+            </div>
+
+            <!-- Ana Sekmeler -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#050d24] border border-blue-800 mb-3">
+                <button id="lb-tab-general" type="button" class="py-2 rounded-xl font-display font-extrabold text-xs bg-amber-400 text-slate-950 shadow">GENEL</button>
+                <button id="lb-tab-rush" type="button" class="py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white">⚡ 120 SN YARIŞ</button>
+            </div>
+
+            <!-- Alt Filtreler: Genel -->
+            <div id="lb-filters-general" class="flex items-center gap-1.5 mb-3">
+                <button data-period="week" class="lb-gen-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400">Haftalık</button>
+                <button data-period="month" class="lb-gen-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">Aylık</button>
+            </div>
+
+            <!-- Alt Filtreler: Hızlı Yarış -->
+            <div id="lb-filters-rush" class="hidden space-y-2 mb-3">
+                <div class="flex items-center gap-1.5">
+                    <button data-period="day" class="lb-rush-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400">Bugün</button>
+                    <button data-period="week" class="lb-rush-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">Haftalık</button>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button data-len="4" class="lb-rush-len py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950">4 Harf</button>
+                    <button data-len="5" class="lb-rush-len py-1 rounded-lg font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">5 Harf</button>
+                    <button data-len="6" class="lb-rush-len py-1 rounded-lg font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">6 Harf</button>
+                    <button data-len="7" class="lb-rush-len py-1 rounded-lg font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">7 Harf</button>
+                </div>
+            </div>
+
+            <!-- Liste -->
+            <div id="lb-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1 min-h-[180px] max-h-[340px]">
+                <div class="text-xs text-blue-300 text-center py-6">Yükleniyor...</div>
             </div>
         </div>
     </div>
@@ -636,6 +745,88 @@
         </div>
     </div>
 
+    <!-- ======================================================================== -->
+    <!-- MODAL: SADECE ADMİNİN GÖREBİLECEĞİ YÖNETİM VE CANLI İZLEME PANELİ        -->
+    <!-- ======================================================================== -->
+    <div id="modal-admin" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-amber-400/80 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-[11px] font-display font-extrabold text-amber-400 uppercase tracking-wider">🛡️ Sistem Yönetimi (Sadece Admin)</div>
+                    <h2 class="font-display font-black text-xl sm:text-2xl text-white">CANLI ODALAR & KULLANICILAR</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-refresh-admin" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs shadow">
+                        Yenile ↻
+                    </button>
+                    <button id="btn-close-admin" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
+                </div>
+            </div>
+
+            <!-- Özet Kartları -->
+            <div class="grid grid-cols-3 gap-2 mb-5 text-center">
+                <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
+                    <div class="text-[10px] font-bold text-blue-300 uppercase">Kayıtlı Kullanıcı</div>
+                    <div id="admin-total-users" class="font-display font-black text-xl text-white mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#060f2b] border border-emerald-700/60">
+                    <div class="text-[10px] font-bold text-emerald-300 uppercase">Aktif Oda</div>
+                    <div id="admin-active-rooms" class="font-display font-black text-xl text-emerald-400 mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-[#060f2b] border border-amber-500/50">
+                    <div class="text-[10px] font-bold text-amber-300 uppercase">Sözlük Kelimesi</div>
+                    <div id="admin-dict-count" class="font-display font-black text-xl text-amber-400 mt-0.5">0</div>
+                </div>
+            </div>
+
+            <!-- Aktif Odalar Listesi -->
+            <div class="mb-5">
+                <div class="text-xs font-display font-extrabold text-amber-300 uppercase tracking-wider mb-2">🎮 Aktif Odalar ve Canlı Durum</div>
+                <div id="admin-rooms-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    <div class="text-xs text-blue-300 text-center py-3">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- Kayıtlı Kullanıcılar Listesi -->
+            <div>
+                <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">👥 Kayıtlı Kullanıcılar & İstatistikler</div>
+                <div class="overflow-x-auto rounded-2xl border border-blue-800 bg-[#060f2b]">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-blue-800 text-[10px] font-display font-extrabold text-blue-300 uppercase">
+                                <th class="py-2.5 px-3">Kullanıcı</th>
+                                <th class="py-2.5 px-2 text-center">Maç</th>
+                                <th class="py-2.5 px-2 text-center">Win</th>
+                                <th class="py-2.5 px-2 text-center">Bilinen</th>
+                                <th class="py-2.5 px-2 text-center">Giriş</th>
+                                <th class="py-2.5 px-2 text-center">Son Giriş</th>
+                                <th class="py-2.5 px-3 text-right">Yetki / İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-tbody" class="divide-y divide-blue-900/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================== -->
+    <!-- MODAL: KULLANICI GİRİŞ GEÇMİŞİ DETAYI (ADMİN)                            -->
+    <!-- ======================================================================== -->
+    <div id="modal-login-history" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-sky-400/80 rounded-3xl max-w-sm w-full p-5 shadow-2xl max-h-[80dvh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <div class="text-[10px] font-display font-extrabold text-sky-300 uppercase tracking-wider">🕒 Giriş Geçmişi</div>
+                    <h3 id="login-history-username" class="font-display font-black text-lg text-white">-</h3>
+                </div>
+                <button id="btn-close-login-history" type="button" class="w-8 h-8 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
+            </div>
+            <div id="login-history-count" class="text-xs font-bold text-amber-300 mb-3">Toplam Giriş: 0</div>
+            <div id="login-history-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+    </div>
+
 <script>
 (() => {
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -693,7 +884,12 @@
         finalTimeLeft: 120,
         finalTimerId: null,
         finalStepLength: 4,
-        finalPrize: 0
+        finalPrize: 0,
+        rushActive: false,
+        rushLength: 4,
+        rushTimeLeft: 120,
+        rushTimerId: null,
+        rushScore: 0
     };
 
     const STEP_PRIZES = { 4: 1000, 5: 2000, 6: 3500, 7: 5000 };
@@ -741,6 +937,119 @@
         document.getElementById('modal-stats').classList.add('hidden');
     });
 
+    // ========================================================================
+    // LİDERLİK TABLOSU KONTROLLERİ
+    // ========================================================================
+    const lbState = {
+        tab: 'general',
+        genPeriod: 'week',
+        rushPeriod: 'day',
+        rushLen: 4
+    };
+
+    async function fetchAndRenderLeaderboard() {
+        const listEl = document.getElementById('lb-list');
+        listEl.innerHTML = '<div class="text-xs text-blue-300 text-center py-6">Yükleniyor...</div>';
+        try {
+            const url = lbState.tab === 'general'
+                ? `/api/leaderboard/general?period=${lbState.genPeriod}`
+                : `/api/leaderboard/rush?period=${lbState.rushPeriod}&len=${lbState.rushLen}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('API hatası');
+            const data = await res.json();
+            const ranking = data.ranking || [];
+
+            if (ranking.length === 0) {
+                listEl.innerHTML = '<div class="text-xs text-blue-300 text-center py-6 bg-[#060f2b] rounded-2xl border border-blue-900">Bu dönemde henüz kayıtlı skor yok.</div>';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            ranking.forEach((item, idx) => {
+                const isMe = currentUser && item.username.toLowerCase() === currentUser.username.toLowerCase();
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between px-3 py-2.5 rounded-2xl border text-xs ${
+                    isMe
+                        ? 'bg-emerald-950/70 border-emerald-400/70'
+                        : 'bg-[#060f2b] border-blue-900'
+                }`;
+                const rightDetail = lbState.tab === 'general'
+                    ? `<div class="text-right"><div class="font-display font-black text-amber-400 text-sm">${item.score} Kelime</div><div class="text-[10px] text-blue-300">Toplam: ${item.totalAllTime}</div></div>`
+                    : `<div class="font-display font-black text-emerald-400 text-sm">${item.score} Kelime</div>`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 text-center font-display font-black ${idx < 3 ? 'text-base' : 'text-blue-300'}">${medal}</span>
+                        <span class="font-bold ${isMe ? 'text-emerald-300' : 'text-white'}">${item.username}</span>
+                    </div>
+                    ${rightDetail}
+                `;
+                listEl.appendChild(row);
+            });
+        } catch (err) {
+            listEl.innerHTML = '<div class="text-xs text-rose-300 text-center py-6">Sıralama yüklenemedi.</div>';
+        }
+    }
+
+    document.getElementById('btn-lobby-leaderboard').addEventListener('click', () => {
+        document.getElementById('modal-leaderboard').classList.remove('hidden');
+        fetchAndRenderLeaderboard();
+    });
+    document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
+        document.getElementById('modal-leaderboard').classList.add('hidden');
+    });
+
+    document.getElementById('lb-tab-general').addEventListener('click', () => {
+        lbState.tab = 'general';
+        document.getElementById('lb-tab-general').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-amber-400 text-slate-950 shadow';
+        document.getElementById('lb-tab-rush').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('lb-filters-general').classList.remove('hidden');
+        document.getElementById('lb-filters-rush').classList.add('hidden');
+        fetchAndRenderLeaderboard();
+    });
+
+    document.getElementById('lb-tab-rush').addEventListener('click', () => {
+        lbState.tab = 'rush';
+        document.getElementById('lb-tab-rush').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-amber-400 text-slate-950 shadow';
+        document.getElementById('lb-tab-general').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('lb-filters-general').classList.add('hidden');
+        document.getElementById('lb-filters-rush').classList.remove('hidden');
+        fetchAndRenderLeaderboard();
+    });
+
+    document.querySelectorAll('.lb-gen-period').forEach(btn => {
+        btn.addEventListener('click', () => {
+            lbState.genPeriod = btn.dataset.period;
+            document.querySelectorAll('.lb-gen-period').forEach(b => {
+                b.className = 'lb-gen-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800';
+            });
+            btn.className = 'lb-gen-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400';
+            fetchAndRenderLeaderboard();
+        });
+    });
+
+    document.querySelectorAll('.lb-rush-period').forEach(btn => {
+        btn.addEventListener('click', () => {
+            lbState.rushPeriod = btn.dataset.period;
+            document.querySelectorAll('.lb-rush-period').forEach(b => {
+                b.className = 'lb-rush-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800';
+            });
+            btn.className = 'lb-rush-period flex-1 py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400';
+            fetchAndRenderLeaderboard();
+        });
+    });
+
+    document.querySelectorAll('.lb-rush-len').forEach(btn => {
+        btn.addEventListener('click', () => {
+            lbState.rushLen = Number(btn.dataset.len);
+            document.querySelectorAll('.lb-rush-len').forEach(b => {
+                b.className = 'lb-rush-len py-1 rounded-lg font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800';
+            });
+            btn.className = 'lb-rush-len py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950';
+            fetchAndRenderLeaderboard();
+        });
+    });
+
     function showScreen(name) {
         activeScreen = name;
         document.getElementById('screen-auth').classList.add('hidden');
@@ -750,16 +1059,24 @@
         document.getElementById(`screen-${name}`).classList.remove('hidden');
 
         const hdrPill = document.getElementById('user-header-pill');
+        const adminBtn = document.getElementById('btn-open-admin');
         if (currentUser) {
             hdrPill.classList.remove('hidden');
             hdrPill.classList.add('flex');
+            if (currentUser.isAdmin) {
+                adminBtn.classList.remove('hidden');
+            } else {
+                adminBtn.classList.add('hidden');
+            }
             refreshUserStatsUI();
         } else {
             hdrPill.classList.add('hidden');
             hdrPill.classList.remove('flex');
+            adminBtn.classList.add('hidden');
         }
     }
 
+    // AUTH TAB & SUBMIT
     document.getElementById('auth-tab-login').addEventListener('click', () => {
         authMode = 'login';
         document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow';
@@ -770,18 +1087,18 @@
 
     document.getElementById('auth-tab-register').addEventListener('click', () => {
         authMode = 'register';
-        document.getElementById('auth-tab-register').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-emerald-600 text-white shadow';
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow';
         document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
-        document.getElementById('auth-submit-btn').textContent = 'HESAP OLUŞTUR VE GİR ➔';
+        document.getElementById('auth-submit-btn').textContent = 'KAYIT OL ➔';
         document.getElementById('auth-error').classList.add('hidden');
     });
 
     document.getElementById('auth-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const errEl = document.getElementById('auth-error');
+        errEl.classList.add('hidden');
         const username = document.getElementById('auth-username').value.trim();
         const password = document.getElementById('auth-password').value;
-        const errBox = document.getElementById('auth-error');
-        errBox.classList.add('hidden');
 
         try {
             const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
@@ -792,8 +1109,8 @@
             });
             const data = await res.json();
             if (!res.ok) {
-                errBox.textContent = data.error || 'İşlem başarısız.';
-                errBox.classList.remove('hidden');
+                errEl.textContent = data.error || 'İşlem başarısız.';
+                errEl.classList.remove('hidden');
                 return;
             }
             token = data.token;
@@ -802,8 +1119,165 @@
             connectSocket();
             showScreen('lobby');
         } catch (err) {
-            errBox.textContent = 'Sunucuya bağlanılamadı.';
-            errBox.classList.remove('hidden');
+            errEl.textContent = 'Sunucuya bağlanılamadı.';
+            errEl.classList.remove('hidden');
+        }
+    });
+
+    async function loadAdminDashboard() {
+        if (!currentUser || !currentUser.isAdmin || !token) return;
+        try {
+            const res = await fetch('/api/admin/overview', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            document.getElementById('admin-total-users').textContent = (data.users || []).length;
+            document.getElementById('admin-active-rooms').textContent = (data.rooms || []).length;
+            document.getElementById('admin-dict-count').textContent = (data.dictionaryCount || 0).toLocaleString('tr-TR');
+
+            const roomsList = document.getElementById('admin-rooms-list');
+            roomsList.innerHTML = '';
+            if (!data.rooms || data.rooms.length === 0) {
+                roomsList.innerHTML = '<div class="text-xs text-blue-300 text-center py-4 bg-[#060f2b] rounded-2xl border border-blue-900">Şu anda aktif oda bulunmuyor.</div>';
+            } else {
+                data.rooms.forEach(r => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-2xl bg-[#060f2b] border border-blue-800 flex items-center justify-between gap-2 text-xs';
+                    const pNames = (r.players || []).map(p => `${p.username} (${(p.matchScore || 0).toLocaleString('tr-TR')} ₺)`).join(' vs ');
+                    card.innerHTML = `
+                        <div>
+                            <div class="font-display font-black text-amber-400">ODA #${r.roomCode} <span class="text-emerald-400 text-[10px] ml-1">${r.status}</span></div>
+                            <div class="text-blue-200 mt-0.5">${pNames || 'Oyuncu bekleniyor'}</div>
+                        </div>
+                        <button data-close-room="${r.roomCode}" class="px-2.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-[11px]">Kapat</button>
+                    `;
+                    card.querySelector('button').addEventListener('click', async () => {
+                        await fetch(`/api/admin/rooms/${r.roomCode}`, {
+                            method: 'DELETE',
+                            headers: { Authorization: `Bearer ${token}` }
+                        });
+                        loadAdminDashboard();
+                    });
+                    roomsList.appendChild(card);
+                });
+            }
+
+            const tbody = document.getElementById('admin-users-tbody');
+            tbody.innerHTML = '';
+            const formatTrDate = (iso) => {
+                if (!iso) return '-';
+                const d = new Date(iso);
+                return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('tr-TR', {
+                    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+            };
+
+            (data.users || []).forEach(u => {
+                const tr = document.createElement('tr');
+                const isSelf = currentUser && u.username.toLowerCase() === currentUser.username.toLowerCase();
+                const lastLoginText = formatTrDate(u.lastLoginAt);
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-white">
+                        ${u.username}
+                        ${u.isAdmin ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">ADMİN</span>' : ''}
+                    </td>
+                    <td class="py-2.5 px-2 text-center text-blue-200 font-bold">${u.gamesPlayed || 0}</td>
+                    <td class="py-2.5 px-2 text-center text-emerald-400 font-bold">${u.wins || 0}</td>
+                    <td class="py-2.5 px-2 text-center text-amber-300 font-bold">${u.wordsSolvedTotal || 0}</td>
+                    <td class="py-2.5 px-2 text-center">
+                        <button type="button" class="btn-show-logins px-2 py-0.5 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-500/50 text-sky-300 font-black text-xs underline decoration-dotted">
+                            ${u.loginCount || 0}
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-2 text-center">
+                        <button type="button" class="btn-show-logins text-[11px] text-blue-200 hover:text-amber-300 underline decoration-dotted">
+                            ${lastLoginText}
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-3 text-right">
+                        ${isSelf
+                            ? '<span class="text-[11px] text-blue-400 font-bold">Sen</span>'
+                            : `<button type="button" class="btn-toggle-role px-2.5 py-1 rounded-lg ${u.isAdmin ? 'bg-rose-800 hover:bg-rose-700' : 'bg-blue-700 hover:bg-blue-600'} text-white font-bold text-[11px]">${u.isAdmin ? 'Yetkiyi Al' : 'Admin Yap'}</button>`
+                        }
+                    </td>
+                `;
+
+                tr.querySelectorAll('.btn-show-logins').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('login-history-username').textContent = u.username;
+                        document.getElementById('login-history-count').textContent = `Toplam Giriş: ${u.loginCount || 0}`;
+                        const listEl = document.getElementById('login-history-list');
+                        listEl.innerHTML = '';
+                        const history = Array.isArray(u.loginHistory) && u.loginHistory.length > 0
+                            ? u.loginHistory
+                            : (u.lastLoginAt ? [u.lastLoginAt] : []);
+
+                        if (history.length === 0) {
+                            listEl.innerHTML = '<div class="text-xs text-blue-300 text-center py-4">Henüz kayıtlı giriş zamanı yok.</div>';
+                        } else {
+                            history.forEach((ts, idx) => {
+                                const row = document.createElement('div');
+                                row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#060f2b] border border-blue-900 text-xs';
+                                row.innerHTML = `
+                                    <span class="font-bold text-white">${formatTrDate(ts)}</span>
+                                    ${idx === 0
+                                        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black">SON GİRİŞ</span>'
+                                        : `<span class="text-[10px] text-blue-400">#${history.length - idx}</span>`
+                                    }
+                                `;
+                                listEl.appendChild(row);
+                            });
+                        }
+                        document.getElementById('modal-login-history').classList.remove('hidden');
+                    });
+                });
+
+                const roleBtn = tr.querySelector('.btn-toggle-role');
+                if (roleBtn) {
+                    roleBtn.addEventListener('click', async () => {
+                        await fetch('/api/admin/set-role', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ username: u.username, isAdmin: !u.isAdmin })
+                        });
+                        loadAdminDashboard();
+                    });
+                }
+                tbody.appendChild(tr);
+            });
+        } catch (err) {}
+    }
+
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+        document.getElementById('modal-admin').classList.remove('hidden');
+        loadAdminDashboard();
+    });
+    document.getElementById('btn-refresh-admin').addEventListener('click', loadAdminDashboard);
+    document.getElementById('btn-close-admin').addEventListener('click', () => {
+        document.getElementById('modal-admin').classList.add('hidden');
+    });
+    document.getElementById('btn-close-login-history').addEventListener('click', () => {
+        document.getElementById('modal-login-history').classList.add('hidden');
+    });
+
+    document.getElementById('rematch-game-mode').addEventListener('change', (e) => {
+        document.getElementById('rematch-sub-options').classList.toggle('hidden', e.target.value === 'tournament');
+    });
+
+    document.getElementById('btn-over-rematch').addEventListener('click', () => {
+        if (roomState) {
+            const gameMode = document.getElementById('rematch-game-mode').value;
+            const wordLengthMode = document.getElementById('rematch-word-len').value;
+            const totalRounds = Number(document.getElementById('rematch-total-rounds').value);
+            socket.emit('request_rematch', {
+                roomCode: roomState.roomCode,
+                settings: { gameMode, wordLengthMode, totalRounds }
+            });
         }
     });
 
@@ -948,12 +1422,6 @@
         showScreen('lobby');
     });
 
-    document.getElementById('btn-over-rematch').addEventListener('click', () => {
-        if (roomState) {
-            socket.emit('request_rematch', { roomCode: roomState.roomCode });
-        }
-    });
-
     document.getElementById('btn-rematch-accept').addEventListener('click', () => {
         if (roomState) {
             socket.emit('respond_rematch', { roomCode: roomState.roomCode, accept: true });
@@ -1061,22 +1529,39 @@
             const rematchText = document.getElementById('rematch-status-text');
             const rematchBtns = document.getElementById('rematch-confirm-buttons');
             const rematchReqBtn = document.getElementById('btn-over-rematch');
+            const rematchSettingsBox = document.getElementById('rematch-settings-box');
+
+            const formatModeLabel = (s) => {
+                if (!s) return '';
+                if (s.gameMode === 'tournament') return '🏆 Turnuva Modu';
+                const mName = s.gameMode === 'shared' ? '⚔️ Ortak Kelime' : '🎯 Klasik';
+                const lName = s.wordLengthMode === 'mix' ? 'Karışık' : `${s.wordLengthMode} Harf`;
+                return `${mName} • ${lName} • ${s.totalRounds} Tur`;
+            };
 
             if (state.rematchRequestedBy) {
                 rematchBox.classList.remove('hidden');
+                rematchSettingsBox.classList.add('hidden');
+                const modeDesc = state.rematchSettings ? ` (${formatModeLabel(state.rematchSettings)})` : '';
                 if (currentUser && state.rematchRequestedBy === currentUser.username) {
-                    rematchText.textContent = '⏳ Rakibinin rövanş onayı bekleniyor...';
+                    rematchText.textContent = `⏳ Rakibinin rövanş onayı bekleniyor...${modeDesc}`;
                     rematchBtns.classList.add('hidden');
                     rematchReqBtn.disabled = true;
                 } else {
-                    rematchText.textContent = `🔥 ${state.rematchRequestedBy} rövanş istiyor! Kabul ediyor musun?`;
+                    rematchText.textContent = `🔥 ${state.rematchRequestedBy} rövanş istiyor!${modeDesc} Kabul ediyor musun?`;
                     rematchBtns.classList.remove('hidden');
                     rematchReqBtn.disabled = true;
                 }
             } else {
                 rematchBox.classList.add('hidden');
                 rematchBtns.classList.add('hidden');
+                rematchSettingsBox.classList.remove('hidden');
                 rematchReqBtn.disabled = false;
+
+                document.getElementById('rematch-game-mode').value = state.gameMode || 'classic';
+                document.getElementById('rematch-word-len').value = String(state.wordLengthMode || '5');
+                document.getElementById('rematch-total-rounds').value = String(state.totalRounds === 20 ? 6 : (state.totalRounds || 6));
+                document.getElementById('rematch-sub-options').classList.toggle('hidden', state.gameMode === 'tournament');
             }
 
             document.getElementById('modal-match-over').classList.remove('hidden');
@@ -1391,6 +1876,84 @@
         }, 1000);
     }
 
+    async function saveRushScore(wordLength, score) {
+        if (!token || score <= 0) return;
+        try {
+            await fetch('/api/rush-score', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ wordLength, score })
+            });
+        } catch (e) {}
+    }
+
+    function updateSoloRushTimerUI() {
+        const timerEl = document.getElementById('solo-rush-timer');
+        const boxEl = document.getElementById('solo-rush-timer-box');
+        timerEl.textContent = soloState.rushTimeLeft;
+        boxEl.classList.remove('timer-urgent');
+        if (soloState.rushActive && soloState.rushTimeLeft <= 15) {
+            boxEl.classList.add('timer-urgent');
+        }
+    }
+
+    function startSoloRushRun() {
+        if (soloState.rushTimerId) clearInterval(soloState.rushTimerId);
+        soloState.rushActive = true;
+        soloState.rushTimeLeft = 120;
+        soloState.rushScore = 0;
+
+        document.getElementById('solo-rush-score').textContent = '0';
+        document.getElementById('solo-rush-start-overlay').classList.add('hidden');
+        document.getElementById('solo-decision-overlay').classList.add('hidden');
+        document.getElementById('btn-solo-rush-pass').disabled = false;
+        updateSoloRushTimerUI();
+
+        document.getElementById('solo-banner').textContent = `⚡ HIZLI YARIŞ — ${soloState.rushLength} HARFLİ KELİMELER`;
+        startSoloNewWord(soloState.rushLength);
+
+        soloState.rushTimerId = setInterval(() => {
+            if (!soloState.rushActive) return;
+            soloState.rushTimeLeft -= 1;
+            updateSoloRushTimerUI();
+            if (soloState.rushTimeLeft <= 10 && soloState.rushTimeLeft > 0) {
+                beep(880, 'sine', 0.05, 0.1);
+            }
+            if (soloState.rushTimeLeft <= 0) {
+                clearInterval(soloState.rushTimerId);
+                soloState.rushActive = false;
+                soloState.roundOver = true;
+                document.getElementById('btn-solo-rush-pass').disabled = true;
+                saveRushScore(soloState.rushLength, soloState.rushScore);
+                renderSoloBoard(true);
+                showSoloDecision(
+                    '⚡ SÜRE DOLDU!',
+                    `Son kelime: ${soloState.targetWord} • Toplam Skor: ${soloState.rushScore} Kelime (${soloState.rushLength} Harf)`,
+                    [
+                        {
+                            text: '🏆 LİDERLİK TABLOSU',
+                            cls: 'px-4 py-2.5 rounded-xl bg-blue-600 text-white font-display font-black text-xs',
+                            onClick: () => {
+                                lbState.tab = 'rush';
+                                lbState.rushLen = soloState.rushLength;
+                                document.getElementById('lb-tab-rush').click();
+                                document.getElementById('modal-leaderboard').classList.remove('hidden');
+                            }
+                        },
+                        {
+                            text: 'TEKRAR OYNA ↻',
+                            cls: 'px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs',
+                            onClick: () => startSoloRushRun()
+                        }
+                    ]
+                );
+            }
+        }, 1000);
+    }
+
     const soloValidatedWords = new Set();
 
     async function checkSoloWordInDictionary(word) {
@@ -1477,6 +2040,15 @@
             if (soloState.mode === 'classic') {
                 document.getElementById('solo-banner').textContent = `🎉 TEBRİKLER! "${soloState.targetWord}" BİLDİN!`;
                 document.getElementById('btn-solo-next-footer').classList.remove('hidden');
+            } else if (soloState.mode === 'rush') {
+                soloState.rushScore += 1;
+                document.getElementById('solo-rush-score').textContent = soloState.rushScore;
+                document.getElementById('solo-banner').textContent = `⚡ HARİKA! "${soloState.targetWord}" BİLDİN! (+1)`;
+                setTimeout(() => {
+                    if (soloState.mode === 'rush' && soloState.rushActive) {
+                        startSoloNewWord(soloState.rushLength);
+                    }
+                }, 450);
             } else {
                 pauseSoloFinalTimer();
                 const earned = STEP_PRIZES[len];
@@ -1542,6 +2114,13 @@
             if (soloState.mode === 'classic') {
                 document.getElementById('solo-banner').textContent = `❌ BİLEMEDİN! DOĞRU KELİME: ${soloState.targetWord}`;
                 document.getElementById('btn-solo-next-footer').classList.remove('hidden');
+            } else if (soloState.mode === 'rush') {
+                document.getElementById('solo-banner').textContent = `❌ DOĞRU KELİME: ${soloState.targetWord} — YENİSİ GELİYOR!`;
+                setTimeout(() => {
+                    if (soloState.mode === 'rush' && soloState.rushActive) {
+                        startSoloNewWord(soloState.rushLength);
+                    }
+                }, 900);
             } else {
                 pauseSoloFinalTimer();
                 const failedWord = soloState.targetWord;
@@ -1563,51 +2142,119 @@
 
     document.getElementById('btn-open-solo').addEventListener('click', () => {
         showScreen('solo');
+        if (soloState.rushTimerId) clearInterval(soloState.rushTimerId);
+        soloState.rushActive = false;
         soloState.mode = 'classic';
-        document.getElementById('solo-tab-classic').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs bg-blue-600 text-white';
-        document.getElementById('solo-tab-final').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-classic').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs bg-blue-600 text-white';
+        document.getElementById('solo-tab-final').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-rush').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
         document.getElementById('solo-controls-classic').classList.remove('hidden');
         document.getElementById('solo-controls-final').classList.add('hidden');
+        document.getElementById('solo-controls-rush').classList.add('hidden');
         document.getElementById('solo-final-start-overlay').classList.add('hidden');
+        document.getElementById('solo-rush-start-overlay').classList.add('hidden');
         document.getElementById('solo-decision-overlay').classList.add('hidden');
         startSoloClassic();
     });
 
     document.getElementById('btn-solo-back-lobby').addEventListener('click', () => {
         if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+        if (soloState.rushTimerId) clearInterval(soloState.rushTimerId);
         soloState.finalActive = false;
+        soloState.rushActive = false;
         showScreen('lobby');
     });
 
     document.getElementById('solo-tab-classic').addEventListener('click', () => {
         if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+        if (soloState.rushTimerId) clearInterval(soloState.rushTimerId);
         soloState.finalActive = false;
+        soloState.rushActive = false;
         soloState.mode = 'classic';
-        document.getElementById('solo-tab-classic').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs bg-blue-600 text-white';
-        document.getElementById('solo-tab-final').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-classic').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs bg-blue-600 text-white';
+        document.getElementById('solo-tab-final').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-rush').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
         document.getElementById('solo-controls-classic').classList.remove('hidden');
         document.getElementById('solo-controls-final').classList.add('hidden');
+        document.getElementById('solo-controls-rush').classList.add('hidden');
         document.getElementById('solo-final-start-overlay').classList.add('hidden');
+        document.getElementById('solo-rush-start-overlay').classList.add('hidden');
         document.getElementById('solo-decision-overlay').classList.add('hidden');
         startSoloClassic();
     });
 
     document.getElementById('solo-tab-final').addEventListener('click', () => {
         if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+        if (soloState.rushTimerId) clearInterval(soloState.rushTimerId);
         soloState.finalActive = false;
+        soloState.rushActive = false;
         soloState.mode = 'final';
-        document.getElementById('solo-tab-final').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs bg-emerald-600 text-white';
-        document.getElementById('solo-tab-classic').className = 'py-1.5 px-2 rounded-lg font-display font-extrabold text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-final').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs bg-emerald-600 text-white';
+        document.getElementById('solo-tab-classic').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-rush').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
         document.getElementById('solo-controls-classic').classList.add('hidden');
         document.getElementById('solo-controls-final').classList.remove('hidden');
+        document.getElementById('solo-controls-rush').classList.add('hidden');
         document.getElementById('btn-solo-next-footer').classList.add('hidden');
         document.getElementById('solo-decision-overlay').classList.add('hidden');
+        document.getElementById('solo-rush-start-overlay').classList.add('hidden');
         document.getElementById('solo-final-start-overlay').classList.remove('hidden');
         soloState.finalTimeLeft = 120;
         soloState.finalStepLength = 4;
         soloState.finalPaused = false;
         updateSoloFinalTimerUI();
         updateSoloFinalStepsUI();
+    });
+
+    document.getElementById('solo-tab-rush').addEventListener('click', () => {
+        if (soloState.finalTimerId) clearInterval(soloState.finalTimerId);
+        if (soloState.rushTimerId) clearInterval(soloState.rushTimerId);
+        soloState.finalActive = false;
+        soloState.rushActive = false;
+        soloState.mode = 'rush';
+        document.getElementById('solo-tab-rush').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs bg-amber-500 text-slate-950';
+        document.getElementById('solo-tab-classic').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-tab-final').className = 'py-1.5 px-1.5 rounded-lg font-display font-extrabold text-[11px] sm:text-xs text-blue-300 hover:text-white';
+        document.getElementById('solo-controls-classic').classList.add('hidden');
+        document.getElementById('solo-controls-final').classList.add('hidden');
+        document.getElementById('solo-controls-rush').classList.remove('hidden');
+        document.getElementById('btn-solo-next-footer').classList.add('hidden');
+        document.getElementById('solo-decision-overlay').classList.add('hidden');
+        document.getElementById('solo-final-start-overlay').classList.add('hidden');
+        document.getElementById('solo-rush-start-overlay').classList.remove('hidden');
+        soloState.rushTimeLeft = 120;
+        soloState.rushScore = 0;
+        document.getElementById('solo-rush-score').textContent = '0';
+        document.getElementById('btn-solo-rush-pass').disabled = true;
+        updateSoloRushTimerUI();
+    });
+
+    document.getElementById('btn-solo-start-rush').addEventListener('click', startSoloRushRun);
+
+    document.querySelectorAll('.rush-len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            soloState.rushLength = Number(btn.dataset.len);
+            document.querySelectorAll('.rush-len-btn').forEach(b => {
+                b.className = 'rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
+            });
+            btn.className = 'rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
+            if (soloState.rushActive) {
+                startSoloRushRun();
+            }
+        });
+    });
+
+    document.getElementById('btn-solo-rush-pass').addEventListener('click', () => {
+        if (soloState.mode !== 'rush' || !soloState.rushActive || soloState.roundOver) return;
+        const skippedWord = soloState.targetWord;
+        soloState.roundOver = true;
+        if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
+        document.getElementById('solo-banner').textContent = `⏭ PAS GEÇİLDİ (${skippedWord}) — YENİ KELİME!`;
+        setTimeout(() => {
+            if (soloState.mode === 'rush' && soloState.rushActive) {
+                startSoloNewWord(soloState.rushLength);
+            }
+        }, 450);
     });
 
     document.getElementById('btn-solo-new-word').addEventListener('click', () => {
@@ -1625,6 +2272,20 @@
     });
     document.getElementById('btn-solo-next-footer').addEventListener('click', startSoloClassic);
     document.getElementById('btn-solo-start-final').addEventListener('click', startSoloFinalRun);
+
+    document.querySelectorAll('.solo-len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const rawLen = btn.dataset.len;
+            soloState.lengthSetting = rawLen === 'mix' ? 'mix' : Number(rawLen);
+
+            document.querySelectorAll('.solo-len-btn').forEach(b => {
+                b.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
+            });
+            btn.className = 'solo-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
+
+            startSoloClassic();
+        });
+    });
 
     document.getElementById('btn-solo-pass').addEventListener('click', () => {
         if (soloState.mode !== 'final' || !soloState.finalActive || soloState.finalPaused || soloState.roundOver) return;
@@ -1679,6 +2340,7 @@
         if (activeScreen === 'solo') {
             if (soloState.roundOver || soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
+            if (soloState.mode === 'rush' && !soloState.rushActive) return;
             if (soloState.currentGuess.length < soloState.wordLength) {
                 soloState.currentGuess.push(char);
                 beep(440, 'sine', 0.04, 0.08);
@@ -1702,6 +2364,7 @@
         if (activeScreen === 'solo') {
             if (soloState.roundOver || soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
+            if (soloState.mode === 'rush' && !soloState.rushActive) return;
             // İlk harf (index 0) asla silinmez
             if (soloState.currentGuess.length > 1) {
                 soloState.currentGuess.pop();
@@ -1740,6 +2403,7 @@
             }
             if (soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
+            if (soloState.mode === 'rush' && !soloState.rushActive) return;
             submitSoloGuess();
             return;
         }
