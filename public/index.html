@@ -279,6 +279,8 @@
 
             <!-- Sanal Klavye -->
             <div id="game-keyboard" class="space-y-1.5 pt-1"></div>
+            <!-- Hızlı Türkçe Harfler (Yabancı klavye kullanıcıları için) -->
+            <div id="game-tr-strip" class="flex justify-center gap-1.5 pt-1"></div>
         </section>
 
         <!-- EKRAN 4: TEK KİŞİLİK MOD (KLASİK / FİNAL / 120 SN HIZLI YARIŞ) -->
@@ -346,6 +348,8 @@
 
             <div id="solo-board" class="space-y-1.5 flex flex-col items-center py-1"></div>
             <div id="solo-keyboard" class="space-y-1.5 pt-1"></div>
+            <!-- Hızlı Türkçe Harfler (Yabancı klavye kullanıcıları için) -->
+            <div id="solo-tr-strip" class="flex justify-center gap-1.5 pt-1"></div>
         </section>
     </main>
 
@@ -537,7 +541,7 @@
         ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
         ['ENTER', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'BACK']
     ];
-
+    const TR_SPECIAL_KEYS = ['Ğ', 'Ü', 'Ş', 'İ', 'Ö', 'Ç'];
     const STEP_PRIZES = { 4: 1000, 5: 2000, 6: 3500, 7: 5000 };
 
     const SOLO_POOL = {
@@ -658,11 +662,26 @@
         });
     }
 
+    function renderTrStrip(containerId, onKey) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        TR_SPECIAL_KEYS.forEach(k => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'key-btn px-3 py-1.5 text-xs bg-indigo-900/90 border-indigo-400/60 text-amber-300 hover:bg-indigo-800';
+            btn.textContent = k;
+            btn.addEventListener('click', () => onKey(k));
+            container.appendChild(btn);
+        });
+    }
+
     function renderBoard(containerId, wordLen, guesses, knownCorrect, currentInput, isMyTurn) {
         const board = document.getElementById(containerId);
         board.innerHTML = '';
         const maxRows = 5;
         const sizeClass = wordLen >= 7 ? 'w-10 h-10 sm:w-12 sm:h-12 text-lg' : 'w-11 h-11 sm:w-13 sm:h-13 text-xl';
+        const firstFixed = knownCorrect && knownCorrect[0] ? knownCorrect[0] : '';
 
         for (let r = 0; r < maxRows; r++) {
             const rowDiv = document.createElement('div');
@@ -677,17 +696,23 @@
                     cell.textContent = g.word[c] || '';
                     if (g.statuses[c]) cell.classList.add(`tile-${g.statuses[c]}`);
                 } else if (isActiveRow) {
-                    const ch = currentInput[c];
-                    if (ch) {
-                        cell.textContent = ch;
-                        cell.classList.add('border-amber-400');
-                    } else if (knownCorrect[c]) {
-                        cell.textContent = knownCorrect[c];
-                        cell.classList.add('tile-hint');
+                    if (c === 0 && firstFixed) {
+                        cell.textContent = firstFixed;
+                        cell.classList.add('tile-correct');
+                    } else {
+                        const typedIdx = firstFixed ? c - 1 : c;
+                        const ch = currentInput[typedIdx];
+                        if (ch) {
+                            cell.textContent = ch;
+                            cell.classList.add('border-amber-400');
+                        } else if (knownCorrect[c]) {
+                            cell.textContent = knownCorrect[c];
+                            cell.classList.add('tile-hint');
+                        }
                     }
                 } else if (r === guesses.length && knownCorrect[c]) {
                     cell.textContent = knownCorrect[c];
-                    cell.classList.add('tile-hint');
+                    cell.classList.add(c === 0 && firstFixed ? 'tile-correct' : 'tile-hint');
                 }
                 rowDiv.appendChild(cell);
             }
@@ -864,6 +889,7 @@
 
         renderBoard('game-board', room.wordLength, room.guesses, room.knownCorrect, state.currentInput, isMyTurn);
         renderKeyboard('game-keyboard', state.keyStates, handleMultiplayerKey);
+        renderTrStrip('game-tr-strip', handleMultiplayerKey);
 
         const overModal = document.getElementById('modal-game-over');
         if (room.status === 'FINISHED') {
@@ -899,14 +925,18 @@
         const activePlayer = room.players[room.activePlayerIndex];
         if (!activePlayer || activePlayer.username !== state.user.username) return;
 
+        const firstFixed = room.knownCorrect && room.knownCorrect[0] ? room.knownCorrect[0] : '';
+        const maxTypedLen = firstFixed ? room.wordLength - 1 : room.wordLength;
+
         if (k === 'BACK') {
             state.currentInput = state.currentInput.slice(0, -1);
             renderMultiplayerGame();
         } else if (k === 'ENTER') {
-            if (state.currentInput.length === room.wordLength) {
-                state.socket.emit('submit_guess', { roomCode: room.roomCode, guess: state.currentInput });
+            if (state.currentInput.length === maxTypedLen) {
+                const fullGuess = firstFixed ? (firstFixed + state.currentInput) : state.currentInput;
+                state.socket.emit('submit_guess', { roomCode: room.roomCode, guess: fullGuess });
             }
-        } else if (state.currentInput.length < room.wordLength) {
+        } else if (state.currentInput.length < maxTypedLen) {
             state.currentInput += k;
             renderMultiplayerGame();
         }
@@ -1002,6 +1032,7 @@
     function renderSolo() {
         renderBoard('solo-board', soloState.length, soloState.guesses, soloState.knownCorrect, soloState.currentInput, !soloState.finished);
         renderKeyboard('solo-keyboard', soloState.keyStates, handleSoloKey);
+        renderTrStrip('solo-tr-strip', handleSoloKey);
     }
 
     function showSoloDecision(title, desc, buttons) {
@@ -1110,16 +1141,16 @@
 
     async function handleSoloKey(k) {
         if (soloState.finished) return;
+        const firstFixed = soloState.knownCorrect && soloState.knownCorrect[0] ? soloState.knownCorrect[0] : '';
+        const maxTypedLen = firstFixed ? soloState.length - 1 : soloState.length;
+
         if (k === 'BACK') {
             soloState.currentInput = soloState.currentInput.slice(0, -1);
             renderSolo();
         } else if (k === 'ENTER') {
-            const word = toTrUpper(soloState.currentInput);
+            if (soloState.currentInput.length !== maxTypedLen) return;
+            const word = toTrUpper(firstFixed ? (firstFixed + soloState.currentInput) : soloState.currentInput);
             if (word.length !== soloState.length) return;
-            if (word[0] !== soloState.secretWord[0]) {
-                showToast(`Kelime "${soloState.secretWord[0]}" harfi ile başlamalı!`);
-                return;
-            }
             if (soloState.guesses.some(g => g.word === word)) {
                 showToast(`"${word}" zaten denendi!`);
                 return;
@@ -1186,7 +1217,7 @@
                 document.getElementById('solo-banner').textContent = `❌ CEVAP: ${soloState.secretWord}`;
             }
             renderSolo();
-        } else if (soloState.currentInput.length < soloState.length) {
+        } else if (soloState.currentInput.length < maxTypedLen) {
             soloState.currentInput += k;
             renderSolo();
         }
