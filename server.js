@@ -51,10 +51,22 @@ const userSchema = new mongoose.Schema({
     loginCount: { type: Number, default: 0 },
     lastLoginAt: { type: Date, default: null },
     loginHistory: { type: [Date], default: [] },
+    solvedEvents: { type: [Date], default: [] },
     createdAt: { type: Date, default: Date.now }
 });
 
 const UserModel = mongoose.model('User', userSchema);
+
+const rushScoreSchema = new mongoose.Schema({
+    username: { type: String, required: true, trim: true },
+    usernameLower: { type: String, required: true, lowercase: true, trim: true },
+    wordLength: { type: Number, required: true },
+    score: { type: Number, required: true },
+    createdAt: { type: Date, default: Date.now }
+});
+
+const RushScoreModel = mongoose.model('RushScore', rushScoreSchema);
+const memoryRushScores = [];
 
 function checkIsAdmin(user) {
     if (!user) return false;
@@ -87,19 +99,24 @@ function formatUserStats(user) {
 async function recordPlayerStatEvent(username, { solvedLen = 0, wrongCount = 0 } = {}) {
     if (!username || (!solvedLen && !wrongCount)) return null;
     const lower = username.trim().toLowerCase();
+    const nowDate = new Date();
     const incObj = {};
+    const pushObj = {};
     if (solvedLen >= 4 && solvedLen <= 7) {
         incObj.wordsSolvedTotal = 1;
         incObj[`wordsSolved${solvedLen}`] = 1;
+        pushObj.solvedEvents = { $each: [nowDate], $position: 0, $slice: 1000 };
     }
     if (wrongCount > 0) {
         incObj.wrongAttempts = wrongCount;
     }
 
     if (useMongo) {
+        const updateDoc = { $inc: incObj };
+        if (Object.keys(pushObj).length > 0) updateDoc.$push = pushObj;
         const updated = await UserModel.findOneAndUpdate(
             { usernameLower: lower },
-            { $inc: incObj },
+            updateDoc,
             { new: true }
         );
         return updated ? formatUserStats(updated) : null;
@@ -110,6 +127,9 @@ async function recordPlayerStatEvent(username, { solvedLen = 0, wrongCount = 0 }
             user.wordsSolvedTotal = (user.wordsSolvedTotal || 0) + 1;
             const key = `wordsSolved${solvedLen}`;
             user[key] = (user[key] || 0) + 1;
+            if (!Array.isArray(user.solvedEvents)) user.solvedEvents = [];
+            user.solvedEvents.unshift(nowDate);
+            if (user.solvedEvents.length > 1000) user.solvedEvents = user.solvedEvents.slice(0, 1000);
         }
         if (wrongCount > 0) {
             user.wrongAttempts = (user.wrongAttempts || 0) + wrongCount;
@@ -960,6 +980,120 @@ app.get('/api/check-word', (req, res) => {
     }
     const isValid = VALID_DICTIONARY[len] && VALID_DICTIONARY[len].has(word);
     return res.json({ valid: Boolean(isValid) });
+});
+
+// ============================================================================
+// LİDERLİK TABLOSU (GENEL HAFTALIK/AYLIK + 120 SN HIZLI YARIŞ GÜN/HAFTA)
+// ============================================================================
+function getStartOfPeriod(period) {
+    const now = new Date();
+    if (period === 'day') {
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    if (period === 'week') {
+        return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    }
+    if (period === 'month') {
+        return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    }
+    return new Date(0);
+}
+
+app.get('/api/leaderboard/general', async (req, res) => {
+    try {
+        const period = req.query.period === 'month' ? 'month' : 'week';
+        const since = getStartOfPeriod(period);
+
+        let users = [];
+        if (useMongo) {
+            users = await UserModel.find({}, { username: 1, solvedEvents: 1, wordsSolvedTotal: 1 }).lean();
+        } else {
+            users = Array.from(memoryUsers.values());
+        }
+
+        const ranking = users.map(u => {
+            const events = Array.isArray(u.solvedEvents) ? u.solvedEvents : [];
+            const periodCount = events.filter(d => new Date(d) >= since).length;
+            return {
+                username: u.username,
+                score: periodCount,
+                totalAllTime: u.wordsSolvedTotal || 0
+            };
+        })
+            .filter(item => item.score > 0 || item.totalAllTime > 0)
+            .sort((a, b) => (b.score - a.score) || (b.totalAllTime - a.totalAllTime))
+            .slice(0, 50);
+
+        res.json({ period, ranking });
+    } catch (err) {
+        res.status(500).json({ error: 'Genel liderlik tablosu alınamadı.' });
+    }
+});
+
+app.get('/api/leaderboard/rush', async (req, res) => {
+    try {
+        const period = req.query.period === 'week' ? 'week' : 'day';
+        const len = [4, 5, 6, 7].includes(Number(req.query.len)) ? Number(req.query.len) : 4;
+        const since = getStartOfPeriod(period);
+
+        let rows = [];
+        if (useMongo) {
+            rows = await RushScoreModel.find({
+                wordLength: len,
+                createdAt: { $gte: since }
+            }).lean();
+        } else {
+            rows = memoryRushScores.filter(r => r.wordLength === len && new Date(r.createdAt) >= since);
+        }
+
+        // Her kullanıcının o dönemdeki en yüksek skorunu al
+        const bestByUser = new Map();
+        for (const r of rows) {
+            const key = (r.usernameLower || r.username || '').toLowerCase();
+            const prev = bestByUser.get(key);
+            if (!prev || r.score > prev.score || (r.score === prev.score && new Date(r.createdAt) > new Date(prev.createdAt))) {
+                bestByUser.set(key, {
+                    username: r.username,
+                    score: r.score,
+                    wordLength: r.wordLength,
+                    createdAt: r.createdAt
+                });
+            }
+        }
+
+        const ranking = Array.from(bestByUser.values())
+            .sort((a, b) => b.score - a.score || new Date(a.createdAt) - new Date(b.createdAt))
+            .slice(0, 50);
+
+        res.json({ period, len, ranking });
+    } catch (err) {
+        res.status(500).json({ error: 'Hızlı yarış liderlik tablosu alınamadı.' });
+    }
+});
+
+app.post('/api/rush-score', async (req, res) => {
+    try {
+        const auth = req.headers.authorization || '';
+        const token = auth.replace('Bearer ', '');
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const username = decoded.username;
+        const usernameLower = username.trim().toLocaleLowerCase('tr-TR');
+        const wordLength = [4, 5, 6, 7].includes(Number(req.body.wordLength)) ? Number(req.body.wordLength) : 4;
+        const score = Math.max(0, Math.min(200, Math.floor(Number(req.body.score) || 0)));
+
+        if (score <= 0) {
+            return res.json({ ok: true, saved: false });
+        }
+
+        if (useMongo) {
+            await RushScoreModel.create({ username, usernameLower, wordLength, score, createdAt: new Date() });
+        } else {
+            memoryRushScores.push({ username, usernameLower, wordLength, score, createdAt: new Date() });
+        }
+        res.json({ ok: true, saved: true });
+    } catch (err) {
+        res.status(401).json({ error: 'Skor kaydedilemedi.' });
+    }
 });
 
 // ============================================================================
