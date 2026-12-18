@@ -1925,6 +1925,31 @@ io.on('connection', (socket) => {
             const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { solvedLen: len });
             if (updatedStats) socket.emit('profile_updated', updatedStats);
 
+            const winLabel = room.isSteal
+                ? `⚡ ${currentPlayer.username} KELİMEYİ ÇALDI! (+${prize.toLocaleString('tr-TR')} ₺)`
+                : `🎉 ${currentPlayer.username} KELİMEYİ BİLDİ! (+${prize.toLocaleString('tr-TR')} ₺)`;
+            resolveRoundAndAdvance(room, true, currentPlayer.username, winLabel);
+            return;
+        }
+
+        if (!room.isSteal) {
+            if (room.guesses.length >= 5) {
+                const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+                if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+                const opponentIdx = 1 - room.activePlayerIndex;
+                startTurn(room, opponentIdx, true, `⚡ 5 HAK DOLDU! ÇALMA HAKKI: ${room.players[opponentIdx].username}`);
+            } else {
+                broadcastRoomState(room);
+            }
+        } else {
+            const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
+            if (updatedStats) socket.emit('profile_updated', updatedStats);
+
+            resolveRoundAndAdvance(room, false, null, '❌ ÇALMA TAHMİNİ YANLIŞ! TUR BİTTİ');
+        }
+    });
+
     socket.on('request_rematch', ({ roomCode, settings } = {}) => {
         const room = rooms.get(String(roomCode || '').trim());
         if (!room || room.players.length < 2 || room.status !== 'FINISHED') return;
