@@ -50,6 +50,7 @@ const userSchema = new mongoose.Schema({
     isAdmin: { type: Boolean, default: false },
     loginCount: { type: Number, default: 0 },
     lastLoginAt: { type: Date, default: null },
+    loginHistory: { type: [Date], default: [] },
     createdAt: { type: Date, default: Date.now }
 });
 
@@ -78,7 +79,8 @@ function formatUserStats(user) {
         wordsSolved7: user.wordsSolved7 || 0,
         wrongAttempts: user.wrongAttempts || 0,
         loginCount: user.loginCount || 0,
-        lastLoginAt: user.lastLoginAt || null
+        lastLoginAt: user.lastLoginAt || null,
+        loginHistory: Array.isArray(user.loginHistory) ? user.loginHistory : []
     };
 }
 
@@ -823,7 +825,8 @@ app.post('/api/register', async (req, res) => {
                 passwordHash,
                 isAdmin: isTolgaAdmin,
                 loginCount: 1,
-                lastLoginAt: new Date()
+                lastLoginAt: new Date(),
+                loginHistory: [new Date()]
             });
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -832,12 +835,14 @@ app.post('/api/register', async (req, res) => {
                 return res.status(409).json({ error: 'Bu kullanıcı adı zaten var.' });
             }
             const isTolgaAdmin = ADMIN_USERS.has(lower);
+            const nowDate = new Date();
             const userObj = {
                 username: cleanUser,
                 passwordHash,
                 isAdmin: isTolgaAdmin,
                 loginCount: 1,
-                lastLoginAt: new Date(),
+                lastLoginAt: nowDate,
+                loginHistory: [nowDate],
                 wins: 0,
                 gamesPlayed: 0,
                 wordsSolvedTotal: 0,
@@ -876,8 +881,12 @@ app.post('/api/login', async (req, res) => {
             if (ADMIN_USERS.has(lower) && !user.isAdmin) {
                 user.isAdmin = true;
             }
+            const nowDate = new Date();
             user.loginCount = (user.loginCount || 0) + 1;
-            user.lastLoginAt = new Date();
+            user.lastLoginAt = nowDate;
+            if (!Array.isArray(user.loginHistory)) user.loginHistory = [];
+            user.loginHistory.unshift(nowDate);
+            if (user.loginHistory.length > 100) user.loginHistory = user.loginHistory.slice(0, 100);
             await user.save();
 
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
@@ -891,8 +900,12 @@ app.post('/api/login', async (req, res) => {
             if (ADMIN_USERS.has(lower)) {
                 user.isAdmin = true;
             }
+            const nowDate = new Date();
             user.loginCount = (user.loginCount || 0) + 1;
-            user.lastLoginAt = new Date();
+            user.lastLoginAt = nowDate;
+            if (!Array.isArray(user.loginHistory)) user.loginHistory = [];
+            user.loginHistory.unshift(nowDate);
+            if (user.loginHistory.length > 100) user.loginHistory = user.loginHistory.slice(0, 100);
 
             const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '30d' });
             return res.json({ token, user: formatUserStats(user) });
@@ -910,9 +923,14 @@ app.get('/api/me', async (req, res) => {
         const lower = decoded.username.trim().toLocaleLowerCase('tr-TR');
 
         if (useMongo) {
+            const nowDate = new Date();
             const user = await UserModel.findOneAndUpdate(
                 { usernameLower: lower },
-                { $inc: { loginCount: 1 }, $set: { lastLoginAt: new Date() } },
+                {
+                    $inc: { loginCount: 1 },
+                    $set: { lastLoginAt: nowDate },
+                    $push: { loginHistory: { $each: [nowDate], $position: 0, $slice: 100 } }
+                },
                 { new: true }
             );
             if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
@@ -920,8 +938,12 @@ app.get('/api/me', async (req, res) => {
         } else {
             const user = memoryUsers.get(lower);
             if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+            const nowDate = new Date();
             user.loginCount = (user.loginCount || 0) + 1;
-            user.lastLoginAt = new Date();
+            user.lastLoginAt = nowDate;
+            if (!Array.isArray(user.loginHistory)) user.loginHistory = [];
+            user.loginHistory.unshift(nowDate);
+            if (user.loginHistory.length > 100) user.loginHistory = user.loginHistory.slice(0, 100);
             return res.json({ user: formatUserStats(user) });
         }
     } catch (err) {
@@ -1105,6 +1127,7 @@ function sanitizeRoomForClient(room) {
         roundsPlayed: room.roundsPlayed,
         isOvertime: room.isOvertime || false,
         rematchRequestedBy: room.rematchRequestedBy || null,
+        rematchSettings: room.rematchSettings || null,
         wordLength: room.wordLength,
         activePlayerIndex: room.activePlayerIndex,
         isSteal: room.isSteal,
@@ -1902,36 +1925,27 @@ io.on('connection', (socket) => {
             const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { solvedLen: len });
             if (updatedStats) socket.emit('profile_updated', updatedStats);
 
-            const winLabel = room.isSteal
-                ? `⚡ ${currentPlayer.username} KELİMEYİ ÇALDI! (+${prize.toLocaleString('tr-TR')} Puan)`
-                : `🎉 ${currentPlayer.username} BİLDİ! (+${prize.toLocaleString('tr-TR')} Puan)`;
-            resolveRoundAndAdvance(room, true, currentPlayer.username, winLabel);
-            return;
-        }
-
-        if (!room.isSteal) {
-            if (room.guesses.length >= 5) {
-                const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
-                if (updatedStats) socket.emit('profile_updated', updatedStats);
-
-                const opponentIdx = 1 - room.activePlayerIndex;
-                startTurn(room, opponentIdx, true, `⚡ 5 HAK DOLDU! ÇALMA HAKKI: ${room.players[opponentIdx].username}`);
-            } else {
-                broadcastRoomState(room);
-            }
-        } else {
-            const updatedStats = await recordPlayerStatEvent(currentPlayer.username, { wrongCount: 1 });
-            if (updatedStats) socket.emit('profile_updated', updatedStats);
-
-            resolveRoundAndAdvance(room, false, null, '❌ ÇALMA TAHMİNİ YANLIŞ! TUR BİTTİ');
-        }
-    });
-
-    socket.on('request_rematch', ({ roomCode } = {}) => {
+    socket.on('request_rematch', ({ roomCode, settings } = {}) => {
         const room = rooms.get(String(roomCode || '').trim());
         if (!room || room.players.length < 2 || room.status !== 'FINISHED') return;
 
+        const parseRematchSettings = (s) => {
+            if (!s) return null;
+            const gameMode = ['classic', 'shared', 'tournament'].includes(String(s.gameMode)) ? String(s.gameMode) : room.gameMode;
+            const wordLengthMode = ['4', '5', '6', '7', 'mix'].includes(String(s.wordLengthMode)) ? String(s.wordLengthMode) : room.wordLengthMode;
+            const totalRounds = gameMode === 'tournament' ? 20 : ([4, 6, 8].includes(Number(s.totalRounds)) ? Number(s.totalRounds) : (room.initialRounds || 6));
+            return { gameMode, wordLengthMode, totalRounds };
+        };
+
+        const applyRematchSettings = (s) => {
+            if (!s) return;
+            room.gameMode = s.gameMode;
+            room.wordLengthMode = s.wordLengthMode;
+            room.initialRounds = s.totalRounds;
+        };
+
         if (room.rematchRequestedBy && room.rematchRequestedBy !== username) {
+            applyRematchSettings(room.rematchSettings || parseRematchSettings(settings));
             room.matchStarterIndex = 1 - (room.matchStarterIndex || 0);
             room.roundsPlayed = 0;
             if (room.gameMode === 'tournament') {
@@ -1944,6 +1958,7 @@ io.on('connection', (socket) => {
             room.tournament4LetterBonusAwarded = [false, false];
             room.isOvertime = false;
             room.rematchRequestedBy = null;
+            room.rematchSettings = null;
             room.mixPairLengths = [];
             room.winnerUsername = null;
             room.players.forEach(p => { p.matchScore = 0; });
@@ -1953,6 +1968,7 @@ io.on('connection', (socket) => {
         }
 
         room.rematchRequestedBy = username;
+        room.rematchSettings = parseRematchSettings(settings);
         broadcastRoomState(room);
     });
 
@@ -1961,6 +1977,11 @@ io.on('connection', (socket) => {
         if (!room || room.players.length < 2 || room.status !== 'FINISHED') return;
 
         if (accept) {
+            if (room.rematchSettings) {
+                room.gameMode = room.rematchSettings.gameMode;
+                room.wordLengthMode = room.rematchSettings.wordLengthMode;
+                room.initialRounds = room.rematchSettings.totalRounds;
+            }
             room.matchStarterIndex = 1 - (room.matchStarterIndex || 0);
             room.roundsPlayed = 0;
             if (room.gameMode === 'tournament') {
@@ -1973,6 +1994,7 @@ io.on('connection', (socket) => {
             room.tournament4LetterBonusAwarded = [false, false];
             room.isOvertime = false;
             room.rematchRequestedBy = null;
+            room.rematchSettings = null;
             room.mixPairLengths = [];
             room.winnerUsername = null;
             room.players.forEach(p => { p.matchScore = 0; });
@@ -1980,6 +2002,7 @@ io.on('connection', (socket) => {
             startTurn(room, starter, false, `🔄 RÖVANŞ KABUL EDİLDİ! SIRA: ${room.players[starter].username}`);
         } else {
             room.rematchRequestedBy = null;
+            room.rematchSettings = null;
             io.to(room.roomCode).emit('rematch_declined', `${username} rövanş teklifini reddetti.`);
             broadcastRoomState(room);
         }

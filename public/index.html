@@ -523,31 +523,31 @@
         autocomplete="off"
         autocorrect="off"
         autocapitalize="characters"
-        spellcheck="false"
-        enterkeyhint="send"
-        aria-label="Kelime girişi"
-        class="fixed opacity-0 pointer-events-none w-px h-px left-1/2 top-1/3"
-    />
+            <p class="text-xs text-emerald-300 mb-3 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
 
-    <!-- ======================================================================== -->
-    <!-- MODAL: MAÇ SONU & KARŞILIKLI RÖVANŞ ONAY PENCERESİ                       -->
-    <!-- ======================================================================== -->
-    <div id="modal-match-over" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
-            <h2 id="over-winner-title" class="font-display font-black text-2xl sm:text-3xl text-amber-400 mb-4">🏆 KAZANAN: -</h2>
-
-            <div class="grid grid-cols-2 gap-3 mb-4">
-                <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
-                    <div id="over-p0-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 1</div>
-                    <div id="over-p0-score" class="font-display font-black text-xl text-amber-400 mt-1">0 Puan</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
-                    <div id="over-p1-name" class="text-xs font-bold text-blue-200 truncate">Oyuncu 2</div>
-                    <div id="over-p1-score" class="font-display font-black text-xl text-amber-400 mt-1">0 Puan</div>
+            <!-- Rövanşta Mod Değiştirme Seçici -->
+            <div id="rematch-settings-box" class="mb-4 p-3 rounded-2xl bg-[#060f2b] border border-blue-800/80 text-left space-y-2">
+                <div class="text-[11px] font-display font-extrabold text-amber-300 uppercase tracking-wider">🔄 Rövanş Ayarları (İstersen Modu Değiştir)</div>
+                <select id="rematch-game-mode" class="w-full px-3 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
+                    <option value="classic">🎯 Klasik Düello</option>
+                    <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime)</option>
+                    <option value="tournament">🏆 Turnuva Modu (4 Etap)</option>
+                </select>
+                <div id="rematch-sub-options" class="grid grid-cols-2 gap-2">
+                    <select id="rematch-word-len" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
+                        <option value="4">4 Harf</option>
+                        <option value="5">5 Harf</option>
+                        <option value="6">6 Harf</option>
+                        <option value="7">7 Harf</option>
+                        <option value="mix">Karışık</option>
+                    </select>
+                    <select id="rematch-total-rounds" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
+                        <option value="4">4 Tur</option>
+                        <option value="6">6 Tur</option>
+                        <option value="8">8 Tur</option>
+                    </select>
                 </div>
             </div>
-
-            <p class="text-xs text-emerald-300 mb-4 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
 
             <div id="rematch-status-box" class="hidden mb-4 p-3 rounded-2xl bg-blue-950/90 border border-amber-400/70">
                 <div id="rematch-status-text" class="text-xs font-bold text-amber-300 mb-2">Rakibinin rövanş onayı bekleniyor...</div>
@@ -704,6 +704,23 @@
         </div>
     </div>
 
+    <!-- ======================================================================== -->
+    <!-- MODAL: KULLANICI GİRİŞ GEÇMİŞİ DETAYI (ADMİN)                            -->
+    <!-- ======================================================================== -->
+    <div id="modal-login-history" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-gradient-to-b from-[#122b6e] to-[#071233] border-2 border-sky-400/80 rounded-3xl max-w-sm w-full p-5 shadow-2xl max-h-[80dvh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <div class="text-[10px] font-display font-extrabold text-sky-300 uppercase tracking-wider">🕒 Giriş Geçmişi</div>
+                    <h3 id="login-history-username" class="font-display font-black text-lg text-white">-</h3>
+                </div>
+                <button id="btn-close-login-history" type="button" class="w-8 h-8 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
+            </div>
+            <div id="login-history-count" class="text-xs font-bold text-amber-300 mb-3">Toplam Giriş: 0</div>
+            <div id="login-history-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+    </div>
+
 <script>
 (() => {
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -844,93 +861,125 @@
             if (!res.ok) return;
             const data = await res.json();
 
-            document.getElementById('admin-total-users').textContent = data.users.length;
-            document.getElementById('admin-active-rooms').textContent = data.rooms.length;
+            document.getElementById('admin-total-users').textContent = (data.users || []).length;
+            document.getElementById('admin-active-rooms').textContent = (data.rooms || []).length;
             document.getElementById('admin-dict-count').textContent = (data.dictionaryCount || 0).toLocaleString('tr-TR');
 
             const roomsList = document.getElementById('admin-rooms-list');
-            if (data.rooms.length === 0) {
-                roomsList.innerHTML = '<div class="p-3 rounded-xl bg-[#060f2b] border border-blue-900 text-xs text-blue-300 text-center">Şu anda aktif oda bulunmuyor.</div>';
+            roomsList.innerHTML = '';
+            if (!data.rooms || data.rooms.length === 0) {
+                roomsList.innerHTML = '<div class="text-xs text-blue-300 text-center py-4 bg-[#060f2b] rounded-2xl border border-blue-900">Şu anda aktif oda bulunmuyor.</div>';
             } else {
-                roomsList.innerHTML = data.rooms.map(r => `
-                    <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                data.rooms.forEach(r => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-2xl bg-[#060f2b] border border-blue-800 flex items-center justify-between gap-2 text-xs';
+                    const pNames = (r.players || []).map(p => `${p.username} (${(p.matchScore || 0).toLocaleString('tr-TR')} ₺)`).join(' vs ');
+                    card.innerHTML = `
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-display font-black text-amber-400 text-xs">ODA #${r.roomCode}</span>
-                                <span class="px-2 py-0.5 rounded bg-blue-900 text-[10px] font-bold text-blue-200">${r.gameMode.toUpperCase()} • ${r.status}</span>
-                            </div>
-                            <div class="text-[11px] text-blue-200 mt-1">
-                                ${r.players.map(p => `${p.username} (${p.matchScore} ₺)`).join(' vs ')}
-                            </div>
+                            <div class="font-display font-black text-amber-400">ODA #${r.roomCode} <span class="text-emerald-400 text-[10px] ml-1">${r.status}</span></div>
+                            <div class="text-blue-200 mt-0.5">${pNames || 'Oyuncu bekleniyor'}</div>
                         </div>
-                        <button type="button" onclick="window.__adminCloseRoom('${r.roomCode}')" class="px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 text-rose-100 font-display font-bold text-[11px] shrink-0">
-                            Odayı Kapat ✕
-                        </button>
-                    </div>
-                `).join('');
+                        <button data-close-room="${r.roomCode}" class="px-2.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-[11px]">Kapat</button>
+                    `;
+                    card.querySelector('button').addEventListener('click', async () => {
+                        await fetch(`/api/admin/rooms/${r.roomCode}`, {
+                            method: 'DELETE',
+                            headers: { Authorization: `Bearer ${token}` }
+                        });
+                        loadAdminDashboard();
+                    });
+                    roomsList.appendChild(card);
+                });
             }
 
-            const formatLastLogin = (isoDate) => {
-                if (!isoDate) return '-';
-                try {
-                    const d = new Date(isoDate);
-                    return d.toLocaleString('tr-TR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    });
-                } catch (e) {
-                    return '-';
-                }
+            const tbody = document.getElementById('admin-users-tbody');
+            tbody.innerHTML = '';
+            const formatTrDate = (iso) => {
+                if (!iso) return '-';
+                const d = new Date(iso);
+                return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('tr-TR', {
+                    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
             };
 
-            const tbody = document.getElementById('admin-users-tbody');
-            tbody.innerHTML = data.users.map(u => `
-                <tr>
-                    <td class="py-2 px-3 font-bold text-white">
+            (data.users || []).forEach(u => {
+                const tr = document.createElement('tr');
+                const isSelf = currentUser && u.username.toLowerCase() === currentUser.username.toLowerCase();
+                const lastLoginText = formatTrDate(u.lastLoginAt);
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-white">
                         ${u.username}
-                        ${u.isAdmin ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px]">ADMİN</span>' : ''}
+                        ${u.isAdmin ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">ADMİN</span>' : ''}
                     </td>
-                    <td class="py-2 px-2 text-center text-blue-200">${u.gamesPlayed}</td>
-                    <td class="py-2 px-2 text-center text-emerald-400 font-bold">${u.wins}</td>
-                    <td class="py-2 px-2 text-center text-amber-300 font-bold">${u.wordsSolvedTotal}</td>
-                    <td class="py-2 px-2 text-center text-sky-300 font-bold">${u.loginCount || 0}</td>
-                    <td class="py-2 px-2 text-center text-blue-200 text-[11px] whitespace-nowrap">${formatLastLogin(u.lastLoginAt)}</td>
-                    <td class="py-2 px-3 text-right">
-                        ${u.username.toLowerCase() !== currentUser.username.toLowerCase()
-                            ? `<button type="button" onclick="window.__adminToggleRole('${u.username}', ${!u.isAdmin})" class="px-2 py-1 rounded-lg ${u.isAdmin ? 'bg-rose-900/70 text-rose-200' : 'bg-blue-800 text-blue-100'} text-[10px] font-bold">
-                                ${u.isAdmin ? 'Adminliği Al' : 'Admin Yap'}
-                               </button>`
-                            : '<span class="text-[10px] text-blue-400">Sen</span>'}
+                    <td class="py-2.5 px-2 text-center text-blue-200 font-bold">${u.gamesPlayed || 0}</td>
+                    <td class="py-2.5 px-2 text-center text-emerald-400 font-bold">${u.wins || 0}</td>
+                    <td class="py-2.5 px-2 text-center text-amber-300 font-bold">${u.wordsSolvedTotal || 0}</td>
+                    <td class="py-2.5 px-2 text-center">
+                        <button type="button" class="btn-show-logins px-2 py-0.5 rounded-lg bg-sky-900/70 hover:bg-sky-800 border border-sky-500/50 text-sky-300 font-black text-xs underline decoration-dotted">
+                            ${u.loginCount || 0}
+                        </button>
                     </td>
-                </tr>
-            `).join('');
+                    <td class="py-2.5 px-2 text-center">
+                        <button type="button" class="btn-show-logins text-[11px] text-blue-200 hover:text-amber-300 underline decoration-dotted">
+                            ${lastLoginText}
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-3 text-right">
+                        ${isSelf
+                            ? '<span class="text-[11px] text-blue-400 font-bold">Sen</span>'
+                            : `<button type="button" class="btn-toggle-role px-2.5 py-1 rounded-lg ${u.isAdmin ? 'bg-rose-800 hover:bg-rose-700' : 'bg-blue-700 hover:bg-blue-600'} text-white font-bold text-[11px]">${u.isAdmin ? 'Yetkiyi Al' : 'Admin Yap'}</button>`
+                        }
+                    </td>
+                `;
+
+                tr.querySelectorAll('.btn-show-logins').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('login-history-username').textContent = u.username;
+                        document.getElementById('login-history-count').textContent = `Toplam Giriş: ${u.loginCount || 0}`;
+                        const listEl = document.getElementById('login-history-list');
+                        listEl.innerHTML = '';
+                        const history = Array.isArray(u.loginHistory) && u.loginHistory.length > 0
+                            ? u.loginHistory
+                            : (u.lastLoginAt ? [u.lastLoginAt] : []);
+
+                        if (history.length === 0) {
+                            listEl.innerHTML = '<div class="text-xs text-blue-300 text-center py-4">Henüz kayıtlı giriş zamanı yok.</div>';
+                        } else {
+                            history.forEach((ts, idx) => {
+                                const row = document.createElement('div');
+                                row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#060f2b] border border-blue-900 text-xs';
+                                row.innerHTML = `
+                                    <span class="font-bold text-white">${formatTrDate(ts)}</span>
+                                    ${idx === 0
+                                        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black">SON GİRİŞ</span>'
+                                        : `<span class="text-[10px] text-blue-400">#${history.length - idx}</span>`
+                                    }
+                                `;
+                                listEl.appendChild(row);
+                            });
+                        }
+                        document.getElementById('modal-login-history').classList.remove('hidden');
+                    });
+                });
+
+                const roleBtn = tr.querySelector('.btn-toggle-role');
+                if (roleBtn) {
+                    roleBtn.addEventListener('click', async () => {
+                        await fetch('/api/admin/set-role', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ username: u.username, isAdmin: !u.isAdmin })
+                        });
+                        loadAdminDashboard();
+                    });
+                }
+                tbody.appendChild(tr);
+            });
         } catch (err) {}
     }
-
-    window.__adminCloseRoom = async (roomCode) => {
-        if (!token) return;
-        await fetch(`/api/admin/rooms/${encodeURIComponent(roomCode)}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        loadAdminDashboard();
-    };
-
-    window.__adminToggleRole = async (targetUsername, makeAdmin) => {
-        if (!token) return;
-        await fetch('/api/admin/set-role', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({ username: targetUsername, isAdmin: makeAdmin })
-        });
-        loadAdminDashboard();
-    };
 
     document.getElementById('btn-open-admin').addEventListener('click', () => {
         document.getElementById('modal-admin').classList.remove('hidden');
@@ -940,51 +989,19 @@
     document.getElementById('btn-close-admin').addEventListener('click', () => {
         document.getElementById('modal-admin').classList.add('hidden');
     });
-
-    document.getElementById('auth-tab-login').addEventListener('click', () => {
-        authMode = 'login';
-        document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow';
-        document.getElementById('auth-tab-register').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
-        document.getElementById('auth-submit-btn').textContent = 'GİRİŞ YAP ➔';
-        document.getElementById('auth-error').classList.add('hidden');
+    document.getElementById('btn-close-login-history').addEventListener('click', () => {
+        document.getElementById('modal-login-history').classList.add('hidden');
     });
 
-    document.getElementById('auth-tab-register').addEventListener('click', () => {
-        authMode = 'register';
-        document.getElementById('auth-tab-register').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-emerald-600 text-white shadow';
-        document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white';
-        document.getElementById('auth-submit-btn').textContent = 'HESAP OLUŞTUR VE GİR ➔';
-        document.getElementById('auth-error').classList.add('hidden');
-    });
-
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = document.getElementById('auth-username').value.trim();
-        const password = document.getElementById('auth-password').value;
-        const errBox = document.getElementById('auth-error');
-        errBox.classList.add('hidden');
-
-        try {
-            const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
+    document.getElementById('btn-over-rematch').addEventListener('click', () => {
+        if (roomState) {
+            const gameMode = document.getElementById('rematch-game-mode').value;
+            const wordLengthMode = document.getElementById('rematch-word-len').value;
+            const totalRounds = Number(document.getElementById('rematch-total-rounds').value);
+            socket.emit('request_rematch', {
+                roomCode: roomState.roomCode,
+                settings: { gameMode, wordLengthMode, totalRounds }
             });
-            const data = await res.json();
-            if (!res.ok) {
-                errBox.textContent = data.error || 'İşlem başarısız.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-            token = data.token;
-            currentUser = data.user;
-            localStorage.setItem('lingo_token', token);
-            connectSocket();
-            showScreen('lobby');
-        } catch (err) {
-            errBox.textContent = 'Sunucuya bağlanılamadı.';
-            errBox.classList.remove('hidden');
         }
     });
 
@@ -1129,12 +1146,6 @@
         showScreen('lobby');
     });
 
-    document.getElementById('btn-over-rematch').addEventListener('click', () => {
-        if (roomState) {
-            socket.emit('request_rematch', { roomCode: roomState.roomCode });
-        }
-    });
-
     document.getElementById('btn-rematch-accept').addEventListener('click', () => {
         if (roomState) {
             socket.emit('respond_rematch', { roomCode: roomState.roomCode, accept: true });
@@ -1242,22 +1253,39 @@
             const rematchText = document.getElementById('rematch-status-text');
             const rematchBtns = document.getElementById('rematch-confirm-buttons');
             const rematchReqBtn = document.getElementById('btn-over-rematch');
+            const rematchSettingsBox = document.getElementById('rematch-settings-box');
+
+            const formatModeLabel = (s) => {
+                if (!s) return '';
+                if (s.gameMode === 'tournament') return '🏆 Turnuva Modu';
+                const mName = s.gameMode === 'shared' ? '⚔️ Ortak Kelime' : '🎯 Klasik';
+                const lName = s.wordLengthMode === 'mix' ? 'Karışık' : `${s.wordLengthMode} Harf`;
+                return `${mName} • ${lName} • ${s.totalRounds} Tur`;
+            };
 
             if (state.rematchRequestedBy) {
                 rematchBox.classList.remove('hidden');
+                rematchSettingsBox.classList.add('hidden');
+                const modeDesc = state.rematchSettings ? ` (${formatModeLabel(state.rematchSettings)})` : '';
                 if (currentUser && state.rematchRequestedBy === currentUser.username) {
-                    rematchText.textContent = '⏳ Rakibinin rövanş onayı bekleniyor...';
+                    rematchText.textContent = `⏳ Rakibinin rövanş onayı bekleniyor...${modeDesc}`;
                     rematchBtns.classList.add('hidden');
                     rematchReqBtn.disabled = true;
                 } else {
-                    rematchText.textContent = `🔥 ${state.rematchRequestedBy} rövanş istiyor! Kabul ediyor musun?`;
+                    rematchText.textContent = `🔥 ${state.rematchRequestedBy} rövanş istiyor!${modeDesc} Kabul ediyor musun?`;
                     rematchBtns.classList.remove('hidden');
                     rematchReqBtn.disabled = true;
                 }
             } else {
                 rematchBox.classList.add('hidden');
                 rematchBtns.classList.add('hidden');
+                rematchSettingsBox.classList.remove('hidden');
                 rematchReqBtn.disabled = false;
+
+                document.getElementById('rematch-game-mode').value = state.gameMode || 'classic';
+                document.getElementById('rematch-word-len').value = String(state.wordLengthMode || '5');
+                document.getElementById('rematch-total-rounds').value = String(state.totalRounds === 20 ? 6 : (state.totalRounds || 6));
+                document.getElementById('rematch-sub-options').classList.toggle('hidden', state.gameMode === 'tournament');
             }
 
             document.getElementById('modal-match-over').classList.remove('hidden');
