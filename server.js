@@ -735,12 +735,9 @@ function addWordsToDictionary(wordsArray, isTargetEligible = true) {
 [4, 5, 6, 7].forEach(len => addWordsToDictionary(CURATED_WORDS[len], true));
 
 async function loadExtendedDictionary() {
-    // Birden fazla kapsamlı Türkçe / TDK kelime listesini birleştirerek eksik kelime kalmasını önle
+    // RAM kullanımını düşük tutmak için sadece en temiz ve yeterli tek sözlük kaynağını yüklüyoruz
     const urls = [
-        'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/ortak_kelimeler.txt',
-        'https://raw.githubusercontent.com/mertemin/turkish-word-list/master/words.txt',
-        'https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt',
-        'https://raw.githubusercontent.com/maidis/mythes-tr/master/veriler/kelime-listesi.txt'
+        'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/ortak_kelimeler.txt'
     ];
 
     let loadedSources = 0;
@@ -749,14 +746,17 @@ async function loadExtendedDictionary() {
             const res = await fetch(url);
             if (res.ok) {
                 const text = await res.text();
-                const lines = text
-                    .split(/\r?\n/)
-                    .map(l => l.split(/[\/\s\t,;]/)[0].trim())
-                    .filter(l => l.length >= 4 && l.length <= 7);
-                if (lines.length > 500) {
-                    addWordsToDictionary(lines, false);
-                    loadedSources++;
+                const lines = text.split(/\r?\n/);
+                for (let i = 0; i < lines.length; i++) {
+                    const clean = lines[i].split(/[\/\s\t,;]/)[0].trim();
+                    if (clean.length >= 4 && clean.length <= 7) {
+                        const w = toTurkishUpper(clean);
+                        if (TR_REGEX.test(w)) {
+                            VALID_DICTIONARY[w.length].add(w);
+                        }
+                    }
                 }
+                loadedSources++;
             }
         } catch (e) {}
     }
@@ -766,7 +766,7 @@ async function loadExtendedDictionary() {
         VALID_DICTIONARY[5].size +
         VALID_DICTIONARY[6].size +
         VALID_DICTIONARY[7].size;
-    console.log(`📚 ${loadedSources} Türkçe sözlük kaynağı birleştirildi. Toplam doğrulama kelimesi: ${totalWords}`);
+    console.log(`📚 ${loadedSources} Türkçe sözlük kaynağı yüklendi (RAM dostu). Toplam doğrulama kelimesi: ${totalWords}`);
 }
 
 const STEP_PRIZES = { 4: 1000, 5: 2000, 6: 3500, 7: 5000 };
@@ -1032,18 +1032,19 @@ app.get('/api/leaderboard/general', async (req, res) => {
 
 app.get('/api/leaderboard/rush', async (req, res) => {
     try {
-        const period = req.query.period === 'week' ? 'week' : 'day';
+        const period = ['week', 'month', 'all'].includes(req.query.period) ? req.query.period : 'week';
         const len = [4, 5, 6, 7].includes(Number(req.query.len)) ? Number(req.query.len) : 4;
         const since = getStartOfPeriod(period);
 
         let rows = [];
         if (useMongo) {
-            rows = await RushScoreModel.find({
-                wordLength: len,
-                createdAt: { $gte: since }
-            }).lean();
+            const query = { wordLength: len };
+            if (period !== 'all') {
+                query.createdAt = { $gte: since };
+            }
+            rows = await RushScoreModel.find(query).lean();
         } else {
-            rows = memoryRushScores.filter(r => r.wordLength === len && new Date(r.createdAt) >= since);
+            rows = memoryRushScores.filter(r => r.wordLength === len && (period === 'all' || new Date(r.createdAt) >= since));
         }
 
         // Her kullanıcının o dönemdeki en yüksek skorunu al
@@ -1093,6 +1094,29 @@ app.post('/api/rush-score', async (req, res) => {
         res.json({ ok: true, saved: true });
     } catch (err) {
         res.status(401).json({ error: 'Skor kaydedilemedi.' });
+    }
+});
+
+// Kullanıcının 120 sn hızlı yarış kişisel rekorunu getir
+app.get('/api/rush-best', async (req, res) => {
+    try {
+        const auth = req.headers.authorization || '';
+        const token = auth.replace('Bearer ', '');
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const usernameLower = decoded.username.trim().toLocaleLowerCase('tr-TR');
+        const len = [4, 5, 6, 7].includes(Number(req.query.len)) ? Number(req.query.len) : 4;
+
+        let bestScore = 0;
+        if (useMongo) {
+            const top = await RushScoreModel.findOne({ usernameLower, wordLength: len }).sort({ score: -1 }).lean();
+            bestScore = top ? top.score : 0;
+        } else {
+            const mine = memoryRushScores.filter(r => r.usernameLower === usernameLower && r.wordLength === len);
+            bestScore = mine.reduce((max, r) => Math.max(max, r.score || 0), 0);
+        }
+        res.json({ len, bestScore });
+    } catch (err) {
+        res.status(401).json({ error: 'Rekor alınamadı.' });
     }
 });
 
@@ -1274,6 +1298,7 @@ function sanitizeRoomForClient(room) {
         winnerUsername: room.winnerUsername || null,
         tournamentStageTitle: currentStep ? currentStep.stageTitle : null,
         currentQuestionPrize,
+        playedWords: room.playedWords || [],
         players: room.players.map(p => ({
             username: p.username,
             matchScore: p.matchScore,
@@ -1532,6 +1557,14 @@ function startTurn(room, playerIndex, isSteal = false, customBanner = '') {
 
 function resolveRoundAndAdvance(room, wasSolved, winnerUsername, bannerMsg) {
     clearRoomTimer(room);
+    if (!Array.isArray(room.playedWords)) room.playedWords = [];
+    if (room.secretWord) {
+        room.playedWords.push({
+            word: room.secretWord,
+            solved: Boolean(wasSolved),
+            by: winnerUsername || null
+        });
+    }
     room.status = 'REVEAL';
     room.bannerMsg = bannerMsg;
     broadcastRoomState(room);
@@ -1681,6 +1714,7 @@ io.on('connection', (socket) => {
             wordLength: validGameMode === 'tournament' ? 4 : 5,
             secretWord: '',
             usedWords: new Set(),
+            playedWords: [],
             activePlayerIndex: 0,
             isSteal: false,
             lockedToOnePlayer: false,
@@ -2120,6 +2154,7 @@ io.on('connection', (socket) => {
             room.rematchSettings = null;
             room.mixPairLengths = [];
             room.winnerUsername = null;
+            room.playedWords = [];
             room.players.forEach(p => { p.matchScore = 0; });
             const starter = room.matchStarterIndex;
             startTurn(room, starter, false, `🔄 RÖVANŞ BAŞLADI! SIRA: ${room.players[starter].username}`);
@@ -2156,6 +2191,7 @@ io.on('connection', (socket) => {
             room.rematchSettings = null;
             room.mixPairLengths = [];
             room.winnerUsername = null;
+            room.playedWords = [];
             room.players.forEach(p => { p.matchScore = 0; });
             const starter = room.matchStarterIndex;
             startTurn(room, starter, false, `🔄 RÖVANŞ KABUL EDİLDİ! SIRA: ${room.players[starter].username}`);
