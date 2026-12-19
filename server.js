@@ -11,7 +11,7 @@
         "TİPİK", "TİTAN", "TİTİZ", "TOHUM", "TOKAT", "TOLGA", "TONİK", "TOPAÇ", "TOPAL",
 // ... existing code ...
 async function loadExtendedDictionary() {
-    // 30.000+ kelimelik geniş doğrulama havuzu için tüm TDK sözlük kaynaklarını geri yüklüyoruz
+    // 30.000+ kelimelik geniş doğrulama havuzu için tüm TDK sözlük kaynakları
     // NOT: Bu kelimeler SADECE tahmin doğrulamaya (VALID_DICTIONARY) eklenir, soru havuzuna (TARGET_POOLS) karışmaz.
     const urls = [
         'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/ortak_kelimeler.txt',
