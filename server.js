@@ -1001,7 +1001,7 @@ function getStartOfPeriod(period) {
 
 app.get('/api/leaderboard/general', async (req, res) => {
     try {
-        const period = req.query.period === 'month' ? 'month' : 'week';
+        const period = ['week', 'month', 'all'].includes(req.query.period) ? req.query.period : 'week';
         const since = getStartOfPeriod(period);
 
         let users = [];
@@ -1012,12 +1012,15 @@ app.get('/api/leaderboard/general', async (req, res) => {
         }
 
         const ranking = users.map(u => {
+            const totalAllTime = u.wordsSolvedTotal || 0;
             const events = Array.isArray(u.solvedEvents) ? u.solvedEvents : [];
-            const periodCount = events.filter(d => new Date(d) >= since).length;
+            const periodCount = period === 'all'
+                ? totalAllTime
+                : events.filter(d => new Date(d) >= since).length;
             return {
                 username: u.username,
                 score: periodCount,
-                totalAllTime: u.wordsSolvedTotal || 0
+                totalAllTime
             };
         })
             .filter(item => item.score > 0 || item.totalAllTime > 0)
@@ -1789,6 +1792,12 @@ io.on('connection', (socket) => {
         }
         if (room.guesses.some(g => g.word === word)) {
             socket.emit('duplicate_guess_warning', `"${word}" kelimesi zaten denendi, farklı bir kelime yaz!`);
+            return;
+        }
+
+        // Sözlük dışı kelime kontrolü: Single player gibi hak yakmadan uyarı ver
+        if (!VALID_DICTIONARY[len].has(word)) {
+            socket.emit('duplicate_guess_warning', `🚫 "${word}" SÖZLÜKTE YOK! Geçerli bir kelime yaz.`);
             return;
         }
 
