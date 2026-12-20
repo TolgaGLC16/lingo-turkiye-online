@@ -20,13 +20,24 @@
         }
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 50% 12%, #153482 0%, #091536 52%, #040814 100%);
-            color: #ffffff;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 82% 8%, rgba(168, 85, 247, 0.16) 0%, transparent 38%),
+                radial-gradient(circle at 50% 0%, #172554 0%, #0b1120 48%, #030712 100%);
+            background-attachment: fixed;
+            color: #f8fafc;
             min-height: 100dvh;
             overflow-x: hidden;
         }
         .font-display {
             font-family: 'Montserrat', sans-serif;
+        }
+        .glass-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 15, 32, 0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
         .lingo-tile {
             position: relative;
@@ -35,70 +46,73 @@
             justify-content: center;
             font-family: 'Montserrat', sans-serif;
             font-weight: 900;
-            border-radius: 0.65rem;
-            background: linear-gradient(145deg, #13317a, #0b1f52);
-            border: 2px solid #2b56c4;
-            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.45);
+            border-radius: 0.85rem;
+            background: linear-gradient(160deg, rgba(30, 58, 138, 0.88), rgba(15, 23, 42, 0.95));
+            border: 1.5px solid rgba(96, 165, 250, 0.35);
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.45);
             color: #ffffff;
-            transition: transform 0.15s ease, border-color 0.2s ease;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .lingo-tile.active-row {
-            border-color: #4f83ff;
-            background: linear-gradient(145deg, #183d96, #0f2866);
+            border-color: rgba(96, 165, 250, 0.72);
+            background: linear-gradient(160deg, rgba(37, 99, 235, 0.42), rgba(15, 23, 42, 0.96));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(15, 23, 42, 0.55);
         }
         .lingo-tile.steal-row {
-            border-color: #facc15;
-            background: linear-gradient(145deg, #422006, #1e1b4b);
-            box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+            border-color: #fbbf24;
+            background: linear-gradient(160deg, rgba(180, 83, 9, 0.55), rgba(30, 27, 75, 0.95));
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
         .lingo-tile.cursor-tile {
-            border-color: #facc15;
-            box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+            border-color: #fcd34d;
+            box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.28), 0 0 20px rgba(250, 204, 21, 0.45);
+            transform: translateY(-1px);
         }
         .ghost-green-hint {
             width: 82%;
             height: 82%;
-            border-radius: 0.45rem;
-            background: rgba(22, 163, 74, 0.24);
+            border-radius: 0.55rem;
+            background: rgba(34, 197, 94, 0.16);
             border: 1.5px dashed rgba(74, 222, 128, 0.55);
-            color: rgba(187, 247, 208, 0.72);
+            color: rgba(187, 247, 208, 0.78);
             display: flex;
             align-items: center;
             justify-content: center;
             pointer-events: none;
         }
         .tile-correct {
-            background: linear-gradient(145deg, #22c55e, #15803d) !important;
+            background: linear-gradient(155deg, #22c55e 0%, #15803d 100%) !important;
             border-color: #86efac !important;
-            box-shadow: 0 0 18px rgba(34, 197, 94, 0.55) !important;
+            box-shadow: 0 0 22px rgba(34, 197, 94, 0.48), inset 0 2px 4px rgba(255, 255, 255, 0.28) !important;
             color: #ffffff !important;
         }
         .tile-present {
-            background: linear-gradient(145deg, #102966, #091a45) !important;
-            border-color: #254aa8 !important;
+            background: linear-gradient(160deg, rgba(23, 37, 84, 0.95), rgba(15, 23, 42, 0.98)) !important;
+            border-color: rgba(250, 204, 21, 0.35) !important;
         }
         .yellow-circle {
             width: 82%;
             height: 82%;
             border-radius: 9999px;
-            background: radial-gradient(circle at 35% 30%, #fde047, #eab308 65%, #ca8a04 100%);
-            color: #07112b;
+            background: radial-gradient(circle at 32% 28%, #fef08a 0%, #facc15 48%, #ca8a04 100%);
+            color: #090d1a;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(234, 179, 8, 0.55);
+            box-shadow: 0 4px 12px rgba(234, 179, 8, 0.48), inset 0 1px 2px rgba(255, 255, 255, 0.65);
             font-weight: 900;
         }
         .tile-absent {
-            background: linear-gradient(145deg, #0d1d45, #07112b) !important;
-            border-color: #1c3575 !important;
-            color: rgba(255, 255, 255, 0.45) !important;
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.96)) !important;
+            border-color: rgba(51, 65, 85, 0.55) !important;
+            color: rgba(148, 163, 184, 0.55) !important;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5) !important;
         }
         .tile-invalid-red {
-            background: linear-gradient(145deg, #dc2626, #991b1b) !important;
+            background: linear-gradient(155deg, #ef4444 0%, #991b1b 100%) !important;
             border-color: #fca5a5 !important;
             color: #ffffff !important;
-            box-shadow: 0 0 18px rgba(220, 38, 38, 0.65) !important;
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.55) !important;
         }
         @keyframes timerUrgent {
             0%, 100% { transform: scale(1); }
@@ -106,80 +120,70 @@
         }
         .timer-urgent {
             animation: timerUrgent 0.7s infinite;
-            background: linear-gradient(135deg, #d97706, #92400e) !important;
-            border-color: #fde047 !important;
+            background: linear-gradient(135deg, #f59e0b, #b45309) !important;
+            border-color: #fef08a !important;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.55) !important;
         }
         .timer-paused {
-            background: linear-gradient(135deg, #0f2966, #1e3a8a) !important;
+            background: linear-gradient(135deg, #0c4a6e, #1e3a8a) !important;
             border-color: #38bdf8 !important;
         }
-        .key-btn {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 800;
-            border-radius: 0.5rem;
-            background: linear-gradient(180deg, #1b3b8c 0%, #10255c 100%);
-            border: 1px solid #3562d4;
-            border-bottom-width: 3px;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.08s ease;
-            cursor: pointer;
+        /* İnce ve şık scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-        .key-btn:active:not(:disabled) {
-            transform: translateY(2px);
-            border-bottom-width: 1px;
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 999px;
         }
-        .key-btn:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 999px;
         }
-        .key-correct {
-            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
-            border-color: #86efac !important;
-            color: #ffffff !important;
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(129, 140, 248, 0.8);
         }
-        .key-present {
-            background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%) !important;
-            border-color: #fef08a !important;
-            color: #07112b !important;
+        /* Kart & buton derinliği */
+        section > div,
+        [id^="modal-"] > div {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
         }
-        .key-absent {
-            background: #08122e !important;
-            border-color: #16295c !important;
-            color: rgba(255, 255, 255, 0.32) !important;
+        button {
+            transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.97);
         }
     </style>
 </head>
 <body class="flex flex-col min-h-[100dvh]">
 
     <!-- ÜST LOGO BAR -->
-    <header class="w-full max-w-3xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between">
-        <div class="flex items-center gap-1">
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">K</span>
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">
-                <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#facc15] text-slate-950 flex items-center justify-center text-[10px] sm:text-xs font-black">E</span>
-            </span>
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">L</span>
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">İ</span>
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#16a34a] border border-emerald-300/70 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">M</span>
-            <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#102a6b] border border-blue-400/60 flex items-center justify-center font-display font-black text-xs sm:text-base shadow">E</span>
-            <span class="ml-1 font-display font-extrabold text-[11px] sm:text-sm tracking-wider text-amber-400">KAPIŞMASI</span>
+    <header class="w-full max-w-4xl mx-auto px-3 pt-3 pb-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 font-display font-black text-xl flex items-center justify-center shadow-lg shadow-amber-500/30 ring-2 ring-amber-200/40">K</div>
+            <div>
+                <div class="font-display font-black text-sm sm:text-base tracking-wide text-white leading-none">KELİME KAPIŞMASI</div>
+                <div class="text-[9px] font-display font-bold tracking-[0.2em] text-amber-300/90 mt-1 uppercase">ONLINE ARENA</div>
+            </div>
         </div>
 
-        <div id="user-header-pill" class="hidden items-center gap-2">
-            <button id="btn-open-admin" type="button" class="hidden px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/70 text-amber-300 font-display font-black text-xs transition shadow">
+        <div id="user-header-pill" class="hidden items-center gap-1.5 sm:gap-2">
+            <button id="btn-hdr-leaderboard" type="button" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-indigo-900/80 border border-indigo-400/35 text-indigo-100 font-display font-bold text-xs shadow-md backdrop-blur-md">
+                <span>🏆</span>
+                <span>Liderlik</span>
+            </button>
+            <button id="btn-open-admin" type="button" class="hidden px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-display font-bold text-xs shadow-md backdrop-blur-md">
                 🛡️ Admin
             </button>
-            <button id="btn-open-stats" type="button" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 border border-amber-400/40 flex items-center gap-2 transition shadow">
-                <div class="text-right">
-                    <div id="hdr-username" class="text-[11px] font-bold text-white leading-none">-</div>
-                    <div id="hdr-winrate" class="font-display font-black text-[11px] text-emerald-400 mt-0.5">%0 Win • 0 Kelime</div>
-                </div>
-                <span class="text-sm">📊</span>
+            <button id="btn-open-stats" type="button" class="px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800/90 border border-slate-400/25 flex items-center gap-1.5 shadow-md backdrop-blur-md">
+                <span class="text-xs">👤</span>
+                <span id="hdr-username" class="text-xs font-bold text-white leading-none">-</span>
+                <span id="hdr-winrate" class="hidden"></span>
             </button>
-            <button id="btn-logout" class="px-2.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-700/60 text-rose-200 text-xs font-bold transition">Çıkış</button>
+            <button id="btn-logout" class="px-3.5 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold shadow-md backdrop-blur-md">Çıkış</button>
         </div>
     </header>
 
@@ -187,30 +191,31 @@
     <!-- EKRAN 1: KULLANICI ADI & ŞİFRE İLE GİRİŞ / KAYIT EKRANI                  -->
     <!-- ======================================================================== -->
     <section id="screen-auth" class="flex-1 flex items-center justify-center px-4 py-6">
-        <div class="w-full max-w-md bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-blue-500/50 rounded-3xl p-6 shadow-2xl">
-            <div class="text-center mb-5">
-                <h1 class="font-display font-black text-2xl text-white">KELİME KAPIŞMASI</h1>
-                <p class="text-xs text-blue-200 mt-1">Hesabınla giriş yap, oda kur veya arkadaşına meydan oku!</p>
+        <div class="w-full max-w-md glass-panel rounded-3xl p-7 shadow-2xl border border-indigo-400/25">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 font-display font-black text-3xl shadow-xl shadow-amber-500/25 mb-3">K</div>
+                <h1 class="font-display font-black text-2xl tracking-tight text-white">KELİME KAPIŞMASI</h1>
+                <p class="text-xs text-slate-300 mt-1.5">Hesabınla giriş yap, oda kur veya arkadaşına meydan oku!</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#050d24] border border-blue-800 mb-5">
-                <button id="auth-tab-login" class="py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow">GİRİŞ YAP</button>
-                <button id="auth-tab-register" class="py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white">KAYIT OL</button>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950/80 border border-slate-700/60 mb-5">
+                <button id="auth-tab-login" class="py-2.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow-md">GİRİŞ YAP</button>
+                <button id="auth-tab-register" class="py-2.5 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white">KAYIT OL</button>
             </div>
 
-            <form id="auth-form" class="space-y-3.5">
+            <form id="auth-form" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-blue-200 mb-1">Kullanıcı Adı</label>
-                    <input id="auth-username" type="text" required minlength="3" maxlength="16" placeholder="Örn: KelimeAvcisi" class="w-full px-4 py-3 rounded-xl bg-[#060f2b] border border-blue-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold">
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Kullanıcı Adı</label>
+                    <input id="auth-username" type="text" required minlength="3" maxlength="16" placeholder="Örn: KelimeAvcisi" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700/80 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 focus:outline-none text-white text-sm font-semibold placeholder-slate-500 transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-blue-200 mb-1">Şifre</label>
-                    <input id="auth-password" type="password" required minlength="4" placeholder="En az 4 karakter" class="w-full px-4 py-3 rounded-xl bg-[#060f2b] border border-blue-700 focus:border-amber-400 focus:outline-none text-white text-sm font-semibold">
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Şifre</label>
+                    <input id="auth-password" type="password" required minlength="4" placeholder="En az 4 karakter" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700/80 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 focus:outline-none text-white text-sm font-semibold placeholder-slate-500 transition">
                 </div>
 
-                <div id="auth-error" class="hidden p-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-semibold text-center"></div>
+                <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-200 text-xs font-semibold text-center"></div>
 
-                <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-sm tracking-wide shadow-lg border-b-4 border-emerald-800 transition">
+                <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-black text-sm tracking-wide shadow-lg shadow-emerald-500/25 border-b-4 border-emerald-700">
                     GİRİŞ YAP ➔
                 </button>
             </form>
@@ -220,80 +225,90 @@
     <!-- ======================================================================== -->
     <!-- EKRAN 2: LOBİ (ODA KUR / 6 HANELİ KOD İLE ODAYA KATIL)                    -->
     <!-- ======================================================================== -->
-    <section id="screen-lobby" class="hidden flex-1 flex items-center justify-center px-4 py-4">
-        <div class="w-full max-w-xl space-y-4">
-            <div class="bg-[#081538]/90 border border-blue-700/60 rounded-2xl p-4 flex items-center justify-between gap-3">
+    <section id="screen-lobby" class="hidden flex-1 flex items-center justify-center px-4 py-6">
+        <div class="w-full max-w-3xl space-y-4">
+            <!-- Oyuncu Bilgi Kartı -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <div class="text-xs text-blue-300">Hoş geldin yarışmacı,</div>
-                    <div id="lobby-username" class="font-display font-black text-xl text-white">-</div>
-                    <div id="lobby-summary-line" class="text-[11px] text-emerald-400 font-bold mt-0.5">0/0 Maç • %0 Win Rate</div>
+                    <div class="text-[10px] font-display font-bold tracking-[0.2em] text-indigo-300/80 uppercase">OYUNCU</div>
+                    <div id="lobby-username" class="font-display font-black text-2xl text-white mt-0.5">-</div>
+                    <div id="lobby-summary-line" class="flex flex-wrap items-center gap-3 text-xs font-bold mt-1.5 text-slate-200">
+                        <span>🏆 <span class="text-emerald-400">0 Galibiyet</span></span>
+                        <span>🎮 <span>0 Maç</span></span>
+                        <span>🔤 <span class="text-amber-400">0 Kelime</span></span>
+                    </div>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-2 shrink-0">
-                    <button id="btn-lobby-leaderboard" type="button" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border border-amber-300/60 text-slate-950 font-display font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
-                        <span>🏆</span>
-                        <span>LİDERLİK</span>
-                    </button>
-                    <button id="btn-lobby-history" type="button" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 border border-blue-400/50 text-white font-display font-extrabold text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
-                        <span>📊</span>
-                        <span>GEÇMİŞ</span>
-                    </button>
-                </div>
+                <button id="btn-lobby-history" type="button" class="shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/35 text-white font-display font-extrabold text-xs tracking-wide shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2">
+                    <span>📊</span>
+                    <span>GEÇMİŞ & İSTATİSTİK</span>
+                </button>
             </div>
 
-            <div id="lobby-error" class="hidden p-3 rounded-2xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-bold text-center"></div>
+            <!-- Liderlik Tablosu Banner Butonu -->
+            <button id="btn-lobby-leaderboard" type="button" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-indigo-900/60 to-amber-500/15 hover:from-amber-500/25 hover:via-indigo-800/70 hover:to-amber-500/25 border border-amber-400/40 text-amber-300 font-display font-extrabold text-xs tracking-wider shadow-lg flex items-center justify-center gap-2 backdrop-blur-md">
+                <span>🏆</span>
+                <span>LİDERLİK TABLOSUNU GÖR (GÜNLÜK • HAFTALIK • AYLIK)</span>
+            </button>
+
+            <div id="lobby-error" class="hidden p-3 rounded-2xl bg-rose-950/90 border border-rose-500/50 text-rose-200 text-xs font-bold text-center"></div>
 
             <!-- Bekleme Odası -->
-            <div id="waiting-room-card" class="hidden bg-gradient-to-b from-[#132f7a] to-[#08163b] border-2 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
-                <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-display font-extrabold text-xs mb-2">
+            <div id="waiting-room-card" class="hidden glass-panel border-2 border-amber-400/70 rounded-3xl p-6 text-center shadow-2xl">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 font-display font-extrabold text-xs mb-2">
                     ODA HAZIR — ARKADAŞINI BEKLİYORSUN
                 </span>
-                <p class="text-xs text-blue-200 mb-3">Aşağıdaki 6 haneli oda kodunu arkadaşına gönder:</p>
+                <p class="text-xs text-slate-300 mb-3">Aşağıdaki 6 haneli oda kodunu arkadaşına gönder:</p>
                 <div class="flex items-center justify-center gap-2 mb-4">
-                    <div id="display-room-code" class="px-6 py-3 rounded-2xl bg-[#050c21] border-2 border-amber-400 font-display font-black text-3xl sm:text-4xl tracking-[0.25em] text-amber-400">
+                    <div id="display-room-code" class="px-6 py-3 rounded-2xl bg-slate-950/90 border-2 border-amber-400 font-display font-black text-3xl sm:text-4xl tracking-[0.25em] text-amber-400 shadow-inner">
                         000000
                     </div>
-                    <button id="btn-copy-code" class="px-4 py-4 rounded-2xl bg-blue-700 hover:bg-blue-600 text-white font-display font-bold text-xs shadow">
+                    <button id="btn-copy-code" class="px-4 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-display font-bold text-xs shadow-lg">
                         Kopyala
                     </button>
                 </div>
                 <div class="text-xs text-emerald-300 animate-pulse font-semibold mb-4">Rakip odaya girdiği an maç otomatik başlayacak...</div>
-                <button id="btn-cancel-room" class="px-4 py-2 rounded-xl bg-rose-900/70 hover:bg-rose-800 text-rose-200 text-xs font-bold">Odayı Kapat</button>
+                <button id="btn-cancel-room" class="px-4 py-2 rounded-xl bg-rose-900/70 hover:bg-rose-800 border border-rose-500/40 text-rose-200 text-xs font-bold">Odayı Kapat</button>
             </div>
 
-            <!-- Oda Kur ve Odaya Katıl Kartları -->
-            <div id="lobby-actions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- ODA KUR -->
-                <div class="bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-emerald-500/50 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+            <!-- Ana Grid: Sol (1v1 Oda Kur) - Sağ (Odaya Katıl & Tek Kişilik) -->
+            <div id="lobby-actions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <!-- SOL: 1v1 ODA KUR -->
+                <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between">
                     <div>
-                        <div class="text-xs font-display font-extrabold text-emerald-400 uppercase tracking-wider mb-1">1. Seçenek</div>
-                        <h2 class="font-display font-black text-xl text-white mb-3">ODA KUR</h2>
+                        <h2 class="font-display font-black text-sm tracking-wide text-amber-400 flex items-center gap-2 mb-4">
+                            <span>⚔️</span>
+                            <span>1v1 ODA KUR</span>
+                        </h2>
 
-                        <label class="block text-xs font-bold text-blue-200 mb-1">Oyun Formatı</label>
-                        <select id="create-game-mode" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-emerald-500/60 text-white text-xs font-bold">
-                            <option value="classic" selected>🎯 Klasik Düello (Kendi Kelimeni Bil + Çalma)</option>
-                            <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime • 15 Sn/Tahmin)</option>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1.5">Oyun Formatı</label>
+                        <select id="create-game-mode" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-slate-950/85 border border-slate-700/80 focus:border-amber-400 focus:outline-none text-white text-xs font-bold">
+                            <option value="classic" selected>🎯 Klasik (45 sn + Çalma)</option>
+                            <option value="shared">⚔️ Sırayla Kapışma (Ortak Kelime • 15 Sn)</option>
                             <option value="tournament">🏆 Turnuva Modu (4 Etaplı Büyük Yarışma)</option>
                         </select>
 
-                        <div id="classic-shared-options">
-                            <label class="block text-xs font-bold text-blue-200 mb-1">Kelime Uzunluğu</label>
-                            <select id="create-word-len" class="w-full mb-3 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
-                                <option value="4">4 Harfli Kelimeler</option>
-                                <option value="5" selected>5 Harfli Kelimeler</option>
-                                <option value="6">6 Harfli Kelimeler</option>
-                                <option value="7">7 Harfli Kelimeler</option>
-                                <option value="mix">Karışık (4 - 5 - 6 - 7 Harf)</option>
-                            </select>
-
-                            <label class="block text-xs font-bold text-blue-200 mb-1">Toplam Tur Sayısı</label>
-                            <select id="create-total-rounds" class="w-full mb-4 px-3 py-2.5 rounded-xl bg-[#060f2b] border border-blue-700 text-white text-xs font-bold">
-                                <option value="4">4 Tur (Kısa Maç)</option>
-                                <option value="6" selected>6 Tur (Standart Maç)</option>
-                                <option value="8">8 Tur (Uzun Maç)</option>
-                            </select>
+                        <div id="classic-shared-options" class="grid grid-cols-2 gap-3 mb-4">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-300 mb-1.5">Harf Sayısı</label>
+                                <select id="create-word-len" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-slate-700/80 focus:border-amber-400 focus:outline-none text-white text-xs font-bold">
+                                    <option value="4">4 Harf</option>
+                                    <option value="5" selected>5 Harf</option>
+                                    <option value="6">6 Harf</option>
+                                    <option value="7">7 Harf</option>
+                                    <option value="mix">Karışık</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-300 mb-1.5">Tur Sayısı</label>
+                                <select id="create-total-rounds" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/85 border border-slate-700/80 focus:border-amber-400 focus:outline-none text-white text-xs font-bold">
+                                    <option value="4">4 Soru</option>
+                                    <option value="6" selected>6 Soru</option>
+                                    <option value="8">8 Soru</option>
+                                </select>
+                            </div>
                         </div>
 
-                        <div id="tournament-info-box" class="hidden mb-4 p-3 rounded-2xl bg-[#060f2b] border border-amber-400/50 text-[11px] text-blue-100 space-y-1">
+                        <div id="tournament-info-box" class="hidden mb-4 p-3.5 rounded-2xl bg-slate-950/80 border border-amber-400/35 text-[11px] text-slate-200 space-y-1">
                             <div class="font-display font-extrabold text-amber-400">🏆 TURNUVA AKIŞI & ÖDÜLLERİ:</div>
                             <div>• <strong>1. Etap:</strong> 3'er adet 4 harfli (Çalma Yok • 1.000 ₺ + <strong>3 bilince +1.000 ₺</strong>)</div>
                             <div>• <strong>2. Etap:</strong> 3'er adet 5 harfli (Çalma Var • 2.000 ₺ + <strong>tekte bilince +1.000 ₺</strong>)</div>
@@ -302,38 +317,41 @@
                         </div>
                     </div>
 
-                    <button id="btn-create-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-display font-black text-sm shadow-lg border-b-4 border-emerald-800 transition">
-                        ODA KUR (6 HANELİ KOD)
+                    <button id="btn-create-room" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-black text-xs tracking-wide shadow-lg shadow-emerald-500/20">
+                        ODA OLUŞTUR
                     </button>
                 </div>
 
-                <!-- ODAYA KATIL -->
-                <div class="bg-gradient-to-b from-[#102763] to-[#071233] border-2 border-amber-400/50 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
-                    <div>
-                        <div class="text-xs font-display font-extrabold text-amber-400 uppercase tracking-wider mb-1">2. Seçenek</div>
-                        <h2 class="font-display font-black text-xl text-white mb-3">ODAYA KATIL</h2>
-                        <p class="text-xs text-blue-200 mb-4 leading-relaxed">
-                            Arkadaşının kurduğu odanın <strong>6 haneli kodunu</strong> girerek canlı kapışmaya bağlan.
-                        </p>
-                        <input id="join-room-input" type="text" maxlength="6" inputmode="numeric" placeholder="Örn: 482915" class="w-full px-4 py-3.5 rounded-2xl bg-[#060f2b] border-2 border-blue-700 focus:border-amber-400 focus:outline-none text-center font-display font-black text-2xl tracking-[0.25em] text-amber-400 mb-4">
+                <!-- SAĞ SÜTUN: ODAYA KATIL & TEK KİŞİLİK (SOLO) -->
+                <div class="flex flex-col gap-4">
+                    <!-- ODAYA KATIL -->
+                    <div class="glass-panel rounded-3xl p-5">
+                        <h2 class="font-display font-black text-sm tracking-wide text-amber-400 flex items-center gap-2 mb-3">
+                            <span>🔑</span>
+                            <span>ODAYA KATIL</span>
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <input id="join-room-input" type="text" maxlength="6" inputmode="numeric" placeholder="6 Haneli Kod" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950/85 border border-slate-700/80 focus:border-amber-400 focus:outline-none text-center font-display font-bold text-sm tracking-widest text-white placeholder-slate-500">
+                            <button id="btn-join-room" class="shrink-0 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-display font-black text-xs tracking-wide shadow-lg">
+                                GİR
+                            </button>
+                        </div>
                     </div>
 
-                    <button id="btn-join-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-display font-black text-sm shadow-lg border-b-4 border-amber-700 transition">
-                        ODAYA GİR ➔
-                    </button>
+                    <!-- TEK KİŞİLİK (SOLO) -->
+                    <div id="lobby-solo-card" class="glass-panel rounded-3xl p-5">
+                        <h3 class="font-display font-black text-sm tracking-wide text-violet-300 flex items-center gap-2 mb-1.5">
+                            <span>🎮</span>
+                            <span>TEK KİŞİLİK (SOLO)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-300 mb-3.5 leading-relaxed">
+                            Antrenman yap, 4-7 Final oyna veya 120 Sn Hızlı Yarış'ta rekor kır!
+                        </p>
+                        <button id="btn-open-solo" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-display font-black text-xs tracking-wide shadow-lg shadow-violet-500/20">
+                            TEK KİŞİLİK OYNA
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <!-- 3. SEÇENEK: TEK KİŞİLİK ANTRENMAN, FİNAL ETABI & 120 SN HIZLI YARIŞ -->
-            <div id="lobby-solo-card" class="bg-gradient-to-r from-[#112a6b] to-[#0a1945] border-2 border-sky-400/50 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
-                <div>
-                    <div class="text-[11px] font-display font-extrabold text-sky-300 uppercase tracking-wider">3. Seçenek — Tek Kişilik Mod</div>
-                    <h3 class="font-display font-black text-lg text-white">KLASİK • FİNAL • ⚡ 120 SN HIZLI YARIŞ</h3>
-                    <p class="text-xs text-blue-200 mt-0.5">Pratik yap, 120 sn hızlı yarışta rekor kır ve liderlik tablosuna gir!</p>
-                </div>
-                <button id="btn-open-solo" class="w-full sm:w-auto shrink-0 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-display font-black text-xs sm:text-sm shadow-lg border-b-4 border-blue-900 transition">
-                    TEK KİŞİLİK OYNA 🎮
-                </button>
             </div>
         </div>
     </section>
@@ -549,9 +567,6 @@
                 <button id="btn-game-tr-toggle" type="button" class="px-2.5 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-amber-300 font-display font-black text-xs">
                     ÇĞIİÖŞÜ
                 </button>
-                <button id="btn-game-tr-toggle" type="button" class="px-2.5 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-amber-300 font-display font-black text-xs">
-                    ÇĞİÖŞÜ
-                </button>
                 <button id="btn-game-back" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-xs">
                     ⌫
                 </button>
@@ -593,13 +608,11 @@
 
             <p class="text-xs text-emerald-300 mb-3 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
 
-            <!-- Maçta Çıkan Kelimeler Listesi -->
             <div id="over-words-box" class="hidden mb-4 p-3 rounded-2xl bg-[#060f2b] border border-blue-800/80 text-left">
                 <div class="text-[11px] font-display font-extrabold text-sky-300 uppercase tracking-wider mb-2">📝 Maçta Çıkan Kelimeler</div>
                 <div id="over-words-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
             </div>
 
-            <!-- Rövanşta Mod Değiştirme Seçici -->
             <div id="rematch-settings-box" class="mb-4 p-3 rounded-2xl bg-[#060f2b] border border-blue-800/80 text-left space-y-2">
                 <div class="text-[11px] font-display font-extrabold text-amber-300 uppercase tracking-wider">🔄 Rövanş Ayarları (İstersen Modu Değiştir)</div>
                 <select id="rematch-game-mode" class="w-full px-3 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
@@ -651,20 +664,17 @@
                 <button id="btn-close-leaderboard" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
             </div>
 
-            <!-- Ana Sekmeler -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#050d24] border border-blue-800 mb-3">
                 <button id="lb-tab-general" type="button" class="py-2 rounded-xl font-display font-extrabold text-xs bg-amber-400 text-slate-950 shadow">GENEL</button>
                 <button id="lb-tab-rush" type="button" class="py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white">⚡ 120 SN YARIŞ</button>
             </div>
 
-            <!-- Alt Filtreler: Genel -->
             <div id="lb-filters-general" class="grid grid-cols-3 gap-1.5 mb-3">
                 <button data-period="week" class="lb-gen-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400">Haftalık</button>
                 <button data-period="month" class="lb-gen-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">Aylık</button>
                 <button data-period="all" class="lb-gen-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">Tüm Zamanlar</button>
             </div>
 
-            <!-- Alt Filtreler: Hızlı Yarış -->
             <div id="lb-filters-rush" class="hidden space-y-2 mb-3">
                 <div class="grid grid-cols-3 gap-1.5">
                     <button data-period="week" class="lb-rush-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400">Haftalık</button>
@@ -679,7 +689,6 @@
                 </div>
             </div>
 
-            <!-- Liste -->
             <div id="lb-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1 min-h-[180px] max-h-[340px]">
                 <div class="text-xs text-blue-300 text-center py-6">Yükleniyor...</div>
             </div>
@@ -779,7 +788,6 @@
                 </div>
             </div>
 
-            <!-- Özet Kartları -->
             <div class="grid grid-cols-3 gap-2 mb-5 text-center">
                 <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
                     <div class="text-[10px] font-bold text-blue-300 uppercase">Kayıtlı Kullanıcı</div>
@@ -795,7 +803,6 @@
                 </div>
             </div>
 
-            <!-- Aktif Odalar Listesi -->
             <div class="mb-5">
                 <div class="text-xs font-display font-extrabold text-amber-300 uppercase tracking-wider mb-2">🎮 Aktif Odalar ve Canlı Durum</div>
                 <div id="admin-rooms-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -803,7 +810,6 @@
                 </div>
             </div>
 
-            <!-- Kayıtlı Kullanıcılar Listesi -->
             <div>
                 <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">👥 Kayıtlı Kullanıcılar & İstatistikler</div>
                 <div class="overflow-x-auto rounded-2xl border border-blue-800 bg-[#060f2b]">
@@ -876,10 +882,10 @@
     let lastRoundKey = '';
 
     const SOLO_WORDS = {
-        4: ["AÇIK", "ADIM", "AĞAÇ", "AİLE", "AKIL", "ALEV", "ALTI", "ANNE", "ARKA", "ATEŞ", "AYAK", "AYNA", "BABA", "BALO", "BATI", "BİNA", "BOYA", "CAMİ", "CEZA", "ÇATI", "ÇİLE", "DANS", "DEDE", "DERE", "DERS", "DOĞA", "DOST", "DÖRT", "ELMA", "EMEK", "ESKİ", "EVET", "FARE", "FİLM", "FUAR", "GECE", "GEMİ", "GENÇ", "HALI", "HAVA", "IŞIK", "İLAÇ", "İMZA", "İNCE", "İPEK", "KALE", "KALP", "KAPI", "KARA", "KART", "KASA", "KEDİ", "KENT", "KİRA", "KOKU", "KOVA", "KRAL", "KULE", "KUTU", "KUZU", "LALE", "LİRA", "MASA", "MAVİ", "MİDE", "MODA", "MÜZE", "NANE", "NOTA", "OCAK", "ODUN", "OKUL", "OLAY", "ONUR", "ORDU", "OTEL", "OYUN", "ÖDEV", "ÖDÜL", "ÖMÜR", "ÖYKÜ", "PARA", "PARK", "PERİ", "PİDE", "PLAN", "PUAN", "RENK", "RÜYA", "SAAT", "SARI", "SAYI", "SEVGİ", "SIRA", "SOBA", "SORU", "SPOR", "ŞAKA", "ŞANS", "ŞİİR", "TAZE", "TREN", "TÜRK", "UÇAK", "UMUT", "UZAY", "ÜLKE", "ÜZÜM", "VADİ", "VAZO", "YAPI", "YAZI", "YENİ", "YUVA", "ZEKA"],
+        4: ["AÇIK", "ADIM", "AĞAÇ", "AİLE", "AKIL", "ALEV", "ALTI", "ANNE", "ARKA", "ATEŞ", "AYAK", "AYNA", "BABA", "BALO", "BATI", "BİNA", "BOYA", "CAMİ", "CEZA", "ÇATI", "ÇİLE", "DANS", "DEDE", "DERE", "DERS", "DOĞA", "DOST", "DÖRT", "ELMA", "EMEK", "ESKİ", "EVET", "FARE", "FİLM", "FUAR", "GECE", "GEMİ", "GENÇ", "HALI", "HAVA", "IŞIK", "İLAÇ", "İMZA", "İNCE", "İPEK", "KALE", "KALP", "KAPI", "KARA", "KART", "KASA", "KEDİ", "KENT", "KİRA", "KOKU", "KOVA", "KRAL", "KULE", "KUTU", "KUZU", "LALE", "LİRA", "MASA", "MAVİ", "MİDE", "MODA", "MÜZE", "NANE", "NOTA", "OCAK", "ODUN", "OKUL", "OLAY", "ONUR", "ORDU", "OTEL", "OYUN", "ÖDEV", "ÖDÜL", "ÖMÜR", "ÖYKÜ", "PARA", "PARK", "PERİ", "PİDE", "PLAN", "PUAN", "RENK", "RÜYA", "SAAT", "SARI", "SAYI", "SIRA", "SOBA", "SORU", "SPOR", "ŞAKA", "ŞANS", "ŞİİR", "TAZE", "TREN", "TÜRK", "UÇAK", "UMUT", "UZAY", "ÜLKE", "ÜZÜM", "VADİ", "VAZO", "YAPI", "YAZI", "YENİ", "YUVA", "ZEKA"],
         5: ["ABONE", "ADRES", "AKŞAM", "ALTIN", "ARABA", "ARMUT", "ASKER", "ASLAN", "AYRAN", "BADEM", "BAHAR", "BAHÇE", "BALIK", "BALON", "BANKA", "BANYO", "BARIŞ", "BEBEK", "BEYAZ", "BEYİN", "BİBER", "BİLET", "BİLGİ", "BİTKİ", "BOMBA", "BÖCEK", "BÖREK", "BULUT", "CADDE", "CESUR", "CEVAP", "CEVİZ", "ÇANTA", "ÇARŞI", "ÇAYIR", "ÇELİK", "ÇEŞME", "ÇİÇEK", "ÇİLEK", "ÇİMEN", "ÇİZME", "ÇOBAN", "ÇOCUK", "ÇORAP", "ÇORBA", "DALGA", "DAMLA", "DAVET", "DEMİR", "DENİZ", "DERGİ", "DİLEK", "DOĞRU", "DOKUZ", "DOLAP", "DÖNER", "DUMAN", "DUVAR", "DUYGU", "DÜĞÜN", "DÜNYA", "EKMEK", "EKRAN", "ELMAS", "ERKEK", "EYLÜL", "FENER", "FIRIN", "FİDAN", "FİKİR", "FİNAL", "FİYAT", "FORMA", "GEYİK", "GİTAR", "GÖLGE", "GÖNÜL", "GÜNEŞ", "GÜVEN", "GÜZEL", "HABER", "HAFTA", "HAMUR", "HASTA", "HAVUÇ", "HAVUZ", "HAYAL", "HAYAT", "HEDEF", "HELVA", "HOROZ", "HUKUK", "IRMAK", "İNSAN", "İZMİR", "KABAK", "KADIN", "KAĞIT", "KAHVE", "KALEM", "KANAT", "KARAR", "KARGA", "KAŞIK", "KAVUN", "KAYIK", "KEBAP", "KEMAN", "KEMER", "KİRAZ", "KİTAP", "KOMBİ", "KOMŞU", "KORKU", "KOYUN", "KÖFTE", "KÖPEK", "KÖPRÜ", "KULAK", "KUMAŞ", "KURAL", "KUZEY", "KÜÇÜK", "LAMBA", "LİMAN", "LİMON", "LOKUM", "MAKAS", "MANTI", "MARTI", "MASAL", "MASKE", "MELEK", "MERAK", "METRO", "MEYVE", "MISIR", "MİDYE", "MORAL", "MOTOR", "MUTLU", "MÜZİK", "NEFES", "NEHİR", "NİSAN", "NOHUT", "NOKTA", "ORMAN", "ÖĞLEN", "ÖRDEK", "ÖRNEK", "PAKET", "PAMUK", "PASTA", "PAZAR", "PEMBE", "PERDE", "PİLAV", "PİLOT", "PİZZA", "POLİS", "RADYO", "RESİM", "ROBOT", "ROMAN", "SABAH", "SABUN", "SAHİL", "SAKIZ", "SALON", "SANAT", "SARAY", "SAVAŞ", "SEBZE", "SEVGİ", "SICAK", "SINAV", "SİMİT", "SİNEK", "SİYAH", "SOFRA", "SOĞUK", "SOKAK", "SONUÇ", "SUCUK", "ŞAFAK", "ŞAHİN", "ŞAPKA", "ŞARKI", "ŞEHİR", "ŞEKER", "ŞİFRE", "TABAK", "TABLO", "TAHTA", "TAKIM", "TARİH", "TATİL", "TATLI", "TAVUK", "TEKNE", "TEMİZ", "TERZİ", "TİLKİ", "TOHUM", "TORBA", "TÜNEL", "UÇMAK", "UZMAN", "ÜCRET", "VAPUR", "VATAN", "VİDEO", "VİŞNE", "VÜCUT", "YALAN", "YANIT", "YARIN", "YAŞAM", "YATAK", "YAVAŞ", "YAZAR", "YEMEK", "YEŞİL", "YILAN", "YİĞİT", "YOKUŞ", "YOLCU", "YORUM", "YUNUS", "YÜREK", "YÜZÜK", "ZAFER", "ZAMAN", "ZEBRA"],
         6: ["ADALET", "AKBABA", "AKRABA", "ANANAS", "ANKARA", "ANTİKA", "ARALIK", "ARTİST", "ASFALT", "ATELYE", "AVUKAT", "BADANA", "BALİNA", "BALKON", "BARDAK", "BAŞARI", "BAŞKAN", "BAYKUŞ", "BAYRAK", "BEDAVA", "BENZİN", "BİFTEK", "BİKİNİ", "BİLGİN", "BODRUM", "BONCUK", "BOYNUZ", "BROŞÜR", "BULGUR", "BULVAR", "BÜLBÜL", "CAMBAZ", "CENNET", "CERRAH", "CEYLAN", "CİVCİV", "ÇAKMAK", "ÇARŞAF", "ÇAVDAR", "ÇELENK", "ÇİFTÇİ", "ÇİĞDEM", "ÇİRKİN", "DAKİKA", "DEFİNE", "DEPREM", "DERNEK", "DESTAN", "DEVRİM", "DİKKAT", "DOKTOR", "DOLMUŞ", "DÜRÜST", "DÜŞMAN", "ECZANE", "EFSANE", "EĞİTİM", "ELBİSE", "EMEKLİ", "ENERJİ", "ENİŞTE", "ERİŞTE", "FATURA", "FIRSAT", "FİNCAN", "FUTBOL", "GALERİ", "GARSON", "GAZETE", "GEÇMİŞ", "GERÇEK", "GOFRET", "GÖZLÜK", "GRAFİK", "GURBET", "GÜMRÜK", "GÜNDÜZ", "HARİKA", "HARİTA", "HASRET", "HATIRA", "HAYVAN", "HAZİNE", "HEDİYE", "HERKES", "HEYKEL", "HIRSIZ", "HİKAYE", "HİZMET", "HORTUM", "IZGARA", "İÇECEK", "İLİŞKİ", "İNŞAAT", "İSKELE", "İŞARET", "KADİFE", "KALİTE", "KALKAN", "KAMERA", "KANTİN", "KAPLAN", "KAPTAN", "KARDEŞ", "KARPUZ", "KARTAL", "KASABA", "KAYISI", "KAYMAK", "KEKLİK", "KELİME", "KIBRIS", "KİBRİT", "KLAVYE", "KOLTUK", "KOMEDİ", "KONSER", "KORSAN", "KOVBOY", "KRAVAT", "KUMSAL", "KURBAN", "KÜLTÜR", "KÜNEFE", "LAHANA", "LASTİK", "LAVABO", "LEOPAR", "LEYLEK", "LEZZET", "MACERA", "MAĞARA", "MAĞAZA", "MAKİNE", "MAKYAJ", "MANKEN", "MARKET", "MAYMUN", "MEKTUP", "MELODİ", "MENDİL", "MERCAN", "MERKEZ", "MERMER", "MERSİN", "MESAFE", "MESLEK", "MEVSİM", "MEYDAN", "MİLYON", "MİNARE", "MİNDER", "MODERN", "MUCİZE", "MUSLUK", "MUTFAK", "NORMAL", "NUMARA", "OTOBÜS", "OYUNCU", "ÖNEMLİ", "PAHALI", "PANCAR", "PARFÜM", "PARMAK", "PATRON", "PEKMEZ", "PETROL", "PEYNİR", "PIRASA", "PİJAMA", "PİKNİK", "PİYANO", "POĞAÇA", "PUSULA", "REÇETE", "REKLAM", "RESSAM", "RÜZGAR", "SAĞLIK", "SALATA", "SANAYİ", "SANDIK", "SARHOŞ", "SEÇKİN", "SEMBOL", "SERVİS", "SESSİZ", "SEVİNÇ", "SİNEMA", "SİSTEM", "SOHBET", "SONSUZ", "SOSYAL", "SPORCU", "STÜDYO", "SULTAN", "SÜNGER", "SÜRÜCÜ", "SÜTLAÇ", "ŞALGAM", "ŞELALE", "ŞEYTAN", "ŞİMŞEK", "ŞİRKET", "ŞİŞMAN", "ŞÖMİNE", "TABELA", "TABLET", "TAHMİN", "TAKSİT", "TAKVİM", "TARÇIN", "TAVŞAN", "TEBRİK", "TEDAVİ", "TEKLİF", "TEKNİK", "TEKRAR", "TEMBEL", "TERAZİ", "TERLİK", "TESLİM", "TEZGAH", "TIRNAK", "TİMSAH", "TOPLUM", "TOPRAK", "TRAFİK", "TRİBÜN", "TURİST", "TÜRKÇE", "ULAŞIM", "UZAYLI", "ÜÇÜNCÜ", "ÜRETİM", "ÜZÜNTÜ", "VAMPİR", "VARLIK", "VİCDAN", "VİTRİN", "VOLKAN", "YALNIZ", "YANGIN", "YANLIŞ", "YAPRAK", "YARDIM", "YASTIK", "YILDIZ", "YOĞURT", "YORGAN", "YORGUN", "YÜKSEK", "YÜZÜCÜ", "YÜZYIL", "ZENGİN", "ZEYTİN", "ZİNCİR", "ZÜMRÜT", "ZÜRAFA"],
-        7: ["ADAPTÖR", "AĞIRLIK", "AKADEMİ", "AKROBAT", "AKUSTİK", "ALMANYA", "AMBALAJ", "AMERİKA", "ANADOLU", "ANAYASA", "ANLAYIŞ", "ANTALYA", "ARKADAŞ", "ARMAĞAN", "ASANSÖR", "ASİSTAN", "ASPİRİN", "ATASÖZÜ", "AVANTAJ", "AYRINTI", "BAHARAT", "BAKLAVA", "BAKTERİ", "BALIKÇI", "BANKACI", "BASAMAK", "BAŞKENT", "BAŞVURU", "BATARYA", "BERABER", "BEREKET", "BEZELYE", "BİLANÇO", "BİLEZİK", "BİLİŞİM", "BONFİLE", "BULMACA", "BUZDAĞI", "BÜYÜTEÇ", "CANAVAR", "CEMİYET", "CESARET", "CEZAEVİ", "CİNAYET", "ÇARESİZ", "ÇAYHANE", "ÇEKİRGE", "ÇEKMECE", "ÇEŞİTLİ", "ÇİÇEKÇİ", "ÇİZELGE", "DANIŞMA", "DAVETLİ", "DEĞERLİ", "DEMİRCİ", "DENEYİM", "DENİZCİ", "DEŞİFRE", "DİJİTAL", "DİNAMİK", "DİNAMİT", "DİPLOMA", "DİYALOG", "DOKTORA", "DOLUNAY", "DOMATES", "DONANIM", "DOSTLUK", "DURUŞMA", "DÜŞÜNCE", "DÜZENLİ", "EĞİTİCİ", "EĞLENCE", "EHLİYET", "EKİPMAN", "EKOLOJİ", "EKONOMİ", "ELDİVEN", "ELEMENT", "EMLAKÇI", "EMNİYET", "ENGELLİ", "ENGİNAR", "ENSTİTÜ", "EROZYON", "ERZURUM", "EŞİTLİK", "EVLİLİK", "FABRİKA", "FAKÜLTE", "FANATİK", "FANTEZİ", "FASULYE", "FELSEFE", "FENOMEN", "FERİBOT", "FIRTINA", "FISILTI", "FİLDİŞİ", "FİLOZOF", "FOLKLOR", "FRAGMAN", "FRANSIZ", "GALAKSİ", "GANİMET", "GARANTİ", "GEBELİK", "GELENEK", "GENÇLİK", "GENETİK", "GEZEGEN", "GIRTLAK", "GİRİŞİM", "GİZEMLİ", "GÖKTAŞI", "GÖKYÜZÜ", "GÖNÜLLÜ", "GÖREVLİ", "GÖRÜNTÜ", "GÖSTERİ", "GÜLÜCÜK", "GÜRÜLTÜ", "GÜVENLİ", "GÜVERTE", "HABERCİ", "HAKARET", "HAKİKAT", "HAREKET", "HEMŞİRE", "HEYECAN", "HİKAYE", "HOLDİNG", "HOŞGÖRÜ", "HUKUKÇU", "HÜKÜMET", "IHLAMUR", "ISPANAK", "İHRACAT", "İHTİMAL", "İHTİYAÇ", "İKTİDAR", "İKTİSAT", "İLKOKUL", "İMTİHAN", "İNDİRİM", "İNGİLİZ", "İNTİKAM", "İSKELET", "İSPANYA", "İSTİKLAL", "İŞKEMBE", "İŞKENCE", "İŞLETME", "İTTİFAK", "İYİMSER", "İZMARİT", "JAPONYA", "JELATİN", "JENERİK", "JEOLOJİ", "KABAHAT", "KABURGA", "KADAYIF", "KAHVECİ", "KALAMAR", "KAMİYON", "KANARYA", "KANGURU", "KAPLICA", "KAPÜŞON", "KARAGÖZ", "KARAKOL", "KARAMEL", "KARAVAN", "KARINCA", "KARİDES", "KARİZMA", "KASIRGA", "KATALOG", "KATLİAM", "KAVANOZ", "KAYSERİ", "KEBAPÇI", "KEFALET", "KEMENÇE", "KERESTE", "KESTANE", "KILAVUZ", "KIRMIZI", "KISKANÇ", "KIYAFET", "KIYAMET", "KIZAMIK", "KIZILAY", "KİFAYET", "KİRALIK", "KİREMİT", "KİŞİSEL", "KİŞİLİK", "KİTAPÇI", "KLARNET", "KOCAMAN", "KOKOREÇ", "KOKTEYL", "KOLONYA", "KOMANDO", "KOMİSER", "KOMUTAN", "KONFETİ", "KONTROL", "KORİDOR", "KORKUNÇ", "KOZALAK", "KRALİÇE", "KRİSTAL", "KUMANDA", "KUMBARA", "KUNDURA", "KURDELA", "KUYUMCU", "KÜRESEL"]
+        7: ["ADAPTÖR", "AĞIRLIK", "AKADEMİ", "AKROBAT", "AKUSTİK", "ALMANYA", "AMBALAJ", "AMERİKA", "ANADOLU", "ANAYASA", "ANLAYIŞ", "ANTALYA", "ARKADAŞ", "ARMAĞAN", "ASANSÖR", "ASİSTAN", "ASPİRİN", "ATASÖZÜ", "AVANTAJ", "AYRINTI", "BAHARAT", "BAKLAVA", "BAKTERİ", "BALIKÇI", "BANKACI", "BASAMAK", "BAŞKENT", "BAŞVURU", "BATARYA", "BERABER", "BEREKET", "BEZELYE", "BİLANÇO", "BİLEZİK", "BİLİŞİM", "BONFİLE", "BULMACA", "BUZDAĞI", "BÜYÜTEÇ", "CANAVAR", "CEMİYET", "CESARET", "CEZAEVİ", "CİNAYET", "ÇARESİZ", "ÇAYHANE", "ÇEKİRGE", "ÇEKMECE", "ÇEŞİTLİ", "ÇİÇEKÇİ", "ÇİZELGE", "DANIŞMA", "DAVETLİ", "DEĞERLİ", "DEMİRCİ", "DENEYİM", "DENİZCİ", "DEŞİFRE", "DİJİTAL", "DİNAMİK", "DİNAMİT", "DİPLOMA", "DİYALOG", "DOKTORA", "DOLUNAY", "DOMATES", "DONANIM", "DOSTLUK", "DURUŞMA", "DÜŞÜNCE", "DÜZENLİ", "EĞİTİCİ", "EĞLENCE", "EHLİYET", "EKİPMAN", "EKOLOJİ", "EKONOMİ", "ELDİVEN", "ELEMENT", "EMLAKÇI", "EMNİYET", "ENGELLİ", "ENGİNAR", "ENSTİTÜ", "EROZYON", "ERZURUM", "EŞİTLİK", "EVLİLİK", "FABRİKA", "FAKÜLTE", "FANATİK", "FANTEZİ", "FASULYE", "FELSEFE", "FENOMEN", "FERİBOT", "FIRTINA", "FISILTI", "FİLDİŞİ", "FİLOZOF", "FOLKLOR", "FRAGMAN", "FRANSIZ", "GALAKSİ", "GANİMET", "GARANTİ", "GEBELİK", "GELENEK", "GENÇLİK", "GENETİK", "GEZEGEN", "GIRTLAK", "GİRİŞİM", "GİZEMLİ", "GÖKTAŞI", "GÖKYÜZÜ", "GÖNÜLLÜ", "GÖREVLİ", "GÖRÜNTÜ", "GÖSTERİ", "GÜLÜCÜK", "GÜRÜLTÜ", "GÜVENLİ", "GÜVERTE", "HABERCİ", "HAKARET", "HAKİKAT", "HAREKET", "HEMŞİRE", "HEYECAN", "HOLDİNG", "HOŞGÖRÜ", "HUKUKÇU", "HÜKÜMET", "IHLAMUR", "ISPANAK", "İHRACAT", "İHTİMAL", "İHTİYAÇ", "İKTİDAR", "İKTİSAT", "İLKOKUL", "İMTİHAN", "İNDİRİM", "İNGİLİZ", "İNTİKAM", "İSKELET", "İSPANYA", "İSTİKLAL", "İŞKEMBE", "İŞKENCE", "İŞLETME", "İTTİFAK", "İYİMSER", "İZMARİT", "JAPONYA", "JELATİN", "JENERİK", "JEOLOJİ", "KABAHAT", "KABURGA", "KADAYIF", "KAHVECİ", "KALAMAR", "KAMİYON", "KANARYA", "KANGURU", "KAPLICA", "KAPÜŞON", "KARAGÖZ", "KARAKOL", "KARAMEL", "KARAVAN", "KARINCA", "KARİDES", "KARİZMA", "KASIRGA", "KATALOG", "KATLİAM", "KAVANOZ", "KAYSERİ", "KEBAPÇI", "KEFALET", "KEMENÇE", "KERESTE", "KESTANE", "KILAVUZ", "KIRMIZI", "KISKANÇ", "KIYAFET", "KIYAMET", "KIZAMIK", "KIZILAY", "KİFAYET", "KİRALIK", "KİREMİT", "KİŞİSEL", "KİŞİLİK", "KİTAPÇI", "KLARNET", "KOCAMAN", "KOKOREÇ", "KOKTEYL", "KOLONYA", "KOMANDO", "KOMİSER", "KOMUTAN", "KONFETİ", "KONTROL", "KORİDOR", "KORKUNÇ", "KOZALAK", "KRALİÇE", "KRİSTAL", "KUMANDA", "KUMBARA", "KUNDURA", "KURDELA", "KUYUMCU", "KÜRESEL"]
     };
 
     const soloState = {
@@ -926,7 +932,11 @@
         document.getElementById('hdr-winrate').textContent = `%${winRate} Win • ${solvedTotal} Kelime`;
 
         document.getElementById('lobby-username').textContent = currentUser.username;
-        document.getElementById('lobby-summary-line').textContent = `${wins}/${games} Galibiyet • %${winRate} Win Rate • ${solvedTotal} Kelime`;
+        document.getElementById('lobby-summary-line').innerHTML = `
+            <span>🏆 <span class="text-emerald-400">${wins} Galibiyet</span></span>
+            <span>🎮 <span>${games} Maç</span></span>
+            <span>🔤 <span class="text-amber-400">${solvedTotal} Kelime</span></span>
+        `;
 
         document.getElementById('stats-modal-username').textContent = currentUser.username;
         document.getElementById('stat-games-played').textContent = games;
@@ -1015,6 +1025,13 @@
         document.getElementById('modal-leaderboard').classList.remove('hidden');
         fetchAndRenderLeaderboard();
     });
+    const btnHdrLb = document.getElementById('btn-hdr-leaderboard');
+    if (btnHdrLb) {
+        btnHdrLb.addEventListener('click', () => {
+            document.getElementById('modal-leaderboard').classList.remove('hidden');
+            fetchAndRenderLeaderboard();
+        });
+    }
     document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
         document.getElementById('modal-leaderboard').classList.add('hidden');
     });
@@ -1096,7 +1113,6 @@
         }
     }
 
-    // AUTH TAB & SUBMIT
     document.getElementById('auth-tab-login').addEventListener('click', () => {
         authMode = 'login';
         document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow';
@@ -1605,7 +1621,7 @@
         }
     }
 
-    function getAdaptiveTileSize(len) {
+    function getAdaptiveTileSize() {
         return 'w-10 h-10 sm:w-16 sm:h-16 text-lg sm:text-3xl';
     }
 
@@ -1613,7 +1629,7 @@
         const board = document.getElementById('game-board');
         board.innerHTML = '';
         const len = state.wordLength;
-        const sizeClass = getAdaptiveTileSize(len);
+        const sizeClass = getAdaptiveTileSize();
 
         const alreadySolvedInGuesses = state.guesses.some(g => g.statuses.every(s => s === 'correct'));
         const showRevealRow = state.status === 'REVEAL' && state.revealedWord && !alreadySolvedInGuesses;
@@ -1751,7 +1767,7 @@
         const board = document.getElementById('solo-board');
         board.innerHTML = '';
         const len = soloState.wordLength;
-        const sizeClass = getAdaptiveTileSize(len);
+        const sizeClass = getAdaptiveTileSize();
         const totalRows = revealAnswerRow && soloState.guesses.length >= 5 ? 6 : 5;
 
         for (let r = 0; r < totalRows; r++) {
@@ -2052,7 +2068,6 @@
         if (soloState.currentGuess.length < len) return;
 
         const guessWord = soloState.currentGuess.join('');
-        // İlk harf kontrolü ve aynı tahmin engeli
         if (guessWord[0] !== soloState.targetWord[0]) {
             soloState.currentGuess[0] = soloState.targetWord[0];
             renderSoloBoard();
@@ -2069,7 +2084,6 @@
             return;
         }
 
-        // TDK sözlük doğrulaması
         soloState.isRevealing = true;
         const isDictValid = await checkSoloWordInDictionary(guessWord);
         soloState.isRevealing = false;
@@ -2349,34 +2363,6 @@
         }, 2000);
     });
 
-    document.getElementById('btn-solo-start-rush').addEventListener('click', startSoloRushRun);
-
-    document.querySelectorAll('.rush-len-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            soloState.rushLength = Number(btn.dataset.len);
-            document.querySelectorAll('.rush-len-btn').forEach(b => {
-                b.className = 'rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
-            });
-            btn.className = 'rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
-            if (soloState.rushActive) {
-                startSoloRushRun();
-            }
-        });
-    });
-
-    document.getElementById('btn-solo-rush-pass').addEventListener('click', () => {
-        if (soloState.mode !== 'rush' || !soloState.rushActive || soloState.roundOver) return;
-        const skippedWord = soloState.targetWord;
-        soloState.roundOver = true;
-        if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
-        document.getElementById('solo-banner').textContent = `⏭ PAS GEÇİLDİ (${skippedWord}) — YENİ KELİME!`;
-        setTimeout(() => {
-            if (soloState.mode === 'rush' && soloState.rushActive) {
-                startSoloNewWord(soloState.rushLength);
-            }
-        }, 450);
-    });
-
     document.getElementById('btn-solo-new-word').addEventListener('click', () => {
         if (soloState.mode === 'classic' && !soloState.roundOver && soloState.targetWord) {
             soloState.roundOver = true;
@@ -2460,7 +2446,7 @@
         if (activeScreen === 'solo') {
             if (soloState.roundOver || soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-            if (soloState.mode === 'rush' && !soloState.rushActive) return;
+            if (soloState.mode === 'rush' && (!soloState.rushActive || soloState.rushPaused)) return;
             if (soloState.currentGuess.length < soloState.wordLength) {
                 soloState.currentGuess.push(char);
                 beep(440, 'sine', 0.04, 0.08);
@@ -2484,8 +2470,7 @@
         if (activeScreen === 'solo') {
             if (soloState.roundOver || soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-            if (soloState.mode === 'rush' && !soloState.rushActive) return;
-            // İlk harf (index 0) asla silinmez
+            if (soloState.mode === 'rush' && (!soloState.rushActive || soloState.rushPaused)) return;
             if (soloState.currentGuess.length > 1) {
                 soloState.currentGuess.pop();
                 beep(280, 'sine', 0.04, 0.07);
@@ -2496,7 +2481,6 @@
 
         if (activeScreen === 'game') {
             if (!isMyTurn()) return;
-            // İlk harf (index 0) asla silinmez
             if (localGuess.length > 1) {
                 localGuess.pop();
                 beep(280, 'sine', 0.04, 0.07);
@@ -2523,7 +2507,7 @@
             }
             if (soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-            if (soloState.mode === 'rush' && !soloState.rushActive) return;
+            if (soloState.mode === 'rush' && (!soloState.rushActive || soloState.rushPaused)) return;
             submitSoloGuess();
             return;
         }
@@ -2533,7 +2517,6 @@
             const len = roomState.wordLength;
             if (localGuess.length === len) {
                 const candidate = localGuess.join('');
-                // Aynı kelimenin tekrar gönderilmesini istemci tarafında da engelle
                 if (roomState.guesses && roomState.guesses.some(g => g.word === candidate)) {
                     const banner = document.getElementById('game-banner');
                     banner.textContent = `⚠️ "${candidate}" ZATEN DENENDİ! FARKLI KELİME YAZ`;
@@ -2551,7 +2534,6 @@
         }
     }
 
-    // Türkçe eksik harf kısayol çekmecesi kontrolleri
     document.getElementById('btn-solo-tr-toggle').addEventListener('click', () => {
         const bar = document.getElementById('solo-tr-bar');
         bar.classList.toggle('hidden');
