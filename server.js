@@ -33,6 +33,113 @@ const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || '';
 const JWT_SECRET = process.env.JWT_SECRET || 'kelime-kapismasi-gizli-anahtar-2026';
 
 // ============================================================================
+// VERİTABANI (MONGODB) + YEREL YEDEK (users.json) VE AUTH YARDIMCILARI
+// ============================================================================
+let mongoConnected = false;
+const USERS_FILE = path.join(__dirname, 'users.json');
+const memoryUsers = new Map();
+
+function loadMemoryUsersFromFile() {
+    try {
+        if (fs.existsSync(USERS_FILE)) {
+            const raw = fs.readFileSync(USERS_FILE, 'utf8');
+            const parsed = JSON.parse(raw || '[]');
+            if (Array.isArray(parsed)) {
+                parsed.forEach(u => {
+                    if (u && u.username) {
+                        memoryUsers.set(String(u.username).trim().toLowerCase(), u);
+                    }
+                });
+            }
+        }
+    } catch (err) {
+        console.error('⚠️ users.json okunamadı:', err.message);
+    }
+}
+
+function persistMemoryUsersToFile() {
+    try {
+        const list = Array.from(memoryUsers.values());
+        fs.writeFileSync(USERS_FILE, JSON.stringify(list, null, 2), 'utf8');
+    } catch (err) {
+        console.error('⚠️ users.json yazılamadı:', err.message);
+    }
+}
+
+loadMemoryUsersFromFile();
+
+const userSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true, trim: true },
+    passwordHash: { type: String, required: true },
+    isAdmin: { type: Boolean, default: false },
+    gamesPlayed: { type: Number, default: 0 },
+    wins: { type: Number, default: 0 },
+    wordsSolvedTotal: { type: Number, default: 0 },
+    wordsSolved4: { type: Number, default: 0 },
+    wordsSolved5: { type: Number, default: 0 },
+    wordsSolved6: { type: Number, default: 0 },
+    wordsSolved7: { type: Number, default: 0 },
+    wrongAttempts: { type: Number, default: 0 },
+    loginCount: { type: Number, default: 0 },
+    lastLoginAt: { type: Date, default: null },
+    loginHistory: { type: [Date], default: [] },
+    solvedEvents: {
+        type: [{ at: Date, len: Number }],
+        default: []
+    },
+    rushScores: {
+        type: [{ at: Date, len: Number, score: Number }],
+        default: []
+    }
+}, { timestamps: true });
+
+const UserModel = mongoose.models.User || mongoose.model('User', userSchema);
+
+function hashPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+    return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+    if (!storedHash || typeof storedHash !== 'string') return false;
+    if (storedHash.includes(':')) {
+        const [salt, keyHex] = storedHash.split(':');
+        if (!salt || !keyHex) return false;
+        const derivedBuf = crypto.scryptSync(String(password), salt, 64);
+        const keyBuf = Buffer.from(keyHex, 'hex');
+        if (derivedBuf.length !== keyBuf.length) return false;
+        return crypto.timingSafeEqual(derivedBuf, keyBuf);
+    }
+    // Eski düz SHA-256 hash uyumluluğu
+    const sha = crypto.createHash('sha256').update(String(password)).digest('hex');
+    return sha === storedHash;
+}
+
+function createToken(username) {
+    const payload = Buffer.from(JSON.stringify({
+        username,
+        iat: Date.now()
+    })).toString('base64url');
+    const sig = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('base64url');
+    return `${payload}.${sig}`;
+}
+
+function verifyToken(token) {
+    if (!token || typeof token !== 'string') return null;
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payload, sig] = parts;
+    const expectedSig = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('base64url');
+    if (sig !== expectedSig) return null;
+    try {
+        return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    } catch (e) {
+        return null;
+    }
+}
+
+// ============================================================================
 // TÜRKÇE KARAKTER VE SÖZLÜK YARDIMCILARI
 // ============================================================================
 const TR_REGEX = /^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]+$/;
