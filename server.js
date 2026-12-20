@@ -5,6 +5,14 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+let bcrypt = null;
+try {
+    bcrypt = require('bcryptjs');
+} catch (e) {
+    try {
+        bcrypt = require('bcrypt');
+    } catch (e2) {}
+}
 
 const app = express();
 const server = http.createServer(app);
@@ -70,7 +78,9 @@ loadMemoryUsersFromFile();
 
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true, trim: true },
+    usernameLower: { type: String, trim: true },
     passwordHash: { type: String, required: true },
+    totalScore: { type: Number, default: 0 },
     isAdmin: { type: Boolean, default: false },
     gamesPlayed: { type: Number, default: 0 },
     wins: { type: Number, default: 0 },
@@ -104,6 +114,17 @@ function hashPassword(password) {
 function verifyPassword(password, storedHash) {
     if (!storedHash || typeof storedHash !== 'string') return false;
     const rawPass = String(password);
+    // 0. Bcrypt ($2a$, $2b$, $2y$) formatı kontrolü (eski kayıtlar için)
+    if (storedHash.startsWith('$2a$') || storedHash.startsWith('$2b$') || storedHash.startsWith('$2y$')) {
+        if (bcrypt && typeof bcrypt.compareSync === 'function') {
+            try {
+                return bcrypt.compareSync(rawPass, storedHash);
+            } catch (e) {
+                return false;
+            }
+        }
+        return false;
+    }
     // 1. Yeni scrypt (salt:hash) formatı kontrolü
     if (storedHash.includes(':')) {
         const [salt, keyHex] = storedHash.split(':');
