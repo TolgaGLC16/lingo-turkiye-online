@@ -345,11 +345,10 @@ function sanitizeUser(u) {
 }
 
 async function getUserByUsername(username) {
-app.get('/api/check-word', async (req, res) => {
-    const raw = String(req.query.word || '').trim();
-    const valid = await isWordValidWithTDK(raw);
-    return res.json({ valid });
-});
+    if (!username) return null;
+    const key = String(username).trim().toLowerCase();
+    if (mongoConnected) {
+        return UserModel.findOne({ username: new RegExp(`^${key}$`, 'i') });
     }
     return memoryUsers.get(key) || null;
 }
@@ -413,12 +412,12 @@ async function authMiddleware(req, res, next) {
 // ============================================================================
 // REST API UÇ NOKTALARI
 // ============================================================================
-        if (cleanGuess !== room.targetWord) {
-            const isValid = await isWordValidWithTDK(cleanGuess);
-            if (!isValid) {
-                socket.emit('duplicate_guess_warning', `"${cleanGuess}" SÖZLÜKTE YOK! Geçerli bir kelime yaz.`);
-                return;
-            }
+app.post('/api/register', async (req, res) => {
+    try {
+        const username = String(req.body.username || '').trim();
+        const password = String(req.body.password || '');
+        if (username.length < 3 || username.length > 16) {
+            return res.status(400).json({ error: 'Kullanıcı adı 3-16 karakter olmalıdır.' });
         }
         if (password.length < 4) {
             return res.status(400).json({ error: 'Şifre en az 4 karakter olmalıdır.' });
@@ -513,11 +512,10 @@ app.get('/api/me', authMiddleware, (req, res) => {
     res.json({ user: sanitizeUser(req.user) });
 });
 
-app.get('/api/check-word', (req, res) => {
+app.get('/api/check-word', async (req, res) => {
     const raw = String(req.query.word || '').trim();
-    const w = toTurkishUpper(raw);
-    if (w.length < 4 || w.length > 7) return res.json({ valid: false });
-    return res.json({ valid: VALID_DICTIONARY[w.length].has(w) });
+    const valid = await isWordValidWithTDK(raw);
+    return res.json({ valid });
 });
 
 app.post('/api/rush-score', authMiddleware, async (req, res) => {
@@ -971,9 +969,12 @@ io.on('connection', (socket) => {
             return;
         }
 
-        if (cleanGuess !== room.targetWord && !VALID_DICTIONARY[room.wordLength].has(cleanGuess)) {
-            socket.emit('duplicate_guess_warning', `"${cleanGuess}" SÖZLÜKTE YOK! Geçerli bir kelime yaz.`);
-            return;
+        if (cleanGuess !== room.targetWord) {
+            const isValid = await isWordValidWithTDK(cleanGuess);
+            if (!isValid) {
+                socket.emit('duplicate_guess_warning', `"${cleanGuess}" SÖZLÜKTE YOK! Geçerli bir kelime yaz.`);
+                return;
+            }
         }
 
         const statuses = evaluateGuess(cleanGuess, room.targetWord);
