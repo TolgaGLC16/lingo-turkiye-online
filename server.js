@@ -119,7 +119,10 @@ function verifyPassword(password, storedHash) {
     // 2. Eski SHA-256 hash formatı uyumluluğu
     const sha = crypto.createHash('sha256').update(rawPass).digest('hex');
     if (sha === storedHash) return true;
-    // 3. Düz metin (legacy) uyumluluğu
+    // 3. Eski MD5 hash formatı uyumluluğu (varsa)
+    const md5 = crypto.createHash('md5').update(rawPass).digest('hex');
+    if (md5 === storedHash) return true;
+    // 4. Düz metin (legacy) uyumluluğu
     return rawPass === storedHash;
 }
 
