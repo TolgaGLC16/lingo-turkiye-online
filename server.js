@@ -122,10 +122,6 @@ function verifyPassword(password, storedHash) {
     // 3. Düz metin (legacy) uyumluluğu
     return rawPass === storedHash;
 }
-    // Eski düz SHA-256 hash uyumluluğu
-    const sha = crypto.createHash('sha256').update(String(password)).digest('hex');
-    return sha === storedHash;
-}
 
 function createToken(username) {
     const payload = Buffer.from(JSON.stringify({
