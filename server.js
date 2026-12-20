@@ -492,8 +492,15 @@ app.post('/api/login', async (req, res) => {
         const username = String(req.body.username || '').trim();
         const password = String(req.body.password || '');
         const user = await getUserByUsername(username);
-        if (!user || !verifyPassword(password, user.passwordHash)) {
-            return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
+        if (!user) {
+            console.log(`⚠️ Giriş başarısız: Kullanıcı bulunamadı (${username})`);
+            return res.status(401).json({ error: 'Bu kullanıcı adıyla kayıtlı hesap bulunamadı. Lütfen önce "KAYIT OL" sekmesinden hesap oluşturun.' });
+        }
+
+        const isPasswordValid = verifyPassword(password, user.passwordHash);
+        if (!isPasswordValid) {
+            console.log(`⚠️ Giriş başarısız: Hatalı şifre (${username})`);
+            return res.status(401).json({ error: 'Girdiğiniz şifre hatalı. Lütfen tekrar deneyin.' });
         }
 
         if (user.username.toLowerCase() === 'tolga') {
@@ -516,7 +523,8 @@ app.post('/api/login', async (req, res) => {
         const token = createToken(user.username);
         res.json({ token, user: sanitizeUser(user) });
     } catch (err) {
-        res.status(500).json({ error: 'Giriş sırasında hata oluştu.' });
+        console.error('❌ Giriş hatası:', err);
+        res.status(500).json({ error: 'Giriş sırasında sunucu hatası oluştu.' });
     }
 });
 
