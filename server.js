@@ -103,14 +103,25 @@ function hashPassword(password) {
 
 function verifyPassword(password, storedHash) {
     if (!storedHash || typeof storedHash !== 'string') return false;
+    const rawPass = String(password);
+    // 1. Yeni scrypt (salt:hash) formatı kontrolü
     if (storedHash.includes(':')) {
         const [salt, keyHex] = storedHash.split(':');
         if (!salt || !keyHex) return false;
-        const derivedBuf = crypto.scryptSync(String(password), salt, 64);
-        const keyBuf = Buffer.from(keyHex, 'hex');
-        if (derivedBuf.length !== keyBuf.length) return false;
-        return crypto.timingSafeEqual(derivedBuf, keyBuf);
+        try {
+            const derivedBuf = crypto.scryptSync(rawPass, salt, 64);
+            const keyBuf = Buffer.from(keyHex, 'hex');
+            if (derivedBuf.length === keyBuf.length && crypto.timingSafeEqual(derivedBuf, keyBuf)) {
+                return true;
+            }
+        } catch (e) {}
     }
+    // 2. Eski SHA-256 hash formatı uyumluluğu
+    const sha = crypto.createHash('sha256').update(rawPass).digest('hex');
+    if (sha === storedHash) return true;
+    // 3. Düz metin (legacy) uyumluluğu
+    return rawPass === storedHash;
+}
     // Eski düz SHA-256 hash uyumluluğu
     const sha = crypto.createHash('sha256').update(String(password)).digest('hex');
     return sha === storedHash;
@@ -335,7 +346,9 @@ async function loadExtendedDictionary() {
         'https://raw.githubusercontent.com/mertemin/turkish-word-list/master/words.txt',
         'https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt',
         'https://raw.githubusercontent.com/OmerUcar/TDK-Sozluk-Kelime-Listesi/main/kelimeler.txt',
-        'https://raw.githubusercontent.com/bilalozdemir/tr-word-list/master/files/words.json'
+        'https://raw.githubusercontent.com/bilalozdemir/tr-word-list/master/files/words.json',
+        'https://raw.githubusercontent.com/tdd-ai/turkish-word-list/master/words.txt',
+        'https://raw.githubusercontent.com/ahmetax/trstop/master/dosyalar/turkce-kelime-listesi.txt'
     ];
 
     const poolSets = {
@@ -346,48 +359,58 @@ async function loadExtendedDictionary() {
     };
 
     let loadedSources = 0;
-    for (const url of urls) {
-        try {
-            const res = await fetch(url);
-            if (!res.ok) continue;
+    const results = await Promise.allSettled(
+        urls.map(async (url) => {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) return null;
+                const data = url.endsWith('.json') ? await res.json() : await res.text();
+                return { url, data };
+            } finally {
+                clearTimeout(timer);
+            }
+        })
+    );
 
-            if (url.endsWith('.json')) {
-                const json = await res.json();
-                const items = Array.isArray(json) ? json : Object.keys(json || {});
-                for (let i = 0; i < items.length; i++) {
-                    const clean = String(items[i] || '').split(/[\/\s\t,;]/)[0].trim();
-                    if (clean.length >= 4 && clean.length <= 7) {
-                        const w = toTurkishUpper(clean);
-                        if (TR_REGEX.test(w)) {
-                            VALID_DICTIONARY[w.length].add(w);
-                            if (!poolSets[w.length].has(w)) {
-                                poolSets[w.length].add(w);
-                                TARGET_POOLS[w.length].push(w);
-                            }
-                        }
-                    }
-                }
-            } else {
-                const text = await res.text();
-                const lines = text.split(/\r?\n/);
-                for (let i = 0; i < lines.length; i++) {
-                    const clean = lines[i].split(/[\/\s\t,;]/)[0].trim();
-                    if (clean.length >= 4 && clean.length <= 7) {
-                        const w = toTurkishUpper(clean);
-                        if (TR_REGEX.test(w)) {
-                            VALID_DICTIONARY[w.length].add(w);
-                            // İlk 2 güvenilir ortak kelime kaynağını hedef havuzuna da ekle
-                            if (loadedSources < 2 && !poolSets[w.length].has(w)) {
-                                poolSets[w.length].add(w);
-                                TARGET_POOLS[w.length].push(w);
-                            }
+    results.forEach((result, idx) => {
+        if (result.status !== 'fulfilled' || !result.value) return;
+        const { url, data } = result.value;
+        loadedSources++;
+
+        if (url.endsWith('.json')) {
+            const items = Array.isArray(data) ? data : Object.keys(data || {});
+            for (let i = 0; i < items.length; i++) {
+                const clean = String(items[i] || '').split(/[\/\s\t,;]/)[0].trim();
+                if (clean.length >= 4 && clean.length <= 7) {
+                    const w = toTurkishUpper(clean);
+                    if (TR_REGEX.test(w)) {
+                        VALID_DICTIONARY[w.length].add(w);
+                        if (!poolSets[w.length].has(w)) {
+                            poolSets[w.length].add(w);
+                            TARGET_POOLS[w.length].push(w);
                         }
                     }
                 }
             }
-            loadedSources++;
-        } catch (e) {}
-    }
+        } else {
+            const lines = String(data).split(/\r?\n/);
+            for (let i = 0; i < lines.length; i++) {
+                const clean = lines[i].split(/[\/\s\t,;]/)[0].trim();
+                if (clean.length >= 4 && clean.length <= 7) {
+                    const w = toTurkishUpper(clean);
+                    if (TR_REGEX.test(w)) {
+                        VALID_DICTIONARY[w.length].add(w);
+                        if (idx < 3 && !poolSets[w.length].has(w)) {
+                            poolSets[w.length].add(w);
+                            TARGET_POOLS[w.length].push(w);
+                        }
+                    }
+                }
+            }
+        }
+    });
 
     const totalWords =
         VALID_DICTIONARY[4].size +
@@ -588,6 +611,11 @@ app.post('/api/login', async (req, res) => {
         if (!isPasswordValid) {
             console.log(`⚠️ Giriş başarısız: Hatalı şifre (${username})`);
             return res.status(401).json({ error: 'Girdiğiniz şifre hatalı. Lütfen tekrar deneyin.' });
+        }
+
+        // Eğer eski formatta bir hash ile giriş yapıldıysa, yeni güvenli formata yükselt
+        if (!String(user.passwordHash).includes(':')) {
+            user.passwordHash = hashPassword(password);
         }
 
         if (user.username.toLowerCase() === 'tolga') {
