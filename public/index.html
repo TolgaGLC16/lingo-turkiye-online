@@ -113,43 +113,6 @@
             background: linear-gradient(135deg, #0f2966, #1e3a8a) !important;
             border-color: #38bdf8 !important;
         }
-        .key-btn {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 800;
-            border-radius: 0.5rem;
-            background: linear-gradient(180deg, #1b3b8c 0%, #10255c 100%);
-            border: 1px solid #3562d4;
-            border-bottom-width: 3px;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.08s ease;
-            cursor: pointer;
-        }
-        .key-btn:active:not(:disabled) {
-            transform: translateY(2px);
-            border-bottom-width: 1px;
-        }
-        .key-btn:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
-        .key-correct {
-            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
-            border-color: #86efac !important;
-            color: #ffffff !important;
-        }
-        .key-present {
-            background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%) !important;
-            border-color: #fef08a !important;
-            color: #07112b !important;
-        }
-        .key-absent {
-            background: #08122e !important;
-            border-color: #16295c !important;
-            color: rgba(255, 255, 255, 0.32) !important;
-        }
     </style>
 </head>
 <body class="flex flex-col min-h-[100dvh]">
@@ -560,9 +523,6 @@
                 <button id="btn-game-tr-toggle" type="button" class="px-2.5 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-amber-300 font-display font-black text-xs">
                     ÇĞIİÖŞÜ
                 </button>
-                <button id="btn-game-tr-toggle" type="button" class="px-2.5 py-2 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-amber-300 font-display font-black text-xs">
-                    ÇĞİÖŞÜ
-                </button>
                 <button id="btn-game-back" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-xs">
                     ⌫
                 </button>
@@ -604,13 +564,11 @@
 
             <p class="text-xs text-emerald-300 mb-3 font-semibold">Maç sonucun ve bildiğin kelimeler profil istatistiklerine kaydedildi!</p>
 
-            <!-- Maçta Çıkan Kelimeler Listesi -->
             <div id="over-words-box" class="hidden mb-4 p-3 rounded-2xl bg-[#060f2b] border border-blue-800/80 text-left">
                 <div class="text-[11px] font-display font-extrabold text-sky-300 uppercase tracking-wider mb-2">📝 Maçta Çıkan Kelimeler</div>
                 <div id="over-words-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
             </div>
 
-            <!-- Rövanşta Mod Değiştirme Seçici -->
             <div id="rematch-settings-box" class="mb-4 p-3 rounded-2xl bg-[#060f2b] border border-blue-800/80 text-left space-y-2">
                 <div class="text-[11px] font-display font-extrabold text-amber-300 uppercase tracking-wider">🔄 Rövanş Ayarları (İstersen Modu Değiştir)</div>
                 <select id="rematch-game-mode" class="w-full px-3 py-2 rounded-xl bg-[#0b1b4a] border border-blue-700 text-white text-xs font-bold">
@@ -662,20 +620,17 @@
                 <button id="btn-close-leaderboard" type="button" class="w-9 h-9 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold">✕</button>
             </div>
 
-            <!-- Ana Sekmeler -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#050d24] border border-blue-800 mb-3">
                 <button id="lb-tab-general" type="button" class="py-2 rounded-xl font-display font-extrabold text-xs bg-amber-400 text-slate-950 shadow">GENEL</button>
                 <button id="lb-tab-rush" type="button" class="py-2 rounded-xl font-display font-extrabold text-xs text-blue-300 hover:text-white">⚡ 120 SN YARIŞ</button>
             </div>
 
-            <!-- Alt Filtreler: Genel -->
             <div id="lb-filters-general" class="grid grid-cols-3 gap-1.5 mb-3">
                 <button data-period="week" class="lb-gen-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400">Haftalık</button>
                 <button data-period="month" class="lb-gen-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">Aylık</button>
                 <button data-period="all" class="lb-gen-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-950 text-blue-300 border border-blue-800">Tüm Zamanlar</button>
             </div>
 
-            <!-- Alt Filtreler: Hızlı Yarış -->
             <div id="lb-filters-rush" class="hidden space-y-2 mb-3">
                 <div class="grid grid-cols-3 gap-1.5">
                     <button data-period="week" class="lb-rush-period py-1.5 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white border border-blue-400">Haftalık</button>
@@ -690,7 +645,6 @@
                 </div>
             </div>
 
-            <!-- Liste -->
             <div id="lb-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1 min-h-[180px] max-h-[340px]">
                 <div class="text-xs text-blue-300 text-center py-6">Yükleniyor...</div>
             </div>
@@ -790,7 +744,6 @@
                 </div>
             </div>
 
-            <!-- Özet Kartları -->
             <div class="grid grid-cols-3 gap-2 mb-5 text-center">
                 <div class="p-3 rounded-2xl bg-[#060f2b] border border-blue-800">
                     <div class="text-[10px] font-bold text-blue-300 uppercase">Kayıtlı Kullanıcı</div>
@@ -806,7 +759,6 @@
                 </div>
             </div>
 
-            <!-- Aktif Odalar Listesi -->
             <div class="mb-5">
                 <div class="text-xs font-display font-extrabold text-amber-300 uppercase tracking-wider mb-2">🎮 Aktif Odalar ve Canlı Durum</div>
                 <div id="admin-rooms-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -814,7 +766,6 @@
                 </div>
             </div>
 
-            <!-- Kayıtlı Kullanıcılar Listesi -->
             <div>
                 <div class="text-xs font-display font-extrabold text-blue-300 uppercase tracking-wider mb-2">👥 Kayıtlı Kullanıcılar & İstatistikler</div>
                 <div class="overflow-x-auto rounded-2xl border border-blue-800 bg-[#060f2b]">
@@ -887,10 +838,10 @@
     let lastRoundKey = '';
 
     const SOLO_WORDS = {
-        4: ["AÇIK", "ADIM", "AĞAÇ", "AİLE", "AKIL", "ALEV", "ALTI", "ANNE", "ARKA", "ATEŞ", "AYAK", "AYNA", "BABA", "BALO", "BATI", "BİNA", "BOYA", "CAMİ", "CEZA", "ÇATI", "ÇİLE", "DANS", "DEDE", "DERE", "DERS", "DOĞA", "DOST", "DÖRT", "ELMA", "EMEK", "ESKİ", "EVET", "FARE", "FİLM", "FUAR", "GECE", "GEMİ", "GENÇ", "HALI", "HAVA", "IŞIK", "İLAÇ", "İMZA", "İNCE", "İPEK", "KALE", "KALP", "KAPI", "KARA", "KART", "KASA", "KEDİ", "KENT", "KİRA", "KOKU", "KOVA", "KRAL", "KULE", "KUTU", "KUZU", "LALE", "LİRA", "MASA", "MAVİ", "MİDE", "MODA", "MÜZE", "NANE", "NOTA", "OCAK", "ODUN", "OKUL", "OLAY", "ONUR", "ORDU", "OTEL", "OYUN", "ÖDEV", "ÖDÜL", "ÖMÜR", "ÖYKÜ", "PARA", "PARK", "PERİ", "PİDE", "PLAN", "PUAN", "RENK", "RÜYA", "SAAT", "SARI", "SAYI", "SEVGİ", "SIRA", "SOBA", "SORU", "SPOR", "ŞAKA", "ŞANS", "ŞİİR", "TAZE", "TREN", "TÜRK", "UÇAK", "UMUT", "UZAY", "ÜLKE", "ÜZÜM", "VADİ", "VAZO", "YAPI", "YAZI", "YENİ", "YUVA", "ZEKA"],
+        4: ["AÇIK", "ADIM", "AĞAÇ", "AİLE", "AKIL", "ALEV", "ALTI", "ANNE", "ARKA", "ATEŞ", "AYAK", "AYNA", "BABA", "BALO", "BATI", "BİNA", "BOYA", "CAMİ", "CEZA", "ÇATI", "ÇİLE", "DANS", "DEDE", "DERE", "DERS", "DOĞA", "DOST", "DÖRT", "ELMA", "EMEK", "ESKİ", "EVET", "FARE", "FİLM", "FUAR", "GECE", "GEMİ", "GENÇ", "HALI", "HAVA", "IŞIK", "İLAÇ", "İMZA", "İNCE", "İPEK", "KALE", "KALP", "KAPI", "KARA", "KART", "KASA", "KEDİ", "KENT", "KİRA", "KOKU", "KOVA", "KRAL", "KULE", "KUTU", "KUZU", "LALE", "LİRA", "MASA", "MAVİ", "MİDE", "MODA", "MÜZE", "NANE", "NOTA", "OCAK", "ODUN", "OKUL", "OLAY", "ONUR", "ORDU", "OTEL", "OYUN", "ÖDEV", "ÖDÜL", "ÖMÜR", "ÖYKÜ", "PARA", "PARK", "PERİ", "PİDE", "PLAN", "PUAN", "RENK", "RÜYA", "SAAT", "SARI", "SAYI", "SIRA", "SOBA", "SORU", "SPOR", "ŞAKA", "ŞANS", "ŞİİR", "TAZE", "TREN", "TÜRK", "UÇAK", "UMUT", "UZAY", "ÜLKE", "ÜZÜM", "VADİ", "VAZO", "YAPI", "YAZI", "YENİ", "YUVA", "ZEKA"],
         5: ["ABONE", "ADRES", "AKŞAM", "ALTIN", "ARABA", "ARMUT", "ASKER", "ASLAN", "AYRAN", "BADEM", "BAHAR", "BAHÇE", "BALIK", "BALON", "BANKA", "BANYO", "BARIŞ", "BEBEK", "BEYAZ", "BEYİN", "BİBER", "BİLET", "BİLGİ", "BİTKİ", "BOMBA", "BÖCEK", "BÖREK", "BULUT", "CADDE", "CESUR", "CEVAP", "CEVİZ", "ÇANTA", "ÇARŞI", "ÇAYIR", "ÇELİK", "ÇEŞME", "ÇİÇEK", "ÇİLEK", "ÇİMEN", "ÇİZME", "ÇOBAN", "ÇOCUK", "ÇORAP", "ÇORBA", "DALGA", "DAMLA", "DAVET", "DEMİR", "DENİZ", "DERGİ", "DİLEK", "DOĞRU", "DOKUZ", "DOLAP", "DÖNER", "DUMAN", "DUVAR", "DUYGU", "DÜĞÜN", "DÜNYA", "EKMEK", "EKRAN", "ELMAS", "ERKEK", "EYLÜL", "FENER", "FIRIN", "FİDAN", "FİKİR", "FİNAL", "FİYAT", "FORMA", "GEYİK", "GİTAR", "GÖLGE", "GÖNÜL", "GÜNEŞ", "GÜVEN", "GÜZEL", "HABER", "HAFTA", "HAMUR", "HASTA", "HAVUÇ", "HAVUZ", "HAYAL", "HAYAT", "HEDEF", "HELVA", "HOROZ", "HUKUK", "IRMAK", "İNSAN", "İZMİR", "KABAK", "KADIN", "KAĞIT", "KAHVE", "KALEM", "KANAT", "KARAR", "KARGA", "KAŞIK", "KAVUN", "KAYIK", "KEBAP", "KEMAN", "KEMER", "KİRAZ", "KİTAP", "KOMBİ", "KOMŞU", "KORKU", "KOYUN", "KÖFTE", "KÖPEK", "KÖPRÜ", "KULAK", "KUMAŞ", "KURAL", "KUZEY", "KÜÇÜK", "LAMBA", "LİMAN", "LİMON", "LOKUM", "MAKAS", "MANTI", "MARTI", "MASAL", "MASKE", "MELEK", "MERAK", "METRO", "MEYVE", "MISIR", "MİDYE", "MORAL", "MOTOR", "MUTLU", "MÜZİK", "NEFES", "NEHİR", "NİSAN", "NOHUT", "NOKTA", "ORMAN", "ÖĞLEN", "ÖRDEK", "ÖRNEK", "PAKET", "PAMUK", "PASTA", "PAZAR", "PEMBE", "PERDE", "PİLAV", "PİLOT", "PİZZA", "POLİS", "RADYO", "RESİM", "ROBOT", "ROMAN", "SABAH", "SABUN", "SAHİL", "SAKIZ", "SALON", "SANAT", "SARAY", "SAVAŞ", "SEBZE", "SEVGİ", "SICAK", "SINAV", "SİMİT", "SİNEK", "SİYAH", "SOFRA", "SOĞUK", "SOKAK", "SONUÇ", "SUCUK", "ŞAFAK", "ŞAHİN", "ŞAPKA", "ŞARKI", "ŞEHİR", "ŞEKER", "ŞİFRE", "TABAK", "TABLO", "TAHTA", "TAKIM", "TARİH", "TATİL", "TATLI", "TAVUK", "TEKNE", "TEMİZ", "TERZİ", "TİLKİ", "TOHUM", "TORBA", "TÜNEL", "UÇMAK", "UZMAN", "ÜCRET", "VAPUR", "VATAN", "VİDEO", "VİŞNE", "VÜCUT", "YALAN", "YANIT", "YARIN", "YAŞAM", "YATAK", "YAVAŞ", "YAZAR", "YEMEK", "YEŞİL", "YILAN", "YİĞİT", "YOKUŞ", "YOLCU", "YORUM", "YUNUS", "YÜREK", "YÜZÜK", "ZAFER", "ZAMAN", "ZEBRA"],
         6: ["ADALET", "AKBABA", "AKRABA", "ANANAS", "ANKARA", "ANTİKA", "ARALIK", "ARTİST", "ASFALT", "ATELYE", "AVUKAT", "BADANA", "BALİNA", "BALKON", "BARDAK", "BAŞARI", "BAŞKAN", "BAYKUŞ", "BAYRAK", "BEDAVA", "BENZİN", "BİFTEK", "BİKİNİ", "BİLGİN", "BODRUM", "BONCUK", "BOYNUZ", "BROŞÜR", "BULGUR", "BULVAR", "BÜLBÜL", "CAMBAZ", "CENNET", "CERRAH", "CEYLAN", "CİVCİV", "ÇAKMAK", "ÇARŞAF", "ÇAVDAR", "ÇELENK", "ÇİFTÇİ", "ÇİĞDEM", "ÇİRKİN", "DAKİKA", "DEFİNE", "DEPREM", "DERNEK", "DESTAN", "DEVRİM", "DİKKAT", "DOKTOR", "DOLMUŞ", "DÜRÜST", "DÜŞMAN", "ECZANE", "EFSANE", "EĞİTİM", "ELBİSE", "EMEKLİ", "ENERJİ", "ENİŞTE", "ERİŞTE", "FATURA", "FIRSAT", "FİNCAN", "FUTBOL", "GALERİ", "GARSON", "GAZETE", "GEÇMİŞ", "GERÇEK", "GOFRET", "GÖZLÜK", "GRAFİK", "GURBET", "GÜMRÜK", "GÜNDÜZ", "HARİKA", "HARİTA", "HASRET", "HATIRA", "HAYVAN", "HAZİNE", "HEDİYE", "HERKES", "HEYKEL", "HIRSIZ", "HİKAYE", "HİZMET", "HORTUM", "IZGARA", "İÇECEK", "İLİŞKİ", "İNŞAAT", "İSKELE", "İŞARET", "KADİFE", "KALİTE", "KALKAN", "KAMERA", "KANTİN", "KAPLAN", "KAPTAN", "KARDEŞ", "KARPUZ", "KARTAL", "KASABA", "KAYISI", "KAYMAK", "KEKLİK", "KELİME", "KIBRIS", "KİBRİT", "KLAVYE", "KOLTUK", "KOMEDİ", "KONSER", "KORSAN", "KOVBOY", "KRAVAT", "KUMSAL", "KURBAN", "KÜLTÜR", "KÜNEFE", "LAHANA", "LASTİK", "LAVABO", "LEOPAR", "LEYLEK", "LEZZET", "MACERA", "MAĞARA", "MAĞAZA", "MAKİNE", "MAKYAJ", "MANKEN", "MARKET", "MAYMUN", "MEKTUP", "MELODİ", "MENDİL", "MERCAN", "MERKEZ", "MERMER", "MERSİN", "MESAFE", "MESLEK", "MEVSİM", "MEYDAN", "MİLYON", "MİNARE", "MİNDER", "MODERN", "MUCİZE", "MUSLUK", "MUTFAK", "NORMAL", "NUMARA", "OTOBÜS", "OYUNCU", "ÖNEMLİ", "PAHALI", "PANCAR", "PARFÜM", "PARMAK", "PATRON", "PEKMEZ", "PETROL", "PEYNİR", "PIRASA", "PİJAMA", "PİKNİK", "PİYANO", "POĞAÇA", "PUSULA", "REÇETE", "REKLAM", "RESSAM", "RÜZGAR", "SAĞLIK", "SALATA", "SANAYİ", "SANDIK", "SARHOŞ", "SEÇKİN", "SEMBOL", "SERVİS", "SESSİZ", "SEVİNÇ", "SİNEMA", "SİSTEM", "SOHBET", "SONSUZ", "SOSYAL", "SPORCU", "STÜDYO", "SULTAN", "SÜNGER", "SÜRÜCÜ", "SÜTLAÇ", "ŞALGAM", "ŞELALE", "ŞEYTAN", "ŞİMŞEK", "ŞİRKET", "ŞİŞMAN", "ŞÖMİNE", "TABELA", "TABLET", "TAHMİN", "TAKSİT", "TAKVİM", "TARÇIN", "TAVŞAN", "TEBRİK", "TEDAVİ", "TEKLİF", "TEKNİK", "TEKRAR", "TEMBEL", "TERAZİ", "TERLİK", "TESLİM", "TEZGAH", "TIRNAK", "TİMSAH", "TOPLUM", "TOPRAK", "TRAFİK", "TRİBÜN", "TURİST", "TÜRKÇE", "ULAŞIM", "UZAYLI", "ÜÇÜNCÜ", "ÜRETİM", "ÜZÜNTÜ", "VAMPİR", "VARLIK", "VİCDAN", "VİTRİN", "VOLKAN", "YALNIZ", "YANGIN", "YANLIŞ", "YAPRAK", "YARDIM", "YASTIK", "YILDIZ", "YOĞURT", "YORGAN", "YORGUN", "YÜKSEK", "YÜZÜCÜ", "YÜZYIL", "ZENGİN", "ZEYTİN", "ZİNCİR", "ZÜMRÜT", "ZÜRAFA"],
-        7: ["ADAPTÖR", "AĞIRLIK", "AKADEMİ", "AKROBAT", "AKUSTİK", "ALMANYA", "AMBALAJ", "AMERİKA", "ANADOLU", "ANAYASA", "ANLAYIŞ", "ANTALYA", "ARKADAŞ", "ARMAĞAN", "ASANSÖR", "ASİSTAN", "ASPİRİN", "ATASÖZÜ", "AVANTAJ", "AYRINTI", "BAHARAT", "BAKLAVA", "BAKTERİ", "BALIKÇI", "BANKACI", "BASAMAK", "BAŞKENT", "BAŞVURU", "BATARYA", "BERABER", "BEREKET", "BEZELYE", "BİLANÇO", "BİLEZİK", "BİLİŞİM", "BONFİLE", "BULMACA", "BUZDAĞI", "BÜYÜTEÇ", "CANAVAR", "CEMİYET", "CESARET", "CEZAEVİ", "CİNAYET", "ÇARESİZ", "ÇAYHANE", "ÇEKİRGE", "ÇEKMECE", "ÇEŞİTLİ", "ÇİÇEKÇİ", "ÇİZELGE", "DANIŞMA", "DAVETLİ", "DEĞERLİ", "DEMİRCİ", "DENEYİM", "DENİZCİ", "DEŞİFRE", "DİJİTAL", "DİNAMİK", "DİNAMİT", "DİPLOMA", "DİYALOG", "DOKTORA", "DOLUNAY", "DOMATES", "DONANIM", "DOSTLUK", "DURUŞMA", "DÜŞÜNCE", "DÜZENLİ", "EĞİTİCİ", "EĞLENCE", "EHLİYET", "EKİPMAN", "EKOLOJİ", "EKONOMİ", "ELDİVEN", "ELEMENT", "EMLAKÇI", "EMNİYET", "ENGELLİ", "ENGİNAR", "ENSTİTÜ", "EROZYON", "ERZURUM", "EŞİTLİK", "EVLİLİK", "FABRİKA", "FAKÜLTE", "FANATİK", "FANTEZİ", "FASULYE", "FELSEFE", "FENOMEN", "FERİBOT", "FIRTINA", "FISILTI", "FİLDİŞİ", "FİLOZOF", "FOLKLOR", "FRAGMAN", "FRANSIZ", "GALAKSİ", "GANİMET", "GARANTİ", "GEBELİK", "GELENEK", "GENÇLİK", "GENETİK", "GEZEGEN", "GIRTLAK", "GİRİŞİM", "GİZEMLİ", "GÖKTAŞI", "GÖKYÜZÜ", "GÖNÜLLÜ", "GÖREVLİ", "GÖRÜNTÜ", "GÖSTERİ", "GÜLÜCÜK", "GÜRÜLTÜ", "GÜVENLİ", "GÜVERTE", "HABERCİ", "HAKARET", "HAKİKAT", "HAREKET", "HEMŞİRE", "HEYECAN", "HİKAYE", "HOLDİNG", "HOŞGÖRÜ", "HUKUKÇU", "HÜKÜMET", "IHLAMUR", "ISPANAK", "İHRACAT", "İHTİMAL", "İHTİYAÇ", "İKTİDAR", "İKTİSAT", "İLKOKUL", "İMTİHAN", "İNDİRİM", "İNGİLİZ", "İNTİKAM", "İSKELET", "İSPANYA", "İSTİKLAL", "İŞKEMBE", "İŞKENCE", "İŞLETME", "İTTİFAK", "İYİMSER", "İZMARİT", "JAPONYA", "JELATİN", "JENERİK", "JEOLOJİ", "KABAHAT", "KABURGA", "KADAYIF", "KAHVECİ", "KALAMAR", "KAMİYON", "KANARYA", "KANGURU", "KAPLICA", "KAPÜŞON", "KARAGÖZ", "KARAKOL", "KARAMEL", "KARAVAN", "KARINCA", "KARİDES", "KARİZMA", "KASIRGA", "KATALOG", "KATLİAM", "KAVANOZ", "KAYSERİ", "KEBAPÇI", "KEFALET", "KEMENÇE", "KERESTE", "KESTANE", "KILAVUZ", "KIRMIZI", "KISKANÇ", "KIYAFET", "KIYAMET", "KIZAMIK", "KIZILAY", "KİFAYET", "KİRALIK", "KİREMİT", "KİŞİSEL", "KİŞİLİK", "KİTAPÇI", "KLARNET", "KOCAMAN", "KOKOREÇ", "KOKTEYL", "KOLONYA", "KOMANDO", "KOMİSER", "KOMUTAN", "KONFETİ", "KONTROL", "KORİDOR", "KORKUNÇ", "KOZALAK", "KRALİÇE", "KRİSTAL", "KUMANDA", "KUMBARA", "KUNDURA", "KURDELA", "KUYUMCU", "KÜRESEL"]
+        7: ["ADAPTÖR", "AĞIRLIK", "AKADEMİ", "AKROBAT", "AKUSTİK", "ALMANYA", "AMBALAJ", "AMERİKA", "ANADOLU", "ANAYASA", "ANLAYIŞ", "ANTALYA", "ARKADAŞ", "ARMAĞAN", "ASANSÖR", "ASİSTAN", "ASPİRİN", "ATASÖZÜ", "AVANTAJ", "AYRINTI", "BAHARAT", "BAKLAVA", "BAKTERİ", "BALIKÇI", "BANKACI", "BASAMAK", "BAŞKENT", "BAŞVURU", "BATARYA", "BERABER", "BEREKET", "BEZELYE", "BİLANÇO", "BİLEZİK", "BİLİŞİM", "BONFİLE", "BULMACA", "BUZDAĞI", "BÜYÜTEÇ", "CANAVAR", "CEMİYET", "CESARET", "CEZAEVİ", "CİNAYET", "ÇARESİZ", "ÇAYHANE", "ÇEKİRGE", "ÇEKMECE", "ÇEŞİTLİ", "ÇİÇEKÇİ", "ÇİZELGE", "DANIŞMA", "DAVETLİ", "DEĞERLİ", "DEMİRCİ", "DENEYİM", "DENİZCİ", "DEŞİFRE", "DİJİTAL", "DİNAMİK", "DİNAMİT", "DİPLOMA", "DİYALOG", "DOKTORA", "DOLUNAY", "DOMATES", "DONANIM", "DOSTLUK", "DURUŞMA", "DÜŞÜNCE", "DÜZENLİ", "EĞİTİCİ", "EĞLENCE", "EHLİYET", "EKİPMAN", "EKOLOJİ", "EKONOMİ", "ELDİVEN", "ELEMENT", "EMLAKÇI", "EMNİYET", "ENGELLİ", "ENGİNAR", "ENSTİTÜ", "EROZYON", "ERZURUM", "EŞİTLİK", "EVLİLİK", "FABRİKA", "FAKÜLTE", "FANATİK", "FANTEZİ", "FASULYE", "FELSEFE", "FENOMEN", "FERİBOT", "FIRTINA", "FISILTI", "FİLDİŞİ", "FİLOZOF", "FOLKLOR", "FRAGMAN", "FRANSIZ", "GALAKSİ", "GANİMET", "GARANTİ", "GEBELİK", "GELENEK", "GENÇLİK", "GENETİK", "GEZEGEN", "GIRTLAK", "GİRİŞİM", "GİZEMLİ", "GÖKTAŞI", "GÖKYÜZÜ", "GÖNÜLLÜ", "GÖREVLİ", "GÖRÜNTÜ", "GÖSTERİ", "GÜLÜCÜK", "GÜRÜLTÜ", "GÜVENLİ", "GÜVERTE", "HABERCİ", "HAKARET", "HAKİKAT", "HAREKET", "HEMŞİRE", "HEYECAN", "HOLDİNG", "HOŞGÖRÜ", "HUKUKÇU", "HÜKÜMET", "IHLAMUR", "ISPANAK", "İHRACAT", "İHTİMAL", "İHTİYAÇ", "İKTİDAR", "İKTİSAT", "İLKOKUL", "İMTİHAN", "İNDİRİM", "İNGİLİZ", "İNTİKAM", "İSKELET", "İSPANYA", "İSTİKLAL", "İŞKEMBE", "İŞKENCE", "İŞLETME", "İTTİFAK", "İYİMSER", "İZMARİT", "JAPONYA", "JELATİN", "JENERİK", "JEOLOJİ", "KABAHAT", "KABURGA", "KADAYIF", "KAHVECİ", "KALAMAR", "KAMİYON", "KANARYA", "KANGURU", "KAPLICA", "KAPÜŞON", "KARAGÖZ", "KARAKOL", "KARAMEL", "KARAVAN", "KARINCA", "KARİDES", "KARİZMA", "KASIRGA", "KATALOG", "KATLİAM", "KAVANOZ", "KAYSERİ", "KEBAPÇI", "KEFALET", "KEMENÇE", "KERESTE", "KESTANE", "KILAVUZ", "KIRMIZI", "KISKANÇ", "KIYAFET", "KIYAMET", "KIZAMIK", "KIZILAY", "KİFAYET", "KİRALIK", "KİREMİT", "KİŞİSEL", "KİŞİLİK", "KİTAPÇI", "KLARNET", "KOCAMAN", "KOKOREÇ", "KOKTEYL", "KOLONYA", "KOMANDO", "KOMİSER", "KOMUTAN", "KONFETİ", "KONTROL", "KORİDOR", "KORKUNÇ", "KOZALAK", "KRALİÇE", "KRİSTAL", "KUMANDA", "KUMBARA", "KUNDURA", "KURDELA", "KUYUMCU", "KÜRESEL"]
     };
 
     const soloState = {
@@ -1118,7 +1069,6 @@
         }
     }
 
-    // AUTH TAB & SUBMIT
     document.getElementById('auth-tab-login').addEventListener('click', () => {
         authMode = 'login';
         document.getElementById('auth-tab-login').className = 'py-2 rounded-xl font-display font-extrabold text-xs bg-blue-600 text-white shadow';
@@ -1627,7 +1577,7 @@
         }
     }
 
-    function getAdaptiveTileSize(len) {
+    function getAdaptiveTileSize() {
         return 'w-10 h-10 sm:w-16 sm:h-16 text-lg sm:text-3xl';
     }
 
@@ -1635,7 +1585,7 @@
         const board = document.getElementById('game-board');
         board.innerHTML = '';
         const len = state.wordLength;
-        const sizeClass = getAdaptiveTileSize(len);
+        const sizeClass = getAdaptiveTileSize();
 
         const alreadySolvedInGuesses = state.guesses.some(g => g.statuses.every(s => s === 'correct'));
         const showRevealRow = state.status === 'REVEAL' && state.revealedWord && !alreadySolvedInGuesses;
@@ -1773,7 +1723,7 @@
         const board = document.getElementById('solo-board');
         board.innerHTML = '';
         const len = soloState.wordLength;
-        const sizeClass = getAdaptiveTileSize(len);
+        const sizeClass = getAdaptiveTileSize();
         const totalRows = revealAnswerRow && soloState.guesses.length >= 5 ? 6 : 5;
 
         for (let r = 0; r < totalRows; r++) {
@@ -2074,7 +2024,6 @@
         if (soloState.currentGuess.length < len) return;
 
         const guessWord = soloState.currentGuess.join('');
-        // İlk harf kontrolü ve aynı tahmin engeli
         if (guessWord[0] !== soloState.targetWord[0]) {
             soloState.currentGuess[0] = soloState.targetWord[0];
             renderSoloBoard();
@@ -2091,7 +2040,6 @@
             return;
         }
 
-        // TDK sözlük doğrulaması
         soloState.isRevealing = true;
         const isDictValid = await checkSoloWordInDictionary(guessWord);
         soloState.isRevealing = false;
@@ -2371,34 +2319,6 @@
         }, 2000);
     });
 
-    document.getElementById('btn-solo-start-rush').addEventListener('click', startSoloRushRun);
-
-    document.querySelectorAll('.rush-len-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            soloState.rushLength = Number(btn.dataset.len);
-            document.querySelectorAll('.rush-len-btn').forEach(b => {
-                b.className = 'rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-blue-900/80 text-blue-200 border border-blue-700/60';
-            });
-            btn.className = 'rush-len-btn px-2.5 py-1 rounded-lg font-display font-extrabold text-xs bg-amber-400 text-slate-950 border border-amber-300 shadow';
-            if (soloState.rushActive) {
-                startSoloRushRun();
-            }
-        });
-    });
-
-    document.getElementById('btn-solo-rush-pass').addEventListener('click', () => {
-        if (soloState.mode !== 'rush' || !soloState.rushActive || soloState.roundOver) return;
-        const skippedWord = soloState.targetWord;
-        soloState.roundOver = true;
-        if (socket) socket.emit('record_solo_event', { wrongCount: 1 });
-        document.getElementById('solo-banner').textContent = `⏭ PAS GEÇİLDİ (${skippedWord}) — YENİ KELİME!`;
-        setTimeout(() => {
-            if (soloState.mode === 'rush' && soloState.rushActive) {
-                startSoloNewWord(soloState.rushLength);
-            }
-        }, 450);
-    });
-
     document.getElementById('btn-solo-new-word').addEventListener('click', () => {
         if (soloState.mode === 'classic' && !soloState.roundOver && soloState.targetWord) {
             soloState.roundOver = true;
@@ -2482,7 +2402,7 @@
         if (activeScreen === 'solo') {
             if (soloState.roundOver || soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-            if (soloState.mode === 'rush' && !soloState.rushActive) return;
+            if (soloState.mode === 'rush' && (!soloState.rushActive || soloState.rushPaused)) return;
             if (soloState.currentGuess.length < soloState.wordLength) {
                 soloState.currentGuess.push(char);
                 beep(440, 'sine', 0.04, 0.08);
@@ -2506,8 +2426,7 @@
         if (activeScreen === 'solo') {
             if (soloState.roundOver || soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-            if (soloState.mode === 'rush' && !soloState.rushActive) return;
-            // İlk harf (index 0) asla silinmez
+            if (soloState.mode === 'rush' && (!soloState.rushActive || soloState.rushPaused)) return;
             if (soloState.currentGuess.length > 1) {
                 soloState.currentGuess.pop();
                 beep(280, 'sine', 0.04, 0.07);
@@ -2518,7 +2437,6 @@
 
         if (activeScreen === 'game') {
             if (!isMyTurn()) return;
-            // İlk harf (index 0) asla silinmez
             if (localGuess.length > 1) {
                 localGuess.pop();
                 beep(280, 'sine', 0.04, 0.07);
@@ -2545,7 +2463,7 @@
             }
             if (soloState.isRevealing) return;
             if (soloState.mode === 'final' && (!soloState.finalActive || soloState.finalPaused)) return;
-            if (soloState.mode === 'rush' && !soloState.rushActive) return;
+            if (soloState.mode === 'rush' && (!soloState.rushActive || soloState.rushPaused)) return;
             submitSoloGuess();
             return;
         }
@@ -2555,7 +2473,6 @@
             const len = roomState.wordLength;
             if (localGuess.length === len) {
                 const candidate = localGuess.join('');
-                // Aynı kelimenin tekrar gönderilmesini istemci tarafında da engelle
                 if (roomState.guesses && roomState.guesses.some(g => g.word === candidate)) {
                     const banner = document.getElementById('game-banner');
                     banner.textContent = `⚠️ "${candidate}" ZATEN DENENDİ! FARKLI KELİME YAZ`;
@@ -2573,7 +2490,6 @@
         }
     }
 
-    // Türkçe eksik harf kısayol çekmecesi kontrolleri
     document.getElementById('btn-solo-tr-toggle').addEventListener('click', () => {
         const bar = document.getElementById('solo-tr-bar');
         bar.classList.toggle('hidden');
