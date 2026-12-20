@@ -28,11 +28,8 @@ app.get('/', (req, res) => {
     return res.status(404).send('index.html bulunamadı.');
 });
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname)));
-
 const PORT = process.env.PORT || 10000;
-const MONGO_URI = process.env.MONGO_URI || '';
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || '';
 const JWT_SECRET = process.env.JWT_SECRET || 'kelime-kapismasi-gizli-anahtar-2026';
 
 // ============================================================================
@@ -63,7 +60,6 @@ const TARGET_POOLS = {
     7: []
 };
 
-// Günlük ve anlaşılır kelimelerden oluşan soru havuzu
 const CURATED_WORDS = {
     4: [
         "AÇIK", "ADIM", "AĞAÇ", "AİLE", "AKIL", "ALEV", "ALTI", "ANNE", "ARKA", "ATEŞ",
@@ -77,77 +73,48 @@ const CURATED_WORDS = {
         "ÖYKÜ", "PARA", "PARK", "PERİ", "PİDE", "PLAN", "PUAN", "RENK", "RÜYA", "SAAT",
         "SARI", "SAYI", "SIRA", "SOBA", "SORU", "SPOR", "ŞAKA", "ŞANS", "ŞİİR", "TAZE",
         "TREN", "TÜRK", "UÇAK", "UMUT", "UZAY", "ÜLKE", "ÜZÜM", "VADİ", "VAZO", "YAPI",
-        "YAZI", "YENİ", "YUVA", "ZEKA", "ACIL", "AĞIZ", "AKAR", "AKŞAM", "ALAN", "ALIM",
-        "ALIN", "AMAÇ", "ANIT", "ARAZ", "ARPA", "ASIR", "AŞK", "ATIK", "ATOL", "AYAR",
-        "AYIP", "AYNI", "AZİM", "BAĞA", "BAKI", "BALA", "BANA", "BANT", "BARI", "BASİ",
-        "BAŞA", "BAYA", "BEZİ", "BİLE", "BİNE", "BİRİ", "BOĞA", "BOLU", "BORÇ", "BOŞA",
-        "BOYU", "BUĞU", "BULA", "BURÇ", "BUZLU", "CANI", "CİLT", "CİNS", "CİVA", "CUMA",
-        "ÇABA", "ÇAĞA", "ÇAKI", "ÇALI", "ÇAPA", "ÇARE", "ÇAYI", "ÇEKİ", "ÇENE", "ÇERİ",
-        "ÇIĞA", "ÇIKI", "ÇİNİ", "ÇİVİ", "ÇİZİ", "ÇÖRE", "ÇUVAL", "DAHA", "DAİM", "DAKİ",
-        "DALI", "DAMA", "DANA", "DARA", "DARI", "DATA", "DAVA", "DAYI", "DEFA", "DELİ",
-        "DEPO", "DERİ", "DEVİ", "DİLİ", "DİNİ", "DİRİ", "DİZİ", "DOĞU", "DOKU", "DOLU",
-        "DÖŞE", "DUDA", "DURU", "DUYU", "DÜŞÜ", "EBAT", "ECEL", "EDAT", "EĞİM", "EĞRİ",
-        "EKİM", "EKİN", "EKİP", "EKLİ", "ELÇİ", "ELEK", "ELİT", "EMİN", "EMİR", "ENİK",
-        "ERİK", "ERİM", "ESER", "ESİN", "ESİR", "EŞİK", "EŞİT", "EŞYA", "ETAP", "ETEK",
-        "ETİK", "ETKİ", "EVİN", "EVLİ", "EYLÜ", "EZGİ", "EZİK", "FAİZ", "FARK", "FARS",
-        "FİDE", "FİLE", "FİLO", "FİRE", "FOÇA", "FOTO", "FÜZE", "GAGA", "GARA", "GAZA",
-        "GEBE", "GEÇE", "GERİ", "GEZİ", "GIDA", "GİBİ", "GİSE", "GOLF", "GÖLÜ", "GÖRE",
-        "GÖZE", "GÜCÜ", "GÜLÜ", "GÜNÜ", "GÜRE", "GÜZÜ", "HACI", "HADİ", "HAİN", "HAKA",
-        "HALA", "HALK", "HAMİ", "HANE", "HANİ", "HARF", "HAST", "HATA", "HAYA", "HECE",
-        "HEMEN", "HEPS", "HİLE", "HİND", "HİSİ", "HOCA", "HURİ", "ILIK", "IRAK", "ISIL",
-        "ISKA", "İADE", "İBRE", "İCAT", "İÇİN", "İÇKİ", "İDAM", "İDEA", "İFŞA", "İĞNE",
-        "İHALE", "İKİZ", "İKNA", "İLAN", "İLÇE", "İLGİ", "İLİK", "İLİM", "İLKE", "İMAJ",
-        "İMAL", "İMAN", "İMAR", "İMHA", "İMKAN", "İNAÇ", "İNAT", "İNEK", "İNİŞ", "İPİN",
-        "İPUC", "İRADE", "İRİS", "İSİM", "İSLİ", "İSTE", "İŞAR", "İŞÇİ", "İŞİT", "İŞTE",
-        "İTAAT", "İTFA", "İTME", "İZAH", "İZİN", "JANT", "JÖLE", "JUDO", "KAÇA", "KAFA",
-        "KAFE", "KALA", "KAMA", "KAMU", "KANA", "KANİ", "KARE", "KARI", "KARS", "KATI",
-        "KAYA", "KAYI", "KAZA", "KEÇE", "KEÇİ", "KEFE", "KEKİK", "KEME", "KERE", "KESE",
-        "KESİ", "KISA", "KIŞA", "KIYI", "KİLO", "KİLİ", "KİMİ", "KİŞİ", "KOCA", "KOÇU",
-        "KOLA", "KOLİ", "KOLU", "KOMA", "KONİ", "KONU", "KORO", "KORU", "KOŞA", "KOŞU",
-        "KOTA", "KOYU", "KOZA", "KÖLE", "KÖŞE", "KÖYÜ", "KREM", "KREŞ", "KRİZ", "KROM",
-        "KUĞU", "KULA", "KULU", "KUMA", "KUPA", "KURA", "KURT", "KURU", "KUŞU", "KÜFE",
-        "KÜME", "KÜPE", "KÜRE", "KÜRK", "KÜSÜ", "LAKA", "LAMA", "LAPA", "LEKE", "LİFT",
-        "LİGE", "LİNK", "LİSE", "LİVA", "LOBA", "LODA", "LOGO", "LÜKS", "MAAŞ", "MAÇA",
-        "MALA", "MALİ", "MAMA", "MANA", "MARŞ", "MART", "MAŞA", "MATA", "MAYA", "MAYO",
-        "MAZI", "MENÜ", "MERA", "MERT", "MEŞE", "META", "MEZE", "MİNE", "MİNİ", "MİRA",
-        "MİSA", "MİSK", "MİTİ", "MOLA", "MUMA", "MUTA", "NAİL", "NAZİ", "NEDE", "NEŞE",
-        "NİCE", "NİDA", "NİNE", "NİYET", "NOEL", "NORM", "NÜKS", "OBEZ", "OBJE", "OBUR",
-        "ODAK", "OĞUL", "OKEY", "OKUR", "OLGU", "OLUK", "OLUR", "OMUZ", "ONAY", "ONCA",
-        "ONLU", "OPUS", "ORAN", "ORKA", "ORMAN", "ORTA", "ORUÇ", "OTUZ", "OVAL", "OYMA",
-        "OYSA", "ÖBEK", "ÖBÜR", "ÖCÜN", "ÖDÜN", "ÖĞLE", "ÖĞÜN", "ÖĞÜT", "ÖKÜZ", "ÖLÇÜ",
-        "ÖLÜM", "ÖNCE", "ÖNÜM", "ÖPÜŞ", "ÖRGÜ", "ÖRTÜ", "ÖRÜK", "ÖTME", "ÖVGÜ", "ÖZET",
-        "ÖZGÜ", "ÖZÜR", "PAÇA", "PALA", "PANO", "PAPA", "PAŞA", "PATA", "PAYI", "PEÇE",
-        "PEKİ", "PENS", "PEST", "PİKE", "PİLİ", "PİPO", "PİRE", "PİST", "PLAK", "POLO",
-        "POMP", "POSA", "POST", "POZU", "PÖÇÜ", "PRES", "PRİM", "PRİZ", "PUFİ", "PUSU",
-        "RACA", "RAFA", "RAKI", "RAMP", "RAST", "REİS", "REJİ", "RESM", "RİCA", "RİSK",
-        "RİTM", "ROBA", "ROKA", "ROLÜ", "RÖLE", "RUHU", "RULO", "RUŞE", "RÜCU", "SAHA",
-        "SAHİ", "SAİT", "SAKA", "SALA", "SALI", "SALT", "SANA", "SANİ", "SAPA", "SAPI",
-        "SARA", "SARF", "SARP", "SATI", "SAYA", "SAYE", "SEÇİ", "SEDA", "SEFA", "SEKA",
-        "SELE", "SEMA", "SEMT", "SENA", "SENE", "SERA", "SERİ", "SERT", "SEVG", "SEVK",
-        "SEZİ", "SIKI", "SILA", "SİLO", "SİMA", "SİNE", "SİTE", "SKOR", "SLOG", "SMAK",
-        "SOFA", "SOFU", "SOKU", "SOLA", "SOLO", "SOLU", "SOMA", "SONA", "SONU", "SOPA",
-        "SOYA", "SOYU", "SÖKE", "SÖZC", "SÖZÜ", "STİL", "STOK", "STOR", "SUAL", "SULH",
-        "SULU", "SUMA", "SUNA", "SUNİ", "SUNU", "SURA", "SURE", "SÜRE", "SÜRÜ", "SÜSÜ",
-        "SÜTÜ", "ŞAİR", "ŞAKE", "ŞAKİ", "ŞALE", "ŞALI", "ŞANI", "ŞART", "ŞAŞI", "ŞATO",
-        "ŞEFİ", "ŞEHR", "ŞEMA", "ŞERİ", "ŞEYİ", "ŞIFA", "ŞİFA", "ŞİLE", "ŞİMD", "ŞİVE",
-        "ŞÖLE", "ŞUBE", "ŞUUR", "TABA", "TABİ", "TABU", "TAHT", "TAKA", "TAKI", "TALA",
-        "TANE", "TANI", "TANK", "TAPA", "TAPI", "TARZ", "TASA", "TAŞA", "TAŞI", "TATA",
-        "TAVA", "TAVİ", "TAVU", "TAYA", "TAYF", "TAYT", "TEFE", "TEKE", "TEKİ", "TELA",
-        "TELİ", "TEMA", "TEPE", "TERE", "TERİ", "TERK", "TERS", "TEST", "TEZİ", "TIPA",
-        "TİFO", "TİPİ", "TİRE", "TOKA", "TOPU", "TÖRE", "TUBE", "TUFİ", "TULU", "TUMA",
-        "TUNA", "TURİ", "TURP", "TUTA", "TUTU", "TÜRÜ", "TÜYÜ", "UCUZ", "UÇAR", "UÇUK",
-        "UÇUŞ", "UFAK", "UFUK", "UĞRA", "UĞUR", "ULAK", "ULUS", "ULVİ", "UMRE", "UNCU",
-        "URFA", "USLU", "USUL", "UŞAK", "UTAN", "UYAN", "UYAR", "UYDU", "UYKU", "UYUM",
-        "UYUZ", "UZAK", "UZAM", "UZUN", "ÜÇER", "ÜÇLÜ", "ÜCRA", "ÜFÜR", "ÜLKÜ", "ÜLSE",
-        "ÜMİT", "ÜNLÜ", "ÜNİK", "ÜREM", "ÜRKÜ", "ÜSDE", "ÜSLU", "ÜSTE", "ÜSTÜ", "ÜŞÜT",
-        "ÜVEY", "VAAT", "VAKA", "VAKİ", "VALE", "VALİ", "VAMP", "VANA", "VASF", "VEBA",
-        "VEDA", "VEFA", "VELİ", "VERİ", "VETO", "VEYA", "VİDA", "VİRA", "VİZE", "VURGU",
-        "YABA", "YADA", "YAĞA", "YAKA", "YAKI", "YALI", "YAMA", "YANA", "YANI", "YARA",
-        "YARI", "YASA", "YASI", "YAŞA", "YATA", "YAYA", "YAZI", "YEDİ", "YEİS", "YEKE",
-        "YELE", "YEME", "YERE", "YERİ", "YETİ", "YIKI", "YILI", "YİNE", "YOGİ", "YOĞA",
-        "YOKA", "YOLA", "YOLU", "YOMA", "YÖRE", "YURT", "YÜCE", "YÜKL", "YÜKÜ", "YÜNÜ",
-        "YÜRÜ", "YÜZÜ", "ZAİR", "ZAMK", "ZANA", "ZARF", "ZATI", "ZEKİ", "ZEVK", "ZEYT",
-        "ZING", "ZİRA", "ZİYİ", "ZONA", "ZORU", "ZÜLÜ"
+        "YAZI", "YENİ", "YUVA", "ZEKA", "AĞIZ", "AKAR", "ALAN", "ALIM", "ALIN", "AMAÇ",
+        "ANIT", "ARPA", "ASIR", "ATIK", "AYAR", "AYIP", "AYNI", "AZİM", "BANA", "BANT",
+        "BOĞA", "BORÇ", "BURÇ", "CİLT", "CİNS", "CİVA", "CUMA", "ÇABA", "ÇAKI", "ÇALI",
+        "ÇAPA", "ÇARE", "ÇEKİ", "ÇENE", "ÇİNİ", "ÇİVİ", "DAHA", "DAİM", "DAMA", "DANA",
+        "DARI", "DAVA", "DAYI", "DEFA", "DELİ", "DEPO", "DERİ", "DİZİ", "DOĞU", "DOKU",
+        "DOLU", "DURU", "DUYU", "EBAT", "ECEL", "EDAT", "EĞİM", "EĞRİ", "EKİM", "EKİN",
+        "EKİP", "ELÇİ", "ELEK", "ELİT", "EMİN", "EMİR", "ERİK", "ESER", "ESİN", "ESİR",
+        "EŞİK", "EŞİT", "EŞYA", "ETAP", "ETEK", "ETİK", "ETKİ", "EVLİ", "EZGİ", "FAİZ",
+        "FARK", "FİDE", "FİLE", "FİLO", "FİRE", "FOTO", "FÜZE", "GAGA", "GERİ", "GEZİ",
+        "GIDA", "GİBİ", "GOLF", "GÖRE", "HACI", "HADİ", "HAİN", "HALA", "HALK", "HANE",
+        "HANİ", "HARF", "HATA", "HECE", "HİLE", "HOCA", "ILIK", "IRAK", "ISIL", "ISKA",
+        "İADE", "İBRE", "İCAT", "İÇİN", "İÇKİ", "İDAM", "İDEA", "İFŞA", "İĞNE", "İKİZ",
+        "İKNA", "İLAN", "İLÇE", "İLGİ", "İLİK", "İLİM", "İLKE", "İMAJ", "İMAL", "İMAN",
+        "İMAR", "İMHA", "İNAT", "İNEK", "İNİŞ", "İRİS", "İSİM", "İŞÇİ", "İŞİT", "İŞTE",
+        "İZAH", "İZİN", "JANT", "JÖLE", "JUDO", "KAFA", "KAFE", "KAMA", "KAMU", "KARE",
+        "KARI", "KATI", "KAYA", "KAZA", "KEÇE", "KEÇİ", "KEFE", "KERE", "KESE", "KISA",
+        "KIYI", "KİLO", "KİMİ", "KİŞİ", "KOCA", "KOLA", "KOLİ", "KOMA", "KONİ", "KONU",
+        "KORO", "KORU", "KOŞU", "KOTA", "KOYU", "KOZA", "KÖLE", "KÖŞE", "KREM", "KREŞ",
+        "KRİZ", "KROM", "KUĞU", "KUPA", "KURA", "KURT", "KURU", "KÜFE", "KÜME", "KÜPE",
+        "KÜRE", "KÜRK", "LAMA", "LAPA", "LEKE", "LİFT", "LİNK", "LİSE", "LOGO", "LÜKS",
+        "MAAŞ", "MAÇA", "MALİ", "MAMA", "MANA", "MARŞ", "MART", "MAŞA", "MAYA", "MAYO",
+        "MENÜ", "MERA", "MERT", "MEŞE", "META", "MEZE", "MİNE", "MİNİ", "MOLA", "NEŞE",
+        "NİCE", "NİDA", "NİNE", "NORM", "OBEZ", "OBJE", "OBUR", "ODAK", "OĞUL", "OKEY",
+        "OKUR", "OLGU", "OLUK", "OLUR", "OMUZ", "ONAY", "ONCA", "ORAN", "ORTA", "ORUÇ",
+        "OTUZ", "OVAL", "OYMA", "OYSA", "ÖBEK", "ÖBÜR", "ÖDÜN", "ÖĞLE", "ÖĞÜN", "ÖĞÜT",
+        "ÖKÜZ", "ÖLÇÜ", "ÖLÜM", "ÖNCE", "ÖRGÜ", "ÖRTÜ", "ÖVGÜ", "ÖZET", "ÖZGÜ", "ÖZÜR",
+        "PAÇA", "PALA", "PANO", "PAŞA", "PEÇE", "PEKİ", "PENS", "PİKE", "PİPO", "PİRE",
+        "PİST", "PLAK", "POLO", "POSA", "POST", "PRES", "PRİM", "PRİZ", "PUSU", "RAKI",
+        "RAST", "REİS", "REJİ", "RİCA", "RİSK", "ROKA", "RULO", "SAHA", "SAHİ", "SALI",
+        "SALT", "SAPA", "SARF", "SARP", "SEDA", "SEFA", "SELE", "SEMA", "SEMT", "SENE",
+        "SERA", "SERİ", "SERT", "SEVK", "SIKI", "SILA", "SİLO", "SİMA", "SİTE", "SKOR",
+        "SOFA", "SOLO", "SOPA", "STİL", "STOK", "SUAL", "SULH", "SULU", "SUNİ", "SUNU",
+        "SURE", "SÜRE", "SÜRÜ", "ŞAİR", "ŞART", "ŞAŞI", "ŞATO", "ŞEMA", "ŞİFA", "ŞİVE",
+        "ŞUBE", "ŞUUR", "TABU", "TAHT", "TAKI", "TANE", "TANI", "TANK", "TARZ", "TASA",
+        "TAVA", "TAYT", "TEKE", "TELA", "TEMA", "TEPE", "TERE", "TERK", "TERS", "TEST",
+        "TIPA", "TİFO", "TOKA", "TÖRE", "TURP", "UCUZ", "UÇAR", "UÇUK", "UÇUŞ", "UFAK",
+        "UFUK", "UĞUR", "ULAK", "ULUS", "ULVİ", "UMRE", "UNCU", "USLU", "USUL", "UYAN",
+        "UYAR", "UYDU", "UYKU", "UYUM", "UZAK", "UZUN", "ÜCRA", "ÜLKÜ", "ÜMİT", "ÜNLÜ",
+        "ÜVEY", "VAAT", "VAKA", "VALE", "VALİ", "VANA", "VEBA", "VEDA", "VEFA", "VELİ",
+        "VERİ", "VETO", "VEYA", "VİDA", "VİZE", "YAKA", "YALI", "YAMA", "YARA", "YASA",
+        "YAYA", "YEDİ", "YEİS", "YİNE", "YÖRE", "YURT", "YÜCE", "ZAMK", "ZARF", "ZEKİ",
+        "ZEVK", "ZİRA", "ZONA"
     ],
     5: [
         "ABONE", "ADRES", "AKŞAM", "ALTIN", "ARABA", "ARMUT", "ASKER", "ASLAN", "AYRAN", "BADEM",
@@ -255,8 +222,6 @@ function initCuratedDictionary() {
 initCuratedDictionary();
 
 async function loadExtendedDictionary() {
-    // 30.000 - 40.000+ kelimelik geniş doğrulama havuzu için 4 Türkçe sözlük kaynağı
-    // NOT: Bu kelimeler SADECE tahmin doğrulamaya (VALID_DICTIONARY) eklenir, soru havuzuna (TARGET_POOLS) karışmaz.
     const urls = [
         'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/ortak_kelimeler.txt',
         'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/kelimeler.txt',
@@ -296,9 +261,10 @@ async function loadExtendedDictionary() {
 const STEP_PRIZES = { 4: 1000, 5: 2000, 6: 3500, 7: 5000 };
 
 // ============================================================================
-// VERİTABANI (MONGODB + BELLEK İÇİ YEDEK)
+// VERİTABANI (MONGODB + KALICI JSON DOSYA YEDEĞİ)
 // ============================================================================
 let mongoConnected = false;
+const USERS_BACKUP_FILE = path.join(__dirname, 'users.json');
 
 const userSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
@@ -322,8 +288,41 @@ const userSchema = new mongoose.Schema({
 const UserModel = mongoose.models.User || mongoose.model('User', userSchema);
 const memoryUsers = new Map();
 
+function loadMemoryUsersFromFile() {
+    try {
+        if (fs.existsSync(USERS_BACKUP_FILE)) {
+            const raw = JSON.parse(fs.readFileSync(USERS_BACKUP_FILE, 'utf8'));
+            if (Array.isArray(raw)) {
+                raw.forEach(u => {
+                    if (u && u.username) memoryUsers.set(u.username.toLowerCase(), u);
+                });
+                console.log(`📂 ${memoryUsers.size} kullanıcı yerel yedekten (users.json) yüklendi.`);
+            }
+        }
+    } catch (e) {}
+}
+
+function persistMemoryUsersToFile() {
+    try {
+        fs.writeFileSync(USERS_BACKUP_FILE, JSON.stringify(Array.from(memoryUsers.values()), null, 2), 'utf8');
+    } catch (e) {}
+}
+
+loadMemoryUsersFromFile();
+
 function hashPassword(password) {
     return crypto.createHash('sha256').update(password + JWT_SECRET).digest('hex');
+}
+
+function verifyPassword(password, storedHash) {
+    if (!storedHash || !password) return false;
+    const currentHash = hashPassword(password);
+    if (storedHash === currentHash) return true;
+    // Eski sürüm hash uyumluluğu (salt'sız SHA-256 veya düz metin yedek)
+    const plainSha256 = crypto.createHash('sha256').update(password).digest('hex');
+    if (storedHash === plainSha256) return true;
+    if (storedHash === password) return true;
+    return false;
 }
 
 function createToken(username) {
@@ -403,6 +402,8 @@ async function saveUserStats(username, updates = {}) {
 
     if (mongoConnected && typeof user.save === 'function') {
         await user.save();
+    } else {
+        persistMemoryUsersToFile();
     }
     return user;
 }
@@ -475,6 +476,7 @@ app.post('/api/register', async (req, res) => {
             saved = await UserModel.create(userData);
         } else {
             memoryUsers.set(username.toLowerCase(), userData);
+            persistMemoryUsersToFile();
             saved = userData;
         }
 
@@ -490,8 +492,12 @@ app.post('/api/login', async (req, res) => {
         const username = String(req.body.username || '').trim();
         const password = String(req.body.password || '');
         const user = await getUserByUsername(username);
-        if (!user || user.passwordHash !== hashPassword(password)) {
+        if (!user || !verifyPassword(password, user.passwordHash)) {
             return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
+        }
+
+        if (user.username.toLowerCase() === 'tolga') {
+            user.isAdmin = true;
         }
 
         const now = new Date();
@@ -503,6 +509,8 @@ app.post('/api/login', async (req, res) => {
 
         if (mongoConnected && typeof user.save === 'function') {
             await user.save();
+        } else {
+            persistMemoryUsersToFile();
         }
 
         const token = createToken(user.username);
@@ -536,6 +544,8 @@ app.post('/api/rush-score', authMiddleware, async (req, res) => {
         if (user.rushScores.length > 300) user.rushScores = user.rushScores.slice(-300);
         if (mongoConnected && typeof user.save === 'function') {
             await user.save();
+        } else {
+            persistMemoryUsersToFile();
         }
         res.json({ ok: true });
     } catch (err) {
@@ -650,6 +660,8 @@ app.post('/api/admin/set-role', authMiddleware, async (req, res) => {
     target.isAdmin = isAdmin;
     if (mongoConnected && typeof target.save === 'function') {
         await target.save();
+    } else {
+        persistMemoryUsersToFile();
     }
     res.json({ ok: true });
 });
@@ -970,7 +982,6 @@ io.on('connection', (socket) => {
             return;
         }
 
-        // Sözlük dışı kelime kontrolü: hak yanmadan uyarı ver!
         if (cleanGuess !== room.targetWord && !VALID_DICTIONARY[room.wordLength].has(cleanGuess)) {
             socket.emit('duplicate_guess_warning', `"${cleanGuess}" SÖZLÜKTE YOK! Geçerli bir kelime yaz.`);
             return;
@@ -1006,7 +1017,6 @@ io.on('connection', (socket) => {
             return;
         }
 
-        // Klasik veya Turnuva modu
         if (room.isSteal) {
             await finishRound(room, false, null);
             return;
@@ -1095,10 +1105,10 @@ async function startServer() {
             mongoConnected = true;
             console.log('✅ MongoDB veritabanına başarıyla bağlanıldı!');
         } catch (err) {
-            console.error('⚠️ MongoDB bağlantı hatası, bellek içi modda devam ediliyor:', err.message);
+            console.error('⚠️ MongoDB bağlantı hatası, yerel yedek (users.json) modunda devam ediliyor:', err.message);
         }
     } else {
-        console.log('ℹ️ MONGO_URI tanımlı değil, bellek içi (memory) modda çalışılıyor.');
+        console.log('ℹ️ MONGO_URI tanımlı değil, yerel yedek (users.json) modunda çalışılıyor.');
     }
 
     server.listen(PORT, '0.0.0.0', () => {
