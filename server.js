@@ -114,7 +114,6 @@ function hashPassword(password) {
 function verifyPassword(password, storedHash) {
     if (!storedHash || typeof storedHash !== 'string') return false;
     const rawPass = String(password);
-    // 0. Bcrypt ($2a$, $2b$, $2y$) formatı kontrolü (eski kayıtlar için)
     if (storedHash.startsWith('$2a$') || storedHash.startsWith('$2b$') || storedHash.startsWith('$2y$')) {
         if (bcrypt && typeof bcrypt.compareSync === 'function') {
             try {
@@ -125,7 +124,6 @@ function verifyPassword(password, storedHash) {
         }
         return false;
     }
-    // 1. Yeni scrypt (salt:hash) formatı kontrolü
     if (storedHash.includes(':')) {
         const [salt, keyHex] = storedHash.split(':');
         if (!salt || !keyHex) return false;
@@ -137,13 +135,10 @@ function verifyPassword(password, storedHash) {
             }
         } catch (e) {}
     }
-    // 2. Eski SHA-256 hash formatı uyumluluğu
     const sha = crypto.createHash('sha256').update(rawPass).digest('hex');
     if (sha === storedHash) return true;
-    // 3. Eski MD5 hash formatı uyumluluğu (varsa)
     const md5 = crypto.createHash('md5').update(rawPass).digest('hex');
     if (md5 === storedHash) return true;
-    // 4. Düz metin (legacy) uyumluluğu
     return rawPass === storedHash;
 }
 
@@ -182,6 +177,10 @@ function toTurkishUpper(str) {
         .replace(/ı/g, 'I')
         .toLocaleUpperCase('tr-TR')
         .trim();
+}
+
+function escapeRegex(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 const VALID_DICTIONARY = {
@@ -256,15 +255,15 @@ const CURATED_WORDS = {
         "AKLİ", "AKOR", "AKUT", "ALET", "ALGI", "ALMA", "ALTİ", "AMCA", "AMİR", "AMMA",
         "ANCA", "ANMA", "ARAZ", "ARGO", "ARIZ", "ARMA", "ARTI", "ARZU", "ASİL", "ASKI",
         "ASLA", "ASLI", "ASMA", "AŞÇI", "AŞIK", "AŞİR", "ATEL", "ATMA", "AVCI", "AVLU",
-        "AYAZ", "AYET", "AYİN", "AYNA", "AYRI", "AYVA", "AZAP", "AZOT", "BACA", "BAĞI",
-        "BAHT", "BAKİ", "BALE", "BANI", "BARİ", "BASI", "BATI", "BAYİ", "BAZA", "BAZI",
-        "BEBE", "BELİ", "BERİ", "BESİ", "BETA", "BEZE", "BİLE", "BİNE", "BİRİ", "BLOK",
-        "BLUZ", "BOCA", "BOLU", "BONE", "BORU", "BOZA", "BÖLÜ", "BRİÇ", "BROŞ", "BUĞU",
-        "BUJİ", "BURA", "BURU", "BUSE", "BÜFE", "BÜRO", "BÜST", "BÜYÜ", "CADI", "CAKA",
-        "CAMI", "CANİ", "CARİ", "CEBİ", "CEFA", "CELP", "CENK", "CERİ", "CEVİ", "CİLO",
-        "CİRO", "COŞU", "CÜCE", "CÜZİ", "ÇAĞA", "ÇAKI", "ÇALİ", "ÇAMA", "ÇARK", "ÇATI",
-        "ÇAYI", "ÇEÇE", "ÇEKİ", "ÇERİ", "ÇETE", "ÇIĞA", "ÇIKI", "ÇIRA", "ÇITA", "ÇİFT",
-        "ÇİLE", "ÇİNİ", "ÇİPO", "ÇİTİ", "ÇİVİ", "ÇİZİ", "ÇOĞU", "ÇÖRE", "ÇUHA", "ÇUKA"
+        "AYAZ", "AYET", "AYİN", "AYRI", "AYVA", "AZAP", "AZOT", "BACA", "BAĞI", "BAHT",
+        "BAKİ", "BALE", "BANI", "BARİ", "BASI", "BAYİ", "BAZA", "BAZI", "BEBE", "BELİ",
+        "BERİ", "BESİ", "BETA", "BEZE", "BİLE", "BİNE", "BİRİ", "BLOK", "BLUZ", "BOCA",
+        "BOLU", "BONE", "BORU", "BOZA", "BÖLÜ", "BRİÇ", "BROŞ", "BUĞU", "BUJİ", "BURA",
+        "BURU", "BUSE", "BÜFE", "BÜRO", "BÜST", "BÜYÜ", "CADI", "CAKA", "CAMI", "CANİ",
+        "CARİ", "CEBİ", "CEFA", "CELP", "CENK", "CERİ", "CEVİ", "CİLO", "CİRO", "COŞU",
+        "CÜCE", "CÜZİ", "ÇAĞA", "ÇALİ", "ÇAMA", "ÇARK", "ÇAYI", "ÇEÇE", "ÇERİ", "ÇETE",
+        "ÇIĞA", "ÇIKI", "ÇIRA", "ÇITA", "ÇİFT", "ÇİPO", "ÇİTİ", "ÇİZİ", "ÇOĞU", "ÇUHA",
+        "ÇUKA"
     ],
     5: [
         "ABONE", "ADRES", "AKŞAM", "ALTIN", "ARABA", "ARMUT", "ASKER", "ASLAN", "AYRAN", "BADEM",
@@ -297,20 +296,19 @@ const CURATED_WORDS = {
         "YÜREK", "YÜZÜK", "ZAFER", "ZAMAN", "ZEBRA", "RESMİ", "REYON", "REZİL", "RİMEL", "RİTİM",
         "ROKET", "ROSTO", "ROZET", "RÖGAR", "RUBLE", "RUGAN", "RUHLU", "RULET", "RUMUZ", "RUTİN",
         "RÜTBE", "DARBE", "DİREN", "BELLİ", "ACELE", "ACILI", "ADALE", "ADETA", "AFYON", "AHŞAP",
-        "AKICI", "AKREP", "AKTİF", "AKVARYUM", "ALARM", "ALBAY", "ALBÜM", "ALEVİ", "ALGIŞ", "ALMAŞ",
-        "AMBAR", "AMBLEM", "ANCAK", "ANKET", "ANLAM", "ANTEN", "ARACI", "ARAZİ", "ARIZA", "ARKAŞ",
-        "ARMUZ", "AROMA", "ARSIZ", "ARTIK", "ARTIŞ", "ASABİ", "ASHAP", "ASİST", "ASTAR", "AŞAĞI",
-        "AŞAMA", "AŞIRI", "ATLET", "ATLAS", "ATMACA", "AVANS", "AVARE", "AVİZE", "AYDIN", "AYGIT",
-        "AYLAK", "AYLIK", "AYNAZ", "AYRİK", "AYVAZ", "AZERİ", "AZGIN", "AZİZE", "BACAK", "BAĞCI",
-        "BAĞIL", "BAĞIM", "BAĞIR", "BAĞIT", "BAĞLI", "BAHAS", "BAHİR", "BAHİS", "BAKAN", "BAKIR",
-        "BAKİŞ", "BAKLA", "BAKMA", "BALAT", "BALCI", "BALDO", "BALEZ", "BALİĞ", "BALOZ", "BALTA",
-        "BALYA", "BAMBU", "BAMYA", "BANAL", "BANDAJ", "BANDO", "BARAJ", "BARAK", "BARAN", "BARDA",
-        "BARET", "BARİT", "BARİZ", "BARUT", "BASAK", "BASAR", "BASIK", "BASİL", "BASIM", "BASIN",
-        "BASİT", "BASKI", "BASMA", "BASSO", "BAŞAK", "BAŞKA", "BAŞLI", "BAŞTA", "BATAK", "BATAR",
-        "BATIK", "BATIL", "BATIN", "BATIŞ", "BATİK", "BATMA", "BAVUL", "BAYAN", "BAYAT", "BAYIR",
-        "BAYMA", "BAZAL", "BAZEN", "BAZİK", "BAZİT", "BECET", "BEDEL", "BEDEN", "BEDİİ", "BEDİR",
-        "BEGÜM", "BEHER", "BEKAR", "BEKÇİ", "BEKLE", "BELDE", "BELEK", "BELEN", "BELGE", "BELGİ",
-        "BELİĞ", "BELİK", "BELİT", "BELKİ", "BELLE", "BENCİ", "BENDE", "BENEK", "BENGİ", "BENİZ"
+        "AKICI", "AKREP", "AKTİF", "ALARM", "ALBAY", "ALBÜM", "ALEVİ", "AMBAR", "ANCAK", "ANKET",
+        "ANLAM", "ANTEN", "ARACI", "ARAZİ", "ARIZA", "AROMA", "ARSIZ", "ARTIK", "ARTIŞ", "ASABİ",
+        "ASİST", "ASTAR", "AŞAĞI", "AŞAMA", "AŞIRI", "ATLET", "ATLAS", "AVANS", "AVARE", "AVİZE",
+        "AYDIN", "AYGIT", "AYLAK", "AYLIK", "AYVAZ", "AZERİ", "AZGIN", "AZİZE", "BACAK", "BAĞCI",
+        "BAĞIL", "BAĞIM", "BAĞIR", "BAĞIT", "BAĞLI", "BAHİR", "BAHİS", "BAKAN", "BAKIR", "BAKIŞ",
+        "BAKLA", "BAKMA", "BALAT", "BALCI", "BALDO", "BALOZ", "BALTA", "BALYA", "BAMBU", "BAMYA",
+        "BANAL", "BANDO", "BARAJ", "BARAK", "BARAN", "BARET", "BARİT", "BARİZ", "BARUT", "BASAK",
+        "BASAR", "BASIK", "BASİL", "BASIM", "BASIN", "BASİT", "BASKI", "BASMA", "BAŞAK", "BAŞKA",
+        "BAŞLI", "BAŞTA", "BATAK", "BATAR", "BATIK", "BATIL", "BATIN", "BATIŞ", "BATİK", "BATMA",
+        "BAVUL", "BAYAN", "BAYAT", "BAYIR", "BAYMA", "BAZAL", "BAZEN", "BAZİK", "BAZİT", "BEDEL",
+        "BEDEN", "BEDİİ", "BEDİR", "BEGÜM", "BEHER", "BEKAR", "BEKÇİ", "BELDE", "BELEK", "BELEN",
+        "BELGE", "BELGİ", "BELİĞ", "BELİK", "BELİT", "BELKİ", "BELLE", "BENCİ", "BENDE", "BENEK",
+        "BENGİ", "BENİZ"
     ],
     6: [
         "ADALET", "AKBABA", "AKRABA", "ANANAS", "ANKARA", "ANTİKA", "ARALIK", "ARTİST", "ASFALT", "ATELYE",
@@ -338,106 +336,7 @@ const CURATED_WORDS = {
         "TERAZİ", "TERLİK", "TESLİM", "TEZGAH", "TIRNAK", "TİMSAH", "TOPLUM", "TOPRAK", "TRAFİK", "TRİBÜN",
         "TURİST", "TÜRKÇE", "ULAŞIM", "UZAYLI", "ÜÇÜNCÜ", "ÜRETİM", "ÜZÜNTÜ", "VAMPİR", "VARLIK", "VİCDAN",
         "VİTRİN", "VOLKAN", "YALNIZ", "YANGIN", "YANLIŞ", "YAPRAK", "YARDIM", "YASTIK", "YILDIZ", "YOĞURT",
-        "YORGAN", "YORGUN", "YÜKSEK", "YÜZÜCÜ", "YÜZYIL", "ZENGİN", "ZEYTİN", "ZİNCİR", "ZÜMRÜT", "ZÜRAFA",
-        "ACİLİY", "AÇILIM", "ADAYLI", "AĞAÇLI", "AHŞAPL", "AKILLI", "AKŞAMI", "ALÇAK", "ALINLI", "ANAYOL",
-        "ANLAMI", "ARALIK", "ARKADA", "ASKILI", "AŞAMAL", "ATILIM", "ATÖLYE", "AYAKLI", "AYARLI", "AYRACI",
-        "AZİMLİ", "BABALI", "BAĞDAŞ", "BAĞLAM", "BAHANE", "BAKICI", "BAKİYE", "BAKKAL", "BALMUMU", "BANDAJ",
-        "BARAKA", "BASINÇ", "BASKIN", "BAŞLIK", "BAŞROL", "BAYRAM", "BAZUKA", "BECERİ", "BEDENİ", "BEKLEME",
-        "BELİRT", "BENZER", "BERBER", "BİLLUR", "BİNİCİ", "BİRİNC", "BİRLEŞ", "BOĞAZI", "BORDRO", "BOŞLUK",
-        "BOYAMA", "BÖLÜCÜ", "BUDALA", "BUĞDAY", "BULANI", "BURUKL", "BÜROKR", "BÜYÜCÜ", "BÜYÜKL", "CAHİL",
-        "CANLAR", "CEKET", "CENAZE", "CEPHE", "CEZALI", "CİVATA", "CÖMERT", "CÜZDAN", "ÇAĞDAŞ", "ÇAKICI",
-        "ÇAPRAZ", "ÇARESİ", "ÇAYDAN", "ÇEKİCİ", "ÇELİK", "ÇEVİR", "ÇEVRE", "ÇILGIN", "ÇIPLAK", "ÇİMENT",
-        "ÇOĞUNL", "ÇÖPLÜK", "DAĞCIL", "DALAŞM", "DALGIÇ", "DAMLA", "DANIŞ", "DARALT", "DEFTER", "DEĞİŞ",
-        "DELGEÇ", "DEPOZİ", "DERLE", "DERSL", "DEVLET", "DIŞARI", "DİNLEN", "DİRSE", "DİŞÇİ", "DİŞLİ",
-        "DİZAY", "DOKUMA", "DOLAM", "DOMAT", "DONAT", "DOYMA", "DÖŞEK", "DÖŞEM", "DUYAR", "DUYUR",
-        "DÜĞÜM", "EDEBİ", "EDEVAT", "EFSUN", "EĞLENC", "ELVEDA", "EMANET", "EMARE", "ENDİŞE", "ENFES",
-        "ENGİN", "ENKAZ", "ENSEL", "ESARE", "ESMER", "ETİKET", "ETRAF", "EVHAM", "EVRİM", "EYALET",
-        "FACİA", "FALCI", "FAŞİST", "FATİH", "FEDAİ", "FERDİ", "FİDYE", "FİGÜR", "FİNANS", "FİRAR",
-        "FİRMA", "FİTNE", "FOKUS", "FORMÜL", "FORUM", "FOSİL", "GAFLET", "GALİP", "GAMZE", "GEDİK",
-        "GELEN", "GEMİC", "GERİLİ", "GEZİC", "GEZGİN", "GÖÇER", "GÖÇMEN", "GÖRSEL", "GÖRÜN", "GÖSTER",
-        "GÖZLE", "GRAVÜR", "GÜBRE", "GÜLME", "GÜNCEL", "GÜZİN", "HAFIZ", "HAKLI", "HALKA", "HARAM",
-        "HAREM", "HAŞLA", "HAYLİ", "HELAL", "HEPSİ", "HİÇBİR", "HOLDİ", "HÖYÜK", "HÜNER", "ISINM",
-        "ISRAR", "İBADET", "İBRET", "İÇGÜD", "İÇSEL", "İÇTEN", "İFLAS", "İHANET", "İKAMET", "İKBAL",
-        "İLAHİ", "İLLET", "İNANÇ", "İNDİR", "İNSAF", "İŞTAH", "İŞVER", "JÜBİLE", "KADRO", "KAHVE",
-        "KALKAN", "KAMP", "KAPIŞ", "KARTAL", "KAŞAR", "KATKI", "KAVRA", "KAYMA", "KEFİL", "KENDİ",
-        "KİBAR", "KOLON", "KONYAK", "KORSE", "KOŞUL", "KÖMÜR", "KREDİ", "KUKLA", "KULÜP", "KUPON",
-        "KURGU", "KURUM", "KUSUR", "KUŞAK", "KUZEN", "KÜFÜR", "KÜLÇE", "KÜMES", "KÜREK", "KÜRSÜ",
-        "KÜTLE", "KÜTÜK", "LAHİT", "LAKAP", "LANET", "LAVAŞ", "LAYIK", "LAZER", "LAZIM", "LEĞEN",
-        "LEHÇE", "LEHİM", "LEVHA", "LİDER", "LİMİT", "LİSAN", "LİSTE", "LİTRE", "LODOS", "LOKAL",
-        "LOKMA", "LÜTUF", "MACUN", "MADDE", "MADEN", "MAFYA", "MAHAL", "MAHİR", "MAKAM", "MAKET",
-        "MAKSAT", "MAKUL", "MALİK", "MALUL", "MALUM", "MAMUL", "MANAV", "MANDA", "MANGA", "MANTO",
-        "MARAZ", "MARKA", "MARUL", "MASUM", "MATEM", "MAYIN", "MAYIS", "MAZOT", "MEBUS", "MECAL",
-        "MECLİ", "MECRA", "MEDET", "MEDYA", "MEĞER", "MEKAN", "MEKİK", "MEMUR", "MERAM", "MERCİ",
-        "MERMİ", "MESAİ", "MESAJ", "MESEL", "METİN", "METRE", "MEVKİ", "MEVLA", "MEVZİ", "MEVZU",
-        "MEZAR", "MEZUN", "MİKRO", "MİLİS", "MİLLİ", "MİMAR", "MİMİK", "MİNİK", "MİRAS", "MİSAL",
-        "MİZAH", "MİZAN", "MOBİL", "MODEL", "MODÜL", "MONTE", "MOTEL", "MOTİF", "MUHİT", "MUKİM",
-        "MUMYA", "MURAT", "MÜDÜR", "MÜHİM", "MÜHÜR", "MÜJDE", "NABIZ", "NADİR", "NAĞME", "NAKİT",
-        "NAKİL", "NAKIŞ", "NALIN", "NAMAZ", "NAMUS", "NARİN", "NASIL", "NASİP", "NATÜR", "NAZAR",
-        "NAZİK", "NAZIM", "NAZLI", "NEDEN", "NEFER", "NEFİS", "NEMLİ", "NESİL", "NESNE", "NEZLE",
-        "NİÇİN", "NİHAİ", "NİKAH", "NİMET", "NİYET", "NİZAM", "NÖBET", "NÜFUS", "NÜSHA", "OBRUK",
-        "OĞLAN", "OKSİT", "OLGUN", "OLMAK", "OLMAZ", "ONLAR", "OPERA", "OPTİK", "ORGAN", "ORTAK",
-        "ORTAM", "OTLAK", "OYNAK", "ÖDEME", "ÖDÜNÇ", "ÖĞREN", "ÖLÇEK", "ÖLÇÜM", "ÖLMEK", "ÖNCEL",
-        "ÖNDER", "ÖNERİ", "ÖNLEM", "ÖNLÜK", "ÖRGÜT", "ÖRTÜK", "ÖTESİ", "ÖVÜNÇ", "ÖZDEŞ", "ÖZGÜN",
-        "ÖZGÜR", "ÖZLEM", "ÖZNEL", "PABUÇ", "PAFTA", "PALTO", "PANİK", "PAPAZ", "PARÇA", "PARKE",
-        "PARTİ", "PASAK", "PASİF", "PASLI", "PATEN", "PATİK", "PAYDA", "PEDAL", "PEDER", "PELİN",
-        "PELÜŞ", "PENÇE", "PERON", "PEŞİN", "PETEK", "PEYDA", "PIHTI", "PİPET", "PLAKA", "PLATO",
-        "PLAZA", "POKER", "POLAR", "POMPA", "PONZA", "POSTA", "POŞET", "PRENS", "PROJE", "PROVA",
-        "PRUVA", "PUDRA", "PUNTO", "PUSET", "RADAR", "RAHAT", "RAHİM", "RAHİP", "RAKAM", "RAKET",
-        "RAKIP", "RAMPA", "RANZA", "RAPOR", "RASAT", "RAUNT", "RAYİÇ", "REÇEL", "REDİF", "REFAH",
-        "REFİK", "REHİN", "REJİM", "RENDE", "RESUL", "REŞİT", "REVAÇ", "REVİR", "ROKET", "ROSTO",
-        "ROZET", "RÖGAR", "RUBLE", "RUGAN", "RUHLU", "RULET", "RUMUZ", "RUTİN", "RÜTBE", "SABIR",
-        "SABİT", "SAÇAK", "SAÇMA", "SADEF", "SADIK", "SAFHA", "SAFİR", "SAĞIR", "SAHAF", "SAHAN",
-        "SAHİP", "SAHNE", "SAHTE", "SAKAL", "SAKAR", "SAKAT", "SAKİN", "SAKLI", "SAKSI", "SALAK",
-        "SALÇA", "SALGI", "SALIK", "SALSA", "SALVO", "SAMAN", "SANAL", "SANIK", "SANKİ", "SANRI",
-        "SAPAN", "SAPIK", "SAPMA", "SARGI", "SARIK", "SARMA", "SATEN", "SATIR", "SATIŞ", "SATMA",
-        "SAVCI", "SAVMA", "SAVUN", "SAYFA", "SAYGI", "SAYIM", "SAYIN", "SAYMA", "SAZAN", "SEANS",
-        "SEBAT", "SEBEP", "SEBİL", "SEÇİM", "SEÇKİ", "SEÇME", "SEDEF", "SEDİR", "SEDYE", "SEFER",
-        "SEHPA", "SEKİZ", "SELAM", "SELEF", "SELİM", "SELİS", "SEMİZ", "SENET", "SEPET", "SERÇE",
-        "SERGİ", "SERİN", "SERUM", "SERVİ", "SESLİ", "SEVEN", "SEVİM", "SEVME", "SEYİR", "SEYİS",
-        "SEZGİ", "SEZON", "SIÇAN", "SIFAT", "SIFIR", "SIĞIR", "SIĞMA", "SIKMA", "SINIF", "SINIR",
-        "SIRÇA", "SIRIK", "SIRLI", "SIRMA", "SİFON", "SİHİR", "SİLAH", "SİLGİ", "SİLİK", "SİMGE",
-        "SİNİR", "SİNME", "SİNSİ", "SİPER", "SİREN", "SİRKE", "SİVİL", "SİVRİ", "SKALA", "SOĞAN",
-        "SOKMA", "SOLUK", "SOMON", "SOMUT", "SONRA", "SORGU", "SORMA", "SORUN", "SOSİS", "SOYAD",
-        "SOYLU", "SOYUT", "SÖĞÜT", "SÖKÜM", "SÖZCÜ", "SÖZLÜ", "SPREY", "STAND", "START", "STATÜ",
-        "STRES", "SUBAY", "SUÇLU", "SUDAN", "SUFLE", "SULAK", "SULUK", "SUMAK", "SUNAK", "SUNUM",
-        "SURAT", "SURET", "SUSAM", "SUSMA", "SUSTA", "SUSUZ", "SÜLÜK", "SÜMÜK", "SÜNGÜ", "SÜPER",
-        "SÜRAT", "SÜREÇ", "SÜRGÜ", "SÜRME", "SÜRÜM", "SÜSLÜ", "SÜTÇÜ", "SÜTLÜ", "SÜTUN", "SÜZME",
-        "ŞAHIS", "ŞAİBE", "ŞAKAK", "ŞAMAN", "ŞAMİL", "ŞANLI", "ŞARAP", "ŞAŞMA", "ŞATIR", "ŞEFİK",
-        "ŞEHİT", "ŞEKİL", "ŞEREF", "ŞERİF", "ŞERİT", "ŞİLEP", "ŞİRİN", "ŞİŞİK", "ŞİŞME", "ŞOFÖR",
-        "ŞÖLEN", "ŞUBAT", "ŞÜPHE", "TABAN", "TABİİ", "TABİP", "TABİR", "TABUT", "TADIM", "TAHIL",
-        "TAHİN", "TAKAS", "TAKİP", "TAKKE", "TAKLA", "TAKMA", "TAKSİ", "TALEP", "TALİH", "TALİM",
-        "TALİP", "TAMAM", "TAMİR", "TANIK", "TANIM", "TANRI", "TAPAN", "TAPMA", "TARAF", "TARAK",
-        "TARLA", "TASAR", "TAŞIT", "TAŞRA", "TATAR", "TATMA", "TAVAN", "TAVIR", "TAVLA", "TAVUS",
-        "TAYFA", "TAYİN", "TEBİR", "TEKİL", "TEKİN", "TEKİR", "TEKME", "TELAŞ", "TELEF", "TELİF",
-        "TELVE", "TEMAS", "TEMEL", "TEMPO", "TENHA", "TENİS", "TENTE", "TEORİ", "TEPİK", "TEPKİ",
-        "TEPSİ", "TERAS", "TERİM", "TERLİ", "TERÖR", "TESİR", "TESİS", "TESTİ", "TETİK", "TEYİT",
-        "TEYZE", "TEZAT", "TIBBİ", "TIFIL", "TIKIR", "TIKMA", "TIMAR", "TINMA", "TIPKI", "TIRAŞ",
-        "TİFÜS", "TİPİK", "TİRAJ", "TİTAN", "TİTİZ", "TOKAT", "TOLGA", "TONİK", "TOPAÇ", "TOPAL",
-        "TOPUK", "TORNA", "TORUN", "TOTAL", "TOZLU", "TÖREN", "TÖVBE", "TRAFO", "TREND", "TRİKO",
-        "TUĞLA", "TUĞRA", "TULUK", "TULUM", "TUNİK", "TURBA", "TURBO", "TURNA", "TURŞU", "TURTA",
-        "TUTAM", "TUTAR", "TUTKU", "TUTMA", "TUTUM", "TUVAL", "TUZAK", "TUZLA", "TUZLU", "TÜFEK",
-        "TÜMÖR", "TÜREV", "TÜRKÜ", "TÜRLÜ", "TÜTSÜ", "TÜTÜN", "UCUBE", "UÇARI", "UĞRAŞ", "UKALA",
-        "ULAMA", "UMUMİ", "UNSUR", "UNVAN", "USANÇ", "UTANÇ", "UYARI", "UYGAR", "UYGUN", "UYMAK",
-        "UYRUK", "UYSAL", "UZAMA", "ÜÇGEN", "ÜÇLÜK", "ÜLKER", "ÜMMET", "ÜNİTE", "ÜNLEM", "ÜNSÜZ",
-        "ÜREME", "ÜRKEK", "ÜRKME", "ÜSLUP", "ÜSTAT", "ÜSTÜN", "ÜŞÜME", "ÜZGÜN", "ÜZÜCÜ", "VACİP",
-        "VAGON", "VAHİM", "VAHİY", "VAHŞİ", "VAKIF", "VAKİT", "VAKUM", "VALİZ", "VARAK", "VARİS",
-        "VARIŞ", "VARMA", "VAROŞ", "VASAT", "VASIF", "VEBAL", "VECİZ", "VEFAT", "VEKİL", "VEREM",
-        "VERGİ", "VERİM", "VERİŞ", "VERME", "VEZİN", "VEZİR", "VEZNE", "VİLLA", "VİRAJ", "VİRAL",
-        "VİRAN", "VİRÜS", "VİSKİ", "VİTES", "VOKAL", "VOLTA", "VURUŞ", "YABAN", "YAĞCI", "YAĞIŞ",
-        "YAĞIZ", "YAĞLI", "YAĞMA", "YAKIN", "YAKIŞ", "YAKIT", "YAKMA", "YAKUT", "YALAK", "YALIN",
-        "YALPA", "YAMAÇ", "YAMAK", "YAMAN", "YAMUK", "YANAK", "YANAL", "YANAŞ", "YANIK", "YANIŞ",
-        "YANLI", "YANMA", "YAPAK", "YAPAY", "YAPIŞ", "YAPIT", "YAPMA", "YARAR", "YARAŞ", "YARGI",
-        "YARIK", "YARIM", "YARIŞ", "YARMA", "YASAK", "YASAL", "YASLI", "YAŞLI", "YATAY", "YATIK",
-        "YATIR", "YATIŞ", "YATMA", "YAVRU", "YAVUZ", "YAYLA", "YAYLI", "YAYMA", "YAZIK", "YAZIM",
-        "YAZIN", "YAZIŞ", "YAZIT", "YAZMA", "YEDEK", "YEĞEN", "YELEK", "YEMİN", "YEMİŞ", "YENGE",
-        "YENGİ", "YENİK", "YENİŞ", "YENME", "YEREL", "YERİM", "YERLİ", "YETER", "YETİM", "YETİŞ",
-        "YETKİ", "YETME", "YIĞIN", "YIĞIŞ", "YIĞMA", "YIKIK", "YIKIM", "YIKIŞ", "YIKMA", "YILGI",
-        "YILMA", "YİTİK", "YİTİŞ", "YİTME", "YOBAZ", "YOĞUN", "YOKSA", "YOLAK", "YOLLU", "YOLMA",
-        "YONCA", "YONGA", "YONMA", "YORMA", "YOSUN", "YUDUM", "YUFKA", "YUMRU", "YUMUK", "YUNMA",
-        "YUTAK", "YUTMA", "YUVAR", "YÜKLÜ", "YÜRÜK", "YÜZDE", "YÜZER", "YÜZEY", "YÜZME", "ZABIT",
-        "ZAHİR", "ZAHİT", "ZALİM", "ZAMİR", "ZAMLI", "ZANLI", "ZARAR", "ZARİF", "ZATEN", "ZAYIF",
-        "ZEBUN", "ZEFİR", "ZEHİR", "ZEKAT", "ZEMİN", "ZENCİ", "ZERRE", "ZEVAL", "ZIMBA", "ZIMNİ",
-        "ZİFİR", "ZİHİN", "ZİLLİ", "ZİNDE", "ZİRVE", "ZİYAN", "ZORBA", "ZORLA", "ZORLU", "ZURNA"
+        "YORGAN", "YORGUN", "YÜKSEK", "YÜZÜCÜ", "YÜZYIL", "ZENGİN", "ZEYTİN", "ZİNCİR", "ZÜMRÜT", "ZÜRAFA"
     ],
     7: [
         "ADAPTÖR", "AĞIRLIK", "AKADEMİ", "AKROBAT", "AKUSTİK", "ALMANYA", "AMBALAJ", "AMERİKA", "ANADOLU", "ANAYASA",
@@ -453,30 +352,29 @@ const CURATED_WORDS = {
         "FOLKLOR", "FRAGMAN", "FRANSIZ", "GALAKSİ", "GANİMET", "GARANTİ", "GEBELİK", "GELENEK", "GENÇLİK", "GENETİK",
         "GEZEGEN", "GIRTLAK", "GİRİŞİM", "GİZEMLİ", "GÖKTAŞI", "GÖKYÜZÜ", "GÖNÜLLÜ", "GÖREVLİ", "GÖRÜNTÜ", "GÖSTERİ",
         "GÜLÜCÜK", "GÜRÜLTÜ", "GÜVENLİ", "GÜVERTE", "HABERCİ", "HAKARET", "HAKİKAT", "HAREKET", "HEMŞİRE", "HEYECAN",
-        "HİKAYE", "HOLDİNG", "HOŞGÖRÜ", "HUKUKÇU", "HÜKÜMET", "IHLAMUR", "ISPANAK", "İHRACAT", "İHTİMAL", "İHTİYAÇ",
-        "İKTİDAR", "İKTİSAT", "İLKOKUL", "İMTİHAN", "İNDİRİM", "İNGİLİZ", "İNTİKAM", "İSKELET", "İSPANYA", "İSTİKLAL",
-        "İŞKEMBE", "İŞKENCE", "İŞLETME", "İTTİFAK", "İYİMSER", "İZMARİT", "JAPONYA", "JELATİN", "JENERİK", "JEOLOJİ",
-        "KABAHAT", "KABURGA", "KADAYIF", "KAHVECİ", "KALAMAR", "KAMİYON", "KANARYA", "KANGURU", "KAPLICA", "KAPÜŞON",
-        "KARAGÖZ", "KARAKOL", "KARAMEL", "KARAVAN", "KARINCA", "KARİDES", "KARİZMA", "KASIRGA", "KATALOG", "KATLİAM",
-        "KAVANOZ", "KAYSERİ", "KEBAPÇI", "KEFALET", "KEMENÇE", "KERESTE", "KESTANE", "KILAVUZ", "KIRMIZI", "KISKANÇ",
-        "KIYAFET", "KIYAMET", "KIZAMIK", "KIZILAY", "KİFAYET", "KİRALIK", "KİREMİT", "KİŞİSEL", "KİŞİLİK", "KİTAPÇI",
-        "KLARNET", "KOCAMAN", "KOKOREÇ", "KOKTEYL", "KOLONYA", "KOMANDO", "KOMİSER", "KOMUTAN", "KONFETİ", "KONTROL",
-        "KORİDOR", "KORKUNÇ", "KOZALAK", "KRALİÇE", "KRİSTAL", "KUMANDA", "KUMBARA", "KUNDURA", "KURDELA", "KUYUMCU",
-        "KÜRESEL"
+        "HOLDİNG", "HOŞGÖRÜ", "HUKUKÇU", "HÜKÜMET", "IHLAMUR", "ISPANAK", "İHRACAT", "İHTİMAL", "İHTİYAÇ", "İKTİDAR",
+        "İKTİSAT", "İLKOKUL", "İMTİHAN", "İNDİRİM", "İNGİLİZ", "İNTİKAM", "İSKELET", "İSPANYA", "İSTİKLAL", "İŞKEMBE",
+        "İŞKENCE", "İŞLETME", "İTTİFAK", "İYİMSER", "İZMARİT", "JAPONYA", "JELATİN", "JENERİK", "JEOLOJİ", "KABAHAT",
+        "KABURGA", "KADAYIF", "KAHVECİ", "KALAMAR", "KAMİYON", "KANARYA", "KANGURU", "KAPLICA", "KAPÜŞON", "KARAGÖZ",
+        "KARAKOL", "KARAMEL", "KARAVAN", "KARINCA", "KARİDES", "KARİZMA", "KASIRGA", "KATALOG", "KATLİAM", "KAVANOZ",
+        "KAYSERİ", "KEBAPÇI", "KEFALET", "KEMENÇE", "KERESTE", "KESTANE", "KILAVUZ", "KIRMIZI", "KISKANÇ", "KIYAFET",
+        "KIYAMET", "KIZAMIK", "KIZILAY", "KİFAYET", "KİRALIK", "KİREMİT", "KİŞİSEL", "KİŞİLİK", "KİTAPÇI", "KLARNET",
+        "KOCAMAN", "KOKOREÇ", "KOKTEYL", "KOLONYA", "KOMANDO", "KOMİSER", "KOMUTAN", "KONFETİ", "KONTROL", "KORİDOR",
+        "KORKUNÇ", "KOZALAK", "KRALİÇE", "KRİSTAL", "KUMANDA", "KUMBARA", "KUNDURA", "KURDELA", "KUYUMCU", "KÜRESEL"
     ]
 };
 
 function initCuratedDictionary() {
     for (const len of [4, 5, 6, 7]) {
+        VALID_DICTIONARY[len].clear();
+        TARGET_POOLS[len] = [];
         const seen = new Set();
-        for (const raw of CURATED_WORDS[len]) {
+        for (const raw of (CURATED_WORDS[len] || [])) {
             const w = toTurkishUpper(raw);
-            if (w.length === len && TR_REGEX.test(w)) {
+            if (w.length === len && TR_REGEX.test(w) && !seen.has(w)) {
+                seen.add(w);
                 VALID_DICTIONARY[len].add(w);
-                if (!seen.has(w)) {
-                    seen.add(w);
-                    TARGET_POOLS[len].push(w);
-                }
+                TARGET_POOLS[len].push(w);
             }
         }
     }
@@ -486,122 +384,114 @@ initCuratedDictionary();
 
 async function loadExtendedDictionary() {
     const urls = [
-        'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/ortak_kelimeler.txt',
-        'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/kelimeler.txt',
         'https://raw.githubusercontent.com/mertemin/turkish-word-list/master/words.txt',
+        'https://raw.githubusercontent.com/ncarkaci/TDKDictionaryCrawler/master/ortak_kelimeler.txt',
+        'https://raw.githubusercontent.com/otuncelli/turkish-dictionary/master/turkce_kelime_listesi.txt',
+        'https://raw.githubusercontent.com/anilyilmaz/turkish-words/master/words.txt',
+        'https://raw.githubusercontent.com/ahmetax/trstop/master/trstop.txt',
         'https://raw.githubusercontent.com/CanNuhlar/Turkce-Kelime-Listesi/master/turkce_kelime_listesi.txt',
-        'https://raw.githubusercontent.com/OmerUcar/TDK-Sozluk-Kelime-Listesi/main/kelimeler.txt',
-        'https://raw.githubusercontent.com/bilalozdemir/tr-word-list/master/files/words.json',
-        'https://raw.githubusercontent.com/tdd-ai/turkish-word-list/master/words.txt',
-        'https://raw.githubusercontent.com/ahmetax/trstop/master/dosyalar/turkce-kelime-listesi.txt'
+        'https://raw.githubusercontent.com/kaganisildak/turkish-word-list/master/words.txt',
+        'https://raw.githubusercontent.com/ozgurcan/turkish-word-list/master/words.txt'
     ];
-
-    const poolSets = {
-        4: new Set(TARGET_POOLS[4]),
-        5: new Set(TARGET_POOLS[5]),
-        6: new Set(TARGET_POOLS[6]),
-        7: new Set(TARGET_POOLS[7])
-    };
-
-    let loadedSources = 0;
-    const results = await Promise.allSettled(
-        urls.map(async (url) => {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 8000);
-            try {
-                const res = await fetch(url, { signal: controller.signal });
-                if (!res.ok) return null;
-                const data = url.endsWith('.json') ? await res.json() : await res.text();
-                return { url, data };
-            } finally {
-                clearTimeout(timer);
-            }
-        })
-    );
-
-    results.forEach((result, idx) => {
-        if (result.status !== 'fulfilled' || !result.value) return;
-        const { url, data } = result.value;
-        loadedSources++;
-
-        if (url.endsWith('.json')) {
-            const items = Array.isArray(data) ? data : Object.keys(data || {});
-            for (let i = 0; i < items.length; i++) {
-                const clean = String(items[i] || '').split(/[\/\s\t,;]/)[0].trim();
-                if (clean.length >= 4 && clean.length <= 7) {
-                    const w = toTurkishUpper(clean);
-                    if (TR_REGEX.test(w)) {
+    let added = 0;
+    for (const url of urls) {
+        try {
+            const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
+            if (!res.ok) continue;
+            const text = await res.text();
+            const lines = text.split(/\r?\n/);
+            for (const line of lines) {
+                const rawToken = line.split(/[,\t; ]/)[0];
+                const w = toTurkishUpper(rawToken);
+                if (w.length >= 4 && w.length <= 7 && TR_REGEX.test(w)) {
+                    if (!VALID_DICTIONARY[w.length].has(w)) {
                         VALID_DICTIONARY[w.length].add(w);
+                        added++;
                     }
                 }
             }
-        } else {
-            const lines = String(data).split(/\r?\n/);
-            const isCommonSource = url.includes('ortak_kelimeler');
-            for (let i = 0; i < lines.length; i++) {
-                const clean = lines[i].split(/[\/\s\t,;]/)[0].trim();
-                if (clean.length >= 4 && clean.length <= 7) {
-                    const w = toTurkishUpper(clean);
-                    if (TR_REGEX.test(w)) {
-                        VALID_DICTIONARY[w.length].add(w);
-                        if (isCommonSource && !poolSets[w.length].has(w)) {
-                            poolSets[w.length].add(w);
-                            TARGET_POOLS[w.length].push(w);
-                        }
-                    }
-                }
-            }
-        }
-    });
-
-    const totalWords =
-        VALID_DICTIONARY[4].size +
-        VALID_DICTIONARY[5].size +
-        VALID_DICTIONARY[6].size +
-        VALID_DICTIONARY[7].size;
-    const totalTargets =
-        TARGET_POOLS[4].length +
-        TARGET_POOLS[5].length +
-        TARGET_POOLS[6].length +
-        TARGET_POOLS[7].length;
-    console.log(`📚 ${loadedSources} Türkçe sözlük kaynağı birleştirildi. Doğrulama kelimesi: ${totalWords} | Hedef kelime havuzu: ${totalTargets}`);
+        } catch (err) {}
+    }
+    console.log(`📚 Sözlük hazır! Eklenen geniş sözlük kelimesi: ${added} | Toplam: 4H=${VALID_DICTIONARY[4].size}, 5H=${VALID_DICTIONARY[5].size}, 6H=${VALID_DICTIONARY[6].size}, 7H=${VALID_DICTIONARY[7].size}`);
 }
 
-const tdkInvalidCache = new Set();
+const TDK_CACHE = new Map();
 
-async function isWordValidWithTDK(rawWord) {
-    const w = toTurkishUpper(rawWord);
-    if (w.length < 4 || w.length > 7 || !TR_REGEX.test(w)) return false;
-    if (VALID_DICTIONARY[w.length].has(w)) return true;
-    if (tdkInvalidCache.has(w)) return false;
+async function isWordValidWithTDK(word, len) {
+    if (VALID_DICTIONARY[len] && VALID_DICTIONARY[len].has(word)) return true;
+    if (TDK_CACHE.has(word)) return TDK_CACHE.get(word);
 
     try {
-        const lowerTr = w.toLocaleLowerCase('tr-TR');
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch(`https://sozluk.gov.tr/gts?ara=${encodeURIComponent(lowerTr)}`, {
-            signal: controller.signal,
-            headers: { 'User-Agent': 'KelimeKapismasi/1.0' }
+        const lowerTr = word.toLocaleLowerCase('tr-TR');
+        const url = `https://sozluk.gov.tr/gts?ara=${encodeURIComponent(lowerTr)}`;
+        const res = await fetch(url, {
+            signal: AbortSignal.timeout(3500),
+            headers: { 'User-Agent': 'Mozilla/5.0' }
         });
-        clearTimeout(timeout);
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0 && !data.error) {
-            VALID_DICTIONARY[w.length].add(w);
-            return true;
+        if (!res.ok) {
+            return false;
         }
-        tdkInvalidCache.add(w);
-        return false;
-    } catch (e) {
+        const data = await res.json();
+        const isValid = Array.isArray(data) && data.length > 0 && !data.error;
+        TDK_CACHE.set(word, isValid);
+        if (isValid && VALID_DICTIONARY[len]) {
+            VALID_DICTIONARY[len].add(word);
+        }
+        return isValid;
+    } catch (err) {
         return false;
     }
 }
 
-function sanitizeUser(u) {
-    if (!u) return null;
+function evaluateGuess(guess, target) {
+    const len = target.length;
+    const result = new Array(len).fill('absent');
+    const targetChars = target.split('');
+    const guessChars = guess.split('');
+    const freq = {};
+
+    for (let i = 0; i < len; i++) {
+        freq[targetChars[i]] = (freq[targetChars[i]] || 0) + 1;
+    }
+    for (let i = 0; i < len; i++) {
+        if (guessChars[i] === targetChars[i]) {
+            result[i] = 'correct';
+            freq[guessChars[i]]--;
+        }
+    }
+    for (let i = 0; i < len; i++) {
+        if (result[i] !== 'correct' && freq[guessChars[i]] > 0) {
+            result[i] = 'present';
+            freq[guessChars[i]]--;
+        }
+    }
+    return result;
+}
+
+function pickTargetWord(len, usedSet) {
+    const safeLen = [4, 5, 6, 7].includes(Number(len)) ? Number(len) : 5;
+    const pool = (TARGET_POOLS[safeLen] || []).filter(w => w.length === safeLen);
+    if (pool.length === 0) return 'KALEM'.slice(0, safeLen);
+
+    let candidates = pool.filter(w => !usedSet.has(w));
+    if (candidates.length === 0) {
+        usedSet.clear();
+        candidates = pool;
+    }
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    usedSet.add(chosen);
+    return chosen;
+}
+
+// ============================================================================
+// KULLANICI VERİ ERİŞİMİ (MONGO veya BELLEK)
+// ============================================================================
+function formatPublicUser(u) {
+    const isHardcodedAdmin = String(u.username || '').toLowerCase() === 'admin';
     return {
         username: u.username,
-        isAdmin: Boolean(u.isAdmin),
+        totalScore: u.totalScore || 0,
+        isAdmin: Boolean(u.isAdmin || isHardcodedAdmin),
         gamesPlayed: u.gamesPlayed || 0,
         wins: u.wins || 0,
         wordsSolvedTotal: u.wordsSolvedTotal || 0,
@@ -612,84 +502,109 @@ function sanitizeUser(u) {
         wrongAttempts: u.wrongAttempts || 0,
         loginCount: u.loginCount || 0,
         lastLoginAt: u.lastLoginAt || null,
-        loginHistory: Array.isArray(u.loginHistory) ? u.loginHistory.slice(0, 20) : []
+        loginHistory: Array.isArray(u.loginHistory) ? u.loginHistory : []
     };
 }
 
 async function getUserByUsername(username) {
     if (!username) return null;
-    const key = String(username).trim().toLowerCase();
+    const raw = String(username).trim();
+    const key = raw.toLowerCase();
     if (mongoConnected) {
-        return UserModel.findOne({ username: new RegExp(`^${key}$`, 'i') });
+        return UserModel.findOne({ username: new RegExp(`^${escapeRegex(raw)}$`, 'i') });
     }
     return memoryUsers.get(key) || null;
 }
 
-async function getAllUsers() {
+async function getAllUsersForAdmin() {
     if (mongoConnected) {
-        return UserModel.find({}).lean();
+        const docs = await UserModel.find({}).sort({ wordsSolvedTotal: -1, wins: -1 }).lean();
+        return docs.map(formatPublicUser);
     }
-    return Array.from(memoryUsers.values());
+    return Array.from(memoryUsers.values())
+        .map(formatPublicUser)
+        .sort((a, b) => (b.wordsSolvedTotal - a.wordsSolvedTotal) || (b.wins - a.wins));
 }
 
-async function saveUserStats(username, updates = {}) {
-    if (!username) return null;
-    const user = await getUserByUsername(username);
-    if (!user) return null;
+async function saveUserStats(username, { matchScoreAdd = 0, isWin = false, countGame = false, solvedLen = null, wrongCount = 0 }) {
+    try {
+        const raw = String(username).trim();
+        const key = raw.toLowerCase();
+        const inc = {};
+        if (matchScoreAdd) inc.totalScore = matchScoreAdd;
+        if (countGame) inc.gamesPlayed = 1;
+        if (isWin) inc.wins = 1;
+        if (wrongCount) inc.wrongAttempts = wrongCount;
+        if (solvedLen && [4, 5, 6, 7].includes(Number(solvedLen))) {
+            inc.wordsSolvedTotal = 1;
+            inc[`wordsSolved${Number(solvedLen)}`] = 1;
+        }
 
-    if (updates.gamesPlayedInc) user.gamesPlayed = (user.gamesPlayed || 0) + updates.gamesPlayedInc;
-    if (updates.winsInc) user.wins = (user.wins || 0) + updates.winsInc;
-    if (updates.wrongInc) user.wrongAttempts = (user.wrongAttempts || 0) + updates.wrongInc;
-    if (updates.solvedLen) {
-        const len = Number(updates.solvedLen);
-        user.wordsSolvedTotal = (user.wordsSolvedTotal || 0) + 1;
-        if (len === 4) user.wordsSolved4 = (user.wordsSolved4 || 0) + 1;
-        if (len === 5) user.wordsSolved5 = (user.wordsSolved5 || 0) + 1;
-        if (len === 6) user.wordsSolved6 = (user.wordsSolved6 || 0) + 1;
-        if (len === 7) user.wordsSolved7 = (user.wordsSolved7 || 0) + 1;
-        if (!Array.isArray(user.solvedEvents)) user.solvedEvents = [];
-        user.solvedEvents.push({ at: new Date(), len });
-        if (user.solvedEvents.length > 500) user.solvedEvents = user.solvedEvents.slice(-500);
-    }
+        const now = new Date();
+        const hasSolvedEvent = Boolean(solvedLen && [4, 5, 6, 7].includes(Number(solvedLen)));
 
-    if (mongoConnected && typeof user.save === 'function') {
-        await user.save();
-    } else {
-        persistMemoryUsersToFile();
+        if (mongoConnected) {
+            const updateDoc = {};
+            if (Object.keys(inc).length > 0) updateDoc.$inc = inc;
+            if (hasSolvedEvent) {
+                updateDoc.$push = {
+                    solvedEvents: {
+                        $each: [{ at: now, len: Number(solvedLen) }],
+                        $slice: -1000
+                    }
+                };
+            }
+            const updated = await UserModel.findOneAndUpdate(
+                { username: new RegExp(`^${escapeRegex(raw)}$`, 'i') },
+                updateDoc,
+                { new: true }
+            );
+            return updated ? formatPublicUser(updated) : null;
+        } else {
+            const u = memoryUsers.get(key);
+            if (!u) return null;
+            u.totalScore = (u.totalScore || 0) + matchScoreAdd;
+            if (countGame) u.gamesPlayed = (u.gamesPlayed || 0) + 1;
+            if (isWin) u.wins = (u.wins || 0) + 1;
+            if (wrongCount) u.wrongAttempts = (u.wrongAttempts || 0) + wrongCount;
+            if (hasSolvedEvent) {
+                const l = Number(solvedLen);
+                u.wordsSolvedTotal = (u.wordsSolvedTotal || 0) + 1;
+                u[`wordsSolved${l}`] = (u[`wordsSolved${l}`] || 0) + 1;
+                if (!Array.isArray(u.solvedEvents)) u.solvedEvents = [];
+                u.solvedEvents.push({ at: now.toISOString(), len: l });
+                if (u.solvedEvents.length > 1000) u.solvedEvents = u.solvedEvents.slice(-1000);
+            }
+            persistMemoryUsersToFile();
+            return formatPublicUser(u);
+        }
+    } catch (err) {
+        console.error('İstatistik güncelleme hatası:', err.message);
+        return null;
     }
-    return user;
 }
 
-function getPeriodCutoff(period) {
-    const now = Date.now();
-    if (period === 'week') return now - 7 * 24 * 60 * 60 * 1000;
-    if (period === 'month') return now - 30 * 24 * 60 * 60 * 1000;
-    return 0;
+async function emitProfileToUser(username) {
+    const u = await getUserByUsername(username);
+    if (!u) return;
+    const pub = formatPublicUser(u);
+    for (const [, s] of io.sockets.sockets) {
+        if (s.user && s.user.username.toLowerCase() === username.toLowerCase()) {
+            s.emit('profile_updated', pub);
+        }
+    }
 }
 
 // ============================================================================
-// HTTP AUTH MIDDLEWARE
-// ============================================================================
-async function authMiddleware(req, res, next) {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
-    const decoded = verifyToken(token);
-    if (!decoded) return res.status(401).json({ error: 'Yetkisiz erişim.' });
-    const user = await getUserByUsername(decoded.username);
-    if (!user) return res.status(401).json({ error: 'Kullanıcı bulunamadı.' });
-    req.user = user;
-    next();
-}
-
-// ============================================================================
-// REST API UÇ NOKTALARI
+// AUTH REST ENDPOINT'LERİ
 // ============================================================================
 app.post('/api/register', async (req, res) => {
     try {
         const username = String(req.body.username || '').trim();
         const password = String(req.body.password || '');
+
         if (username.length < 3 || username.length > 16) {
-            return res.status(400).json({ error: 'Kullanıcı adı 3-16 karakter olmalıdır.' });
+            return res.status(400).json({ error: 'Kullanıcı adı 3-16 karakter arası olmalıdır.' });
         }
         if (password.length < 4) {
             return res.status(400).json({ error: 'Şifre en az 4 karakter olmalıdır.' });
@@ -700,42 +615,49 @@ app.post('/api/register', async (req, res) => {
             return res.status(400).json({ error: 'Bu kullanıcı adı zaten alınmış.' });
         }
 
-        const allUsers = await getAllUsers();
-        const isFirstUser = allUsers.length === 0 || username.toLowerCase() === 'tolga';
+        const key = username.toLowerCase();
+        const isFirstAdmin = key === 'admin';
+        const passwordHash = hashPassword(password);
         const now = new Date();
+        let createdUser;
 
-        const userData = {
-            username,
-            passwordHash: hashPassword(password),
-            isAdmin: isFirstUser,
-            gamesPlayed: 0,
-            wins: 0,
-            wordsSolvedTotal: 0,
-            wordsSolved4: 0,
-            wordsSolved5: 0,
-            wordsSolved6: 0,
-            wordsSolved7: 0,
-            wrongAttempts: 0,
-            loginCount: 1,
-            lastLoginAt: now,
-            loginHistory: [now],
-            solvedEvents: [],
-            rushScores: []
-        };
-
-        let saved;
         if (mongoConnected) {
-            saved = await UserModel.create(userData);
+            createdUser = await UserModel.create({
+                username,
+                usernameLower: key,
+                passwordHash,
+                isAdmin: isFirstAdmin,
+                loginCount: 1,
+                lastLoginAt: now,
+                loginHistory: [now]
+            });
         } else {
-            memoryUsers.set(username.toLowerCase(), userData);
+            createdUser = {
+                username,
+                usernameLower: key,
+                passwordHash,
+                totalScore: 0,
+                isAdmin: isFirstAdmin,
+                gamesPlayed: 0,
+                wins: 0,
+                wordsSolvedTotal: 0,
+                wordsSolved4: 0,
+                wordsSolved5: 0,
+                wordsSolved6: 0,
+                wordsSolved7: 0,
+                wrongAttempts: 0,
+                loginCount: 1,
+                lastLoginAt: now.toISOString(),
+                loginHistory: [now.toISOString()]
+            };
+            memoryUsers.set(key, createdUser);
             persistMemoryUsersToFile();
-            saved = userData;
         }
 
-        const token = createToken(saved.username);
-        res.json({ token, user: sanitizeUser(saved) });
+        const token = createToken(createdUser.username);
+        return res.json({ token, user: formatPublicUser(createdUser) });
     } catch (err) {
-        res.status(500).json({ error: 'Kayıt sırasında hata oluştu.' });
+        return res.status(500).json({ error: 'Kayıt sırasında hata oluştu.' });
     }
 });
 
@@ -743,195 +665,300 @@ app.post('/api/login', async (req, res) => {
     try {
         const username = String(req.body.username || '').trim();
         const password = String(req.body.password || '');
+
+        if (!username || !password) {
+            return res.status(400).json({ error: 'Kullanıcı adı ve şifre zorunludur.' });
+        }
+
         const user = await getUserByUsername(username);
-        if (!user) {
-            console.log(`⚠️ Giriş başarısız: Kullanıcı bulunamadı (${username})`);
-            return res.status(401).json({ error: 'Bu kullanıcı adıyla kayıtlı hesap bulunamadı. Lütfen önce "KAYIT OL" sekmesinden hesap oluşturun.' });
-        }
-
-        const isPasswordValid = verifyPassword(password, user.passwordHash);
-        if (!isPasswordValid) {
-            console.log(`⚠️ Giriş başarısız: Hatalı şifre (${username})`);
-            return res.status(401).json({ error: 'Girdiğiniz şifre hatalı. Lütfen tekrar deneyin.' });
-        }
-
-        // Eğer eski formatta bir hash ile giriş yapıldıysa, yeni güvenli formata yükselt
-        if (!String(user.passwordHash).includes(':')) {
-            user.passwordHash = hashPassword(password);
-        }
-
-        if (user.username.toLowerCase() === 'tolga') {
-            user.isAdmin = true;
+        if (!user || !verifyPassword(password, user.passwordHash)) {
+            return res.status(401).json({ error: 'Kullanıcı adı veya şifre hatalı.' });
         }
 
         const now = new Date();
-        user.loginCount = (user.loginCount || 0) + 1;
-        user.lastLoginAt = now;
-        if (!Array.isArray(user.loginHistory)) user.loginHistory = [];
-        user.loginHistory.unshift(now);
-        if (user.loginHistory.length > 30) user.loginHistory = user.loginHistory.slice(0, 30);
-
-        if (mongoConnected && typeof user.save === 'function') {
+        if (mongoConnected) {
+            user.loginCount = (user.loginCount || 0) + 1;
+            user.lastLoginAt = now;
+            if (!Array.isArray(user.loginHistory)) user.loginHistory = [];
+            user.loginHistory.unshift(now);
+            if (user.loginHistory.length > 50) {
+                user.loginHistory = user.loginHistory.slice(0, 50);
+            }
             await user.save();
         } else {
+            user.loginCount = (user.loginCount || 0) + 1;
+            user.lastLoginAt = now.toISOString();
+            if (!Array.isArray(user.loginHistory)) user.loginHistory = [];
+            user.loginHistory.unshift(now.toISOString());
+            if (user.loginHistory.length > 50) {
+                user.loginHistory = user.loginHistory.slice(0, 50);
+            }
             persistMemoryUsersToFile();
         }
 
         const token = createToken(user.username);
-        res.json({ token, user: sanitizeUser(user) });
+        return res.json({ token, user: formatPublicUser(user) });
     } catch (err) {
-        console.error('❌ Giriş hatası:', err);
-        res.status(500).json({ error: 'Giriş sırasında sunucu hatası oluştu.' });
+        return res.status(500).json({ error: 'Giriş sırasında hata oluştu.' });
     }
 });
 
-app.get('/api/me', authMiddleware, (req, res) => {
-    res.json({ user: sanitizeUser(req.user) });
+app.get('/api/me', async (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const decoded = verifyToken(token);
+    if (!decoded || !decoded.username) {
+        return res.status(401).json({ error: 'Oturum geçersiz.' });
+    }
+    const user = await getUserByUsername(decoded.username);
+    if (!user) {
+        return res.status(401).json({ error: 'Kullanıcı bulunamadı.' });
+    }
+    return res.json({ user: formatPublicUser(user) });
 });
 
 app.get('/api/check-word', async (req, res) => {
-    const raw = String(req.query.word || '').trim();
-    const valid = await isWordValidWithTDK(raw);
-    return res.json({ valid });
-});
-
-app.post('/api/rush-score', authMiddleware, async (req, res) => {
     try {
-        const wordLength = Number(req.body.wordLength);
-        const score = Number(req.body.score);
-        if (![4, 5, 6, 7].includes(wordLength) || !Number.isFinite(score) || score <= 0) {
-            return res.status(400).json({ error: 'Geçersiz skor.' });
+        const word = toTurkishUpper(req.query.word || '');
+        const len = word.length;
+        if (len < 4 || len > 7 || !TR_REGEX.test(word)) {
+            return res.json({ valid: false });
         }
-        const user = req.user;
-        if (!Array.isArray(user.rushScores)) user.rushScores = [];
-        user.rushScores.push({ at: new Date(), len: wordLength, score: Math.floor(score) });
-        if (user.rushScores.length > 300) user.rushScores = user.rushScores.slice(-300);
-        if (mongoConnected && typeof user.save === 'function') {
-            await user.save();
-        } else {
-            persistMemoryUsersToFile();
-        }
-        res.json({ ok: true });
+        const valid = await isWordValidWithTDK(word, len);
+        return res.json({ valid });
     } catch (err) {
-        res.status(500).json({ error: 'Skor kaydedilemedi.' });
+        return res.json({ valid: false });
     }
 });
 
-app.get('/api/rush-best', authMiddleware, (req, res) => {
-    const len = Number(req.query.len) || 4;
-    const scores = Array.isArray(req.user.rushScores) ? req.user.rushScores : [];
-    const best = scores
-        .filter(s => Number(s.len) === len)
-        .reduce((max, s) => Math.max(max, Number(s.score) || 0), 0);
-    res.json({ bestScore: best });
+// ============================================================================
+// LİDERLİK TABLOSU VE 120 SN HIZLI YARIŞ SKOR ENDPOINT'LERİ
+// ============================================================================
+function getPeriodCutoff(period) {
+    const now = Date.now();
+    if (period === 'week') return now - 7 * 24 * 60 * 60 * 1000;
+    if (period === 'month') return now - 30 * 24 * 60 * 60 * 1000;
+    return 0;
+}
+
+app.post('/api/rush-score', async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || '';
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        const decoded = verifyToken(token);
+        if (!decoded || !decoded.username) {
+            return res.status(401).json({ error: 'Oturum geçersiz.' });
+        }
+        const len = Number(req.body.wordLength);
+        const score = Number(req.body.score);
+        if (![4, 5, 6, 7].includes(len) || !Number.isFinite(score) || score < 0) {
+            return res.status(400).json({ error: 'Geçersiz skor.' });
+        }
+        const user = await getUserByUsername(decoded.username);
+        if (!user) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+
+        const now = new Date();
+        const entry = { at: now, len, score: Math.floor(score) };
+        if (mongoConnected) {
+            await UserModel.findOneAndUpdate(
+                { username: new RegExp(`^${escapeRegex(user.username)}$`, 'i') },
+                { $push: { rushScores: { $each: [entry], $slice: -500 } } }
+            );
+        } else {
+            if (!Array.isArray(user.rushScores)) user.rushScores = [];
+            user.rushScores.push({ at: now.toISOString(), len, score: Math.floor(score) });
+            if (user.rushScores.length > 500) user.rushScores = user.rushScores.slice(-500);
+            persistMemoryUsersToFile();
+        }
+        return res.json({ ok: true });
+    } catch (err) {
+        return res.status(500).json({ error: 'Skor kaydedilemedi.' });
+    }
+});
+
+app.get('/api/rush-best', async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization || '';
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        const decoded = verifyToken(token);
+        if (!decoded || !decoded.username) {
+            return res.status(401).json({ error: 'Oturum geçersiz.' });
+        }
+        const len = Number(req.query.len || 4);
+        if (![4, 5, 6, 7].includes(len)) {
+            return res.status(400).json({ error: 'Geçersiz uzunluk.' });
+        }
+        const user = await getUserByUsername(decoded.username);
+        if (!user) return res.json({ bestScore: 0 });
+        const scores = Array.isArray(user.rushScores) ? user.rushScores : [];
+        let best = 0;
+        for (const r of scores) {
+            if (Number(r.len) === len && Number(r.score) > best) {
+                best = Number(r.score);
+            }
+        }
+        return res.json({ bestScore: best });
+    } catch (err) {
+        return res.status(500).json({ error: 'Rekor alınamadı.' });
+    }
 });
 
 app.get('/api/leaderboard/general', async (req, res) => {
     try {
-        const period = String(req.query.period || 'week');
+        const period = ['week', 'month', 'all'].includes(req.query.period) ? req.query.period : 'all';
         const cutoff = getPeriodCutoff(period);
-        const users = await getAllUsers();
+        const users = mongoConnected
+            ? await UserModel.find({}).lean()
+            : Array.from(memoryUsers.values());
 
         const ranking = users.map(u => {
-            const totalAllTime = u.wordsSolvedTotal || 0;
-            let score = totalAllTime;
-            if (period !== 'all') {
-                const evs = Array.isArray(u.solvedEvents) ? u.solvedEvents : [];
-                score = evs.filter(e => new Date(e.at).getTime() >= cutoff).length;
+            let score = 0;
+            if (period === 'all') {
+                score = u.wordsSolvedTotal || 0;
+            } else {
+                const events = Array.isArray(u.solvedEvents) ? u.solvedEvents : [];
+                score = events.filter(ev => {
+                    const t = new Date(ev.at).getTime();
+                    return !Number.isNaN(t) && t >= cutoff;
+                }).length;
             }
             return {
                 username: u.username,
                 score,
-                totalAllTime
+                totalAllTime: u.wordsSolvedTotal || 0
             };
         })
-            .filter(item => item.score > 0)
-            .sort((a, b) => b.score - a.score || b.totalAllTime - a.totalAllTime)
-            .slice(0, 50);
+        .filter(item => item.score > 0 || period === 'all')
+        .sort((a, b) => (b.score - a.score) || (b.totalAllTime - a.totalAllTime))
+        .slice(0, 50);
 
-        res.json({ ranking });
+        return res.json({ period, ranking });
     } catch (err) {
-        res.status(500).json({ ranking: [] });
+        return res.status(500).json({ error: 'Liderlik tablosu alınamadı.' });
     }
 });
 
 app.get('/api/leaderboard/rush', async (req, res) => {
     try {
-        const period = String(req.query.period || 'week');
-        const len = Number(req.query.len) || 4;
+        const period = ['week', 'month', 'all'].includes(req.query.period) ? req.query.period : 'all';
+        const len = Number(req.query.len || 5);
+        if (![4, 5, 6, 7].includes(len)) {
+            return res.status(400).json({ error: 'Geçersiz kelime uzunluğu.' });
+        }
         const cutoff = getPeriodCutoff(period);
-        const users = await getAllUsers();
+        const users = mongoConnected
+            ? await UserModel.find({}).lean()
+            : Array.from(memoryUsers.values());
 
-        const ranking = users.map(u => {
-            const list = Array.isArray(u.rushScores) ? u.rushScores : [];
-            const best = list
-                .filter(s => Number(s.len) === len && (period === 'all' || new Date(s.at).getTime() >= cutoff))
-                .reduce((max, s) => Math.max(max, Number(s.score) || 0), 0);
-            return { username: u.username, score: best };
-        })
-            .filter(item => item.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 50);
-
-        res.json({ ranking });
+        const ranking = [];
+        for (const u of users) {
+            const scores = Array.isArray(u.rushScores) ? u.rushScores : [];
+            let best = 0;
+            for (const s of scores) {
+                if (Number(s.len) !== len) continue;
+                const t = new Date(s.at).getTime();
+                if (period === 'all' || (!Number.isNaN(t) && t >= cutoff)) {
+                    if (Number(s.score) > best) best = Number(s.score);
+                }
+            }
+            if (best > 0) {
+                ranking.push({ username: u.username, score: best });
+            }
+        }
+        ranking.sort((a, b) => b.score - a.score);
+        return res.json({ period, len, ranking: ranking.slice(0, 50) });
     } catch (err) {
-        res.status(500).json({ ranking: [] });
+        return res.status(500).json({ error: 'Hızlı yarış tablosu alınamadı.' });
     }
-});
-
-app.get('/api/admin/overview', authMiddleware, async (req, res) => {
-    if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin yetkisi gerekli.' });
-    const users = await getAllUsers();
-    const dictionaryCount =
-        VALID_DICTIONARY[4].size +
-        VALID_DICTIONARY[5].size +
-        VALID_DICTIONARY[6].size +
-        VALID_DICTIONARY[7].size;
-
-    const roomList = Array.from(rooms.values()).map(r => ({
-        roomCode: r.roomCode,
-        status: r.status,
-        gameMode: r.gameMode,
-        players: r.players.map(p => ({ username: p.username, matchScore: p.matchScore }))
-    }));
-
-    res.json({
-        users: users.map(sanitizeUser),
-        rooms: roomList,
-        dictionaryCount
-    });
-});
-
-app.delete('/api/admin/rooms/:code', authMiddleware, (req, res) => {
-    if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin yetkisi gerekli.' });
-    const code = String(req.params.code || '').trim();
-    const room = rooms.get(code);
-    if (room) {
-        if (room.timerId) clearInterval(room.timerId);
-        if (room.revealTimeoutId) clearTimeout(room.revealTimeoutId);
-        io.to(code).emit('opponent_left', 'Oda admin tarafından kapatıldı.');
-        rooms.delete(code);
-    }
-    res.json({ ok: true });
-});
-
-app.post('/api/admin/set-role', authMiddleware, async (req, res) => {
-    if (!req.user.isAdmin) return res.status(403).json({ error: 'Admin yetkisi gerekli.' });
-    const targetUsername = String(req.body.username || '').trim();
-    const isAdmin = Boolean(req.body.isAdmin);
-    const target = await getUserByUsername(targetUsername);
-    if (!target) return res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
-    target.isAdmin = isAdmin;
-    if (mongoConnected && typeof target.save === 'function') {
-        await target.save();
-    } else {
-        persistMemoryUsersToFile();
-    }
-    res.json({ ok: true });
 });
 
 // ============================================================================
-// OYUN MANTIĞI & SOCKET.IO
+// ADMİN PANELİ ENDPOINT'LERİ (SADECE isAdmin = true OLANLAR ERİŞEBİLİR)
+// ============================================================================
+async function requireAdmin(req, res, next) {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const decoded = verifyToken(token);
+    if (!decoded || !decoded.username) {
+        return res.status(401).json({ error: 'Oturum geçersiz.' });
+    }
+    const user = await getUserByUsername(decoded.username);
+    if (!user || !formatPublicUser(user).isAdmin) {
+        return res.status(403).json({ error: 'Bu işlem için admin yetkisi gerekir.' });
+    }
+    req.adminUser = user;
+    next();
+}
+
+app.get('/api/admin/overview', requireAdmin, async (req, res) => {
+    try {
+        const users = await getAllUsersForAdmin();
+        const activeRooms = Array.from(rooms.values()).map(r => ({
+            roomCode: r.roomCode,
+            status: r.status,
+            wordLengthMode: r.wordLengthMode,
+            wordLength: r.wordLength,
+            roundsPlayed: r.roundsPlayed,
+            totalRounds: r.totalRounds,
+            turnTimeLeft: r.turnTimeLeft,
+            players: r.players.map(p => ({ username: p.username, matchScore: p.matchScore }))
+        }));
+        const dictionaryCount =
+            VALID_DICTIONARY[4].size +
+            VALID_DICTIONARY[5].size +
+            VALID_DICTIONARY[6].size +
+            VALID_DICTIONARY[7].size;
+
+        return res.json({ users, rooms: activeRooms, dictionaryCount });
+    } catch (err) {
+        return res.status(500).json({ error: 'Admin verisi alınamadı.' });
+    }
+});
+
+app.post('/api/admin/set-role', requireAdmin, async (req, res) => {
+    try {
+        const targetUsername = String(req.body.username || '').trim();
+        const isAdminFlag = Boolean(req.body.isAdmin);
+        if (!targetUsername) {
+            return res.status(400).json({ error: 'Kullanıcı adı zorunludur.' });
+        }
+        const key = targetUsername.toLowerCase();
+        if (key === 'admin' && !isAdminFlag) {
+            return res.status(400).json({ error: 'Ana admin yetkisi kaldırılamaz.' });
+        }
+
+        if (mongoConnected) {
+            await UserModel.findOneAndUpdate(
+                { username: new RegExp(`^${escapeRegex(targetUsername)}$`, 'i') },
+                { $set: { isAdmin: isAdminFlag } }
+            );
+        } else {
+            const u = memoryUsers.get(key);
+            if (u) u.isAdmin = isAdminFlag;
+        }
+        await emitProfileToUser(targetUsername);
+        return res.json({ ok: true });
+    } catch (err) {
+        return res.status(500).json({ error: 'Yetki güncellenemedi.' });
+    }
+});
+
+app.delete('/api/admin/rooms/:roomCode', requireAdmin, (req, res) => {
+    const code = String(req.params.roomCode || '').trim();
+    const room = rooms.get(code);
+    if (!room) return res.status(404).json({ error: 'Oda bulunamadı.' });
+
+    clearRoomTimer(room);
+    io.to(code).emit('opponent_left', 'Bu oda yönetici tarafından kapatıldı.');
+    for (const p of room.players) {
+        socketToRoom.delete(p.socketId);
+    }
+    rooms.delete(code);
+    return res.json({ ok: true });
+});
+
+// ============================================================================
+// ÇOK OYUNCULU ODA VE OYUN MOTORU (KLASİK + ORTAK KELİME + TURNUVA MODU)
 // ============================================================================
 const rooms = new Map();
 const socketToRoom = new Map();
@@ -944,44 +971,11 @@ function generateRoomCode() {
     return code;
 }
 
-function evaluateGuess(guess, target) {
-    const len = target.length;
-    const result = new Array(len).fill('absent');
-    const freq = {};
-    for (let i = 0; i < len; i++) {
-        freq[target[i]] = (freq[target[i]] || 0) + 1;
-    }
-    for (let i = 0; i < len; i++) {
-        if (guess[i] === target[i]) {
-            result[i] = 'correct';
-            freq[guess[i]]--;
-        }
-    }
-    for (let i = 0; i < len; i++) {
-        if (result[i] !== 'correct' && freq[guess[i]] > 0) {
-            result[i] = 'present';
-            freq[guess[i]]--;
-        }
-    }
-    return result;
-}
-
-function pickTargetWord(len, usedSet) {
-    const pool = TARGET_POOLS[len] || TARGET_POOLS[5];
-    let candidates = pool.filter(w => !usedSet.has(w));
-    if (candidates.length === 0) {
-        candidates = pool;
-    }
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-    usedSet.add(chosen);
-    return chosen;
-}
-
 function getRoomPublicState(room) {
     return {
         roomCode: room.roomCode,
-        status: room.status,
         gameMode: room.gameMode,
+        status: room.status,
         wordLengthMode: room.wordLengthMode,
         wordLength: room.wordLength,
         totalRounds: room.totalRounds,
@@ -989,17 +983,21 @@ function getRoomPublicState(room) {
         activePlayerIndex: room.activePlayerIndex,
         turnTimeLeft: room.turnTimeLeft,
         isSteal: room.isSteal,
-        lockedToOnePlayer: room.lockedToOnePlayer,
-        currentQuestionPrize: room.currentQuestionPrize,
-        bannerMsg: room.bannerMsg,
-        revealedWord: room.revealedWord,
+        lockedToOnePlayer: room.lockedToOnePlayer || false,
+        currentQuestionPrize: room.currentQuestionPrize || null,
+        stageLabel: room.stageLabel || null,
         knownCorrect: room.knownCorrect,
         guesses: room.guesses,
-        players: room.players.map(p => ({ username: p.username, matchScore: p.matchScore })),
-        playedWords: room.playedWords || [],
+        players: room.players.map(p => ({
+            username: p.username,
+            matchScore: p.matchScore
+        })),
+        bannerMsg: room.bannerMsg,
+        revealedWord: room.status === 'REVEAL' ? room.targetWord : null,
         winnerUsername: room.winnerUsername || null,
         rematchRequestedBy: room.rematchRequestedBy || null,
-        rematchSettings: room.rematchSettings || null
+        rematchSettings: room.rematchSettings || null,
+        playedWords: Array.isArray(room.playedWords) ? room.playedWords : []
     };
 }
 
@@ -1007,23 +1005,23 @@ function emitRoomState(room) {
     io.to(room.roomCode).emit('room_state', getRoomPublicState(room));
 }
 
-function clearRoomTimers(room) {
+function clearRoomTimer(room) {
     if (room.timerId) {
         clearInterval(room.timerId);
         room.timerId = null;
     }
-    if (room.revealTimeoutId) {
-        clearTimeout(room.revealTimeoutId);
-        room.revealTimeoutId = null;
+    if (room.nextTimeout) {
+        clearTimeout(room.nextTimeout);
+        room.nextTimeout = null;
     }
 }
 
-function getRoundLength(room) {
+function pickRoundLength(room) {
     if (room.gameMode === 'tournament') {
-        const r = room.roundsPlayed;
-        if (r < 6) return 4;
-        if (r < 12) return 5;
-        if (r < 16) return 5;
+        const idx = room.roundsPlayed;
+        if (idx < 6) return 4;
+        if (idx < 12) return 5;
+        if (idx < 16) return 5;
         return 6;
     }
     if (room.wordLengthMode === 'mix') {
@@ -1033,174 +1031,285 @@ function getRoundLength(room) {
     return Number(room.wordLengthMode) || 5;
 }
 
-function getRoundPrize(room) {
+function getTurnDuration(room) {
+    if (room.gameMode === 'shared') return 15;
     if (room.gameMode === 'tournament') {
-        const r = room.roundsPlayed;
-        if (r < 6) return 1000;
-        if (r < 12) return 2000;
+        if (room.roundsPlayed >= 12) return 15;
+        return 45;
+    }
+    return 45;
+}
+
+function getQuestionPrize(room) {
+    if (room.gameMode === 'tournament') {
+        if (room.roundsPlayed < 6) return 1000;
+        if (room.roundsPlayed < 12) return 2000;
         return 3000;
     }
     return 1000;
 }
 
+function getStageLabel(room) {
+    if (room.gameMode !== 'tournament') return null;
+    const idx = room.roundsPlayed;
+    if (idx < 6) return `1. ETAP (${idx + 1}/6) • 4 HARF • ÇALMA YOK`;
+    if (idx < 12) return `2. ETAP (${idx - 5}/6) • 5 HARF • ÇALMA VAR`;
+    if (idx < 16) return `3. ETAP (${idx - 11}/4) • 5 HARF • ORTAK KELİME`;
+    return `4. ETAP (${idx - 15}/4) • 6 HARF • ORTAK KELİME`;
+}
+
 function startTurnTimer(room) {
     if (room.timerId) clearInterval(room.timerId);
-    room.turnTimeLeft = room.gameMode === 'shared' ? 15 : 45;
-    if (room.isSteal) room.turnTimeLeft = 20;
+    const dur = getTurnDuration(room);
+    room.turnTimeLeft = room.isSteal ? 15 : dur;
+    io.to(room.roomCode).emit('timer_tick', { timeLeft: room.turnTimeLeft });
 
     room.timerId = setInterval(() => {
-        if (room.status !== 'PLAYING') return;
+        if (room.status !== 'PLAYING') {
+            clearInterval(room.timerId);
+            room.timerId = null;
+            return;
+        }
         room.turnTimeLeft -= 1;
         io.to(room.roomCode).emit('timer_tick', { timeLeft: room.turnTimeLeft });
         if (room.turnTimeLeft <= 0) {
             clearInterval(room.timerId);
             room.timerId = null;
-            handleTimeout(room);
+            handleTurnTimeout(room);
         }
     }, 1000);
 }
 
-function handleTimeout(room) {
-    if (room.status !== 'PLAYING') return;
-    if (room.gameMode === 'classic' && !room.isSteal) {
-        room.isSteal = true;
-        room.activePlayerIndex = room.activePlayerIndex === 0 ? 1 : 0;
-        room.bannerMsg = `⏰ SÜRE DOLDU! ÇALMA HAKKI: ${room.players[room.activePlayerIndex].username}`;
-        emitRoomState(room);
-        startTurnTimer(room);
+function isSharedPhase(room) {
+    return room.gameMode === 'shared' || (room.gameMode === 'tournament' && room.roundsPlayed >= 12);
+}
+
+function handleTurnTimeout(room) {
+    const activePlayer = room.players[room.activePlayerIndex];
+    if (!activePlayer) return;
+
+    if (isSharedPhase(room)) {
+        if (!room.lockedToOnePlayer) {
+            room.lockedToOnePlayer = true;
+            room.activePlayerIndex = 1 - room.activePlayerIndex;
+            if (room.gameMode === 'tournament') {
+                room.currentQuestionPrize = Math.max(1000, (room.currentQuestionPrize || 3000) - 1000);
+            }
+            const nextP = room.players[room.activePlayerIndex];
+            room.bannerMsg = `⏱️ SÜRE DOLDU! KELİME ${nextP.username}'E GEÇTİ!`;
+            emitRoomState(room);
+            startTurnTimer(room);
+        } else {
+            finishRound(room, null, `⏱️ SÜRE DOLDU! DOĞRU KELİME: ${room.targetWord}`);
+        }
         return;
     }
-    finishRound(room, false, null);
+
+    if (!room.isSteal) {
+        const allowSteal = room.gameMode === 'classic' || (room.gameMode === 'tournament' && room.roundsPlayed >= 6 && room.roundsPlayed < 12);
+        if (allowSteal) {
+            room.isSteal = true;
+            room.activePlayerIndex = 1 - room.activePlayerIndex;
+            const stealer = room.players[room.activePlayerIndex];
+            room.bannerMsg = `⏱️ SÜRE DOLDU! ÇALMA HAKKI: ${stealer.username} (15 SN)!`;
+            emitRoomState(room);
+            startTurnTimer(room);
+            return;
+        }
+    }
+
+    finishRound(room, null, `⏱️ SÜRE DOLDU! DOĞRU KELİME: ${room.targetWord}`);
 }
 
 function startNewRound(room) {
-    clearRoomTimers(room);
+    clearRoomTimer(room);
     if (room.roundsPlayed >= room.totalRounds) {
         finishMatch(room);
         return;
     }
 
-    const len = getRoundLength(room);
-    room.wordLength = len;
-    room.currentQuestionPrize = getRoundPrize(room);
-    room.targetWord = pickTargetWord(len, room.usedWords);
+    room.status = 'PLAYING';
+    room.wordLength = pickRoundLength(room);
+    room.targetWord = pickTargetWord(room.wordLength, room.usedWords);
     room.guesses = [];
-    room.knownCorrect = new Array(len).fill(null);
+    room.knownCorrect = new Array(room.wordLength).fill(null);
     room.knownCorrect[0] = room.targetWord[0];
     room.isSteal = false;
     room.lockedToOnePlayer = false;
-    room.revealedWord = null;
-    room.status = 'PLAYING';
-    room.activePlayerIndex = room.roundsPlayed % 2;
+    room.currentQuestionPrize = getQuestionPrize(room);
+    room.stageLabel = getStageLabel(room);
 
-    const activeName = room.players[room.activePlayerIndex].username;
-    room.bannerMsg = `TUR ${room.roundsPlayed + 1}/${room.totalRounds} — SIRA: ${activeName}`;
+    if (room.gameMode === 'tournament') {
+        if (room.roundsPlayed < 12) {
+            room.activePlayerIndex = room.roundsPlayed % 2;
+        } else {
+            room.activePlayerIndex = (room.roundsPlayed - 12) % 2;
+        }
+    } else {
+        room.activePlayerIndex = room.roundsPlayed % 2;
+    }
+
+    const activeP = room.players[room.activePlayerIndex];
+    const prefix = room.stageLabel ? `[${room.stageLabel}] ` : '';
+    room.bannerMsg = `${prefix}SIRA: ${activeP.username} (${room.wordLength} HARF)`;
 
     emitRoomState(room);
     startTurnTimer(room);
 }
 
-async function finishRound(room, solved, winnerIndex) {
-    clearRoomTimers(room);
+async function finishRound(room, winnerPlayer, message) {
+    clearRoomTimer(room);
     room.status = 'REVEAL';
-    room.revealedWord = room.targetWord;
-    room.playedWords.push({ word: room.targetWord, solved });
+    room.bannerMsg = message;
 
-    if (solved && winnerIndex !== null && room.players[winnerIndex]) {
-        const winner = room.players[winnerIndex];
-        winner.matchScore += room.currentQuestionPrize;
-        room.bannerMsg = `🎉 ${winner.username} BİLDİ! (+${room.currentQuestionPrize.toLocaleString('tr-TR')} ₺) — ${room.targetWord}`;
-        const updated = await saveUserStats(winner.username, { solvedLen: room.wordLength });
-        if (updated && winner.socketId) {
-            io.to(winner.socketId).emit('profile_updated', sanitizeUser(updated));
-        }
-    } else {
-        room.bannerMsg = `❌ BİLEMEDİNİZ! DOĞRU KELİME: ${room.targetWord}`;
+    if (!Array.isArray(room.playedWords)) room.playedWords = [];
+    if (room.targetWord) {
+        room.playedWords.push({
+            word: room.targetWord,
+            solved: Boolean(winnerPlayer),
+            winner: winnerPlayer ? winnerPlayer.username : null
+        });
     }
 
-    room.roundsPlayed += 1;
+    if (winnerPlayer) {
+        let prize = room.currentQuestionPrize || 1000;
+        let bonusMsg = '';
+
+        if (room.gameMode === 'tournament') {
+            if (room.roundsPlayed < 6) {
+                winnerPlayer.stage1Solved = (winnerPlayer.stage1Solved || 0) + 1;
+                if (winnerPlayer.stage1Solved === 3) {
+                    prize += 1000;
+                    bonusMsg = ' (+1.000 ₺ 3/3 SERİ BONUSU!)';
+                }
+            } else if (room.roundsPlayed >= 6 && room.roundsPlayed < 12 && !room.isSteal && room.guesses.length === 1) {
+                prize += 1000;
+                bonusMsg = ' (+1.000 ₺ TEKTE BİLME BONUSU!)';
+            }
+        }
+
+        winnerPlayer.matchScore += prize;
+        if (bonusMsg) room.bannerMsg = `${message}${bonusMsg}`;
+
+        await saveUserStats(winnerPlayer.username, {
+            matchScoreAdd: prize,
+            solvedLen: room.wordLength
+        });
+        await emitProfileToUser(winnerPlayer.username);
+    }
+
     emitRoomState(room);
 
-    room.revealTimeoutId = setTimeout(() => {
-        if (rooms.has(room.roomCode)) {
-            startNewRound(room);
-        }
-    }, 3000);
+    room.nextTimeout = setTimeout(() => {
+        room.roundsPlayed += 1;
+        startNewRound(room);
+    }, 3200);
 }
 
 async function finishMatch(room) {
-    clearRoomTimers(room);
+    clearRoomTimer(room);
     room.status = 'FINISHED';
+    room.rematchRequestedBy = null;
+    room.rematchSettings = null;
+
     const p0 = room.players[0];
     const p1 = room.players[1];
+    if (!p0 || !p1) return;
 
-    let winnerUsername = 'BERABERE';
-    if (p0.matchScore > p1.matchScore) winnerUsername = p0.username;
-    else if (p1.matchScore > p0.matchScore) winnerUsername = p1.username;
-
-    room.winnerUsername = winnerUsername;
-    room.bannerMsg = winnerUsername === 'BERABERE' ? 'MAÇ BERABERE BİTTİ!' : `🏆 KAZANAN: ${winnerUsername}`;
-
-    for (const p of room.players) {
-        const updated = await saveUserStats(p.username, {
-            gamesPlayedInc: 1,
-            winsInc: winnerUsername === p.username ? 1 : 0
-        });
-        if (updated && p.socketId) {
-            io.to(p.socketId).emit('profile_updated', sanitizeUser(updated));
-        }
+    if (p0.matchScore > p1.matchScore) {
+        room.winnerUsername = p0.username;
+    } else if (p1.matchScore > p0.matchScore) {
+        room.winnerUsername = p1.username;
+    } else {
+        room.winnerUsername = 'BERABERE';
     }
 
+    await saveUserStats(p0.username, {
+        countGame: true,
+        isWin: room.winnerUsername === p0.username
+    });
+    await saveUserStats(p1.username, {
+        countGame: true,
+        isWin: room.winnerUsername === p1.username
+    });
+    await emitProfileToUser(p0.username);
+    await emitProfileToUser(p1.username);
+
+    room.bannerMsg = room.winnerUsername === 'BERABERE'
+        ? 'MAÇ BERABERE BİTTİ!'
+        : `🏆 MAÇI KAZANAN: ${room.winnerUsername}`;
     emitRoomState(room);
 }
 
+// ============================================================================
+// SOCKET.IO BAĞLANTI VE OLAY YÖNETİMİ
+// ============================================================================
 io.use(async (socket, next) => {
-    const token = socket.handshake.auth && socket.handshake.auth.token;
-    const decoded = verifyToken(token);
-    if (!decoded) return next(new Error('Unauthorized'));
-    const user = await getUserByUsername(decoded.username);
-    if (!user) return next(new Error('User not found'));
-    socket.user = { username: user.username, isAdmin: Boolean(user.isAdmin) };
-    next();
+    try {
+        const token = socket.handshake.auth && socket.handshake.auth.token;
+        const decoded = verifyToken(token);
+        if (!decoded || !decoded.username) {
+            return next(new Error('Yetkisiz bağlantı.'));
+        }
+        const user = await getUserByUsername(decoded.username);
+        if (!user) {
+            return next(new Error('Kullanıcı bulunamadı.'));
+        }
+        socket.user = formatPublicUser(user);
+        next();
+    } catch (err) {
+        next(new Error('Doğrulama hatası.'));
+    }
 });
 
 io.on('connection', (socket) => {
-    const username = socket.user.username;
-
     socket.on('create_room', ({ gameMode, wordLengthMode, totalRounds }) => {
-        const prevCode = socketToRoom.get(socket.id);
-        if (prevCode) socket.leave(prevCode);
+        const prevRoomCode = socketToRoom.get(socket.id);
+        if (prevRoomCode) {
+            const prevRoom = rooms.get(prevRoomCode);
+            if (prevRoom) {
+                clearRoomTimer(prevRoom);
+                socket.leave(prevRoomCode);
+                rooms.delete(prevRoomCode);
+            }
+            socketToRoom.delete(socket.id);
+        }
+
+        const safeMode = ['classic', 'shared', 'tournament'].includes(gameMode) ? gameMode : 'classic';
+        const safeLenMode = wordLengthMode === 'mix' ? 'mix' : ([4, 5, 6, 7].includes(Number(wordLengthMode)) ? Number(wordLengthMode) : 5);
+        const safeRounds = safeMode === 'tournament' ? 20 : ([4, 6, 8].includes(Number(totalRounds)) ? Number(totalRounds) : 6);
 
         const roomCode = generateRoomCode();
-        const mode = ['classic', 'shared', 'tournament'].includes(gameMode) ? gameMode : 'classic';
-        const rounds = mode === 'tournament' ? 20 : Math.min(Math.max(Number(totalRounds) || 6, 2), 20);
-
         const room = {
             roomCode,
+            gameMode: safeMode,
             status: 'WAITING',
-            gameMode: mode,
-            wordLengthMode: wordLengthMode || '5',
-            wordLength: 5,
-            totalRounds: rounds,
+            wordLengthMode: safeLenMode,
+            wordLength: safeLenMode === 'mix' ? 5 : safeLenMode,
+            totalRounds: safeRounds,
             roundsPlayed: 0,
             activePlayerIndex: 0,
             turnTimeLeft: 45,
             isSteal: false,
             lockedToOnePlayer: false,
-            currentQuestionPrize: 1000,
-            targetWord: '',
+            currentQuestionPrize: null,
+            stageLabel: null,
             usedWords: new Set(),
-            guesses: [],
-            knownCorrect: [],
             playedWords: [],
+            targetWord: '',
+            knownCorrect: [],
+            guesses: [],
+            players: [{
+                socketId: socket.id,
+                username: socket.user.username,
+                matchScore: 0,
+                stage1Solved: 0
+            }],
             bannerMsg: 'Rakip bekleniyor...',
-            revealedWord: null,
-            winnerUsername: null,
-            rematchRequestedBy: null,
-            rematchSettings: null,
-            players: [{ username, socketId: socket.id, matchScore: 0 }],
             timerId: null,
-            revealTimeoutId: null
+            nextTimeout: null,
+            rematchRequestedBy: null,
+            rematchSettings: null
         };
 
         rooms.set(roomCode, room);
@@ -1213,19 +1322,24 @@ io.on('connection', (socket) => {
         const code = String(roomCode || '').trim();
         const room = rooms.get(code);
         if (!room) {
-            socket.emit('room_error', 'Bu kodla bir oda bulunamadı.');
+            socket.emit('room_error', 'Oda bulunamadı. Lütfen 6 haneli kodu kontrol edin.');
             return;
         }
-        if (room.status !== 'WAITING' || room.players.length >= 2) {
-            socket.emit('room_error', 'Bu oda dolu veya oyun başlamış.');
+        if (room.players.length >= 2) {
+            socket.emit('room_error', 'Bu oda dolu.');
             return;
         }
-        if (room.players.some(p => p.username.toLowerCase() === username.toLowerCase())) {
-            socket.emit('room_error', 'Kendi odana tekrar katılamazsın.');
+        if (room.players.some(p => p.username.toLowerCase() === socket.user.username.toLowerCase())) {
+            socket.emit('room_error', 'Zaten bu odadasınız.');
             return;
         }
 
-        room.players.push({ username, socketId: socket.id, matchScore: 0 });
+        room.players.push({
+            socketId: socket.id,
+            username: socket.user.username,
+            matchScore: 0,
+            stage1Solved: 0
+        });
         socketToRoom.set(socket.id, code);
         socket.join(code);
         startNewRound(room);
@@ -1236,86 +1350,145 @@ io.on('connection', (socket) => {
         if (!room || room.status !== 'PLAYING') return;
 
         const activePlayer = room.players[room.activePlayerIndex];
-        if (!activePlayer || activePlayer.username !== username) return;
+        if (!activePlayer || activePlayer.socketId !== socket.id) return;
 
         const cleanGuess = toTurkishUpper(guess);
         if (cleanGuess.length !== room.wordLength || !TR_REGEX.test(cleanGuess)) return;
 
-        if (room.guesses.some(g => g.word === cleanGuess)) {
-            socket.emit('duplicate_guess_warning', `"${cleanGuess}" kelimesini zaten denedin!`);
+        if (cleanGuess[0] !== room.targetWord[0]) {
+            socket.emit('duplicate_guess_warning', `Kelime "${room.targetWord[0]}" harfiyle başlamalıdır!`);
             return;
         }
 
-        if (cleanGuess !== room.targetWord) {
-            const isValid = await isWordValidWithTDK(cleanGuess);
-            if (!isValid) {
-                socket.emit('duplicate_guess_warning', `"${cleanGuess}" SÖZLÜKTE YOK! Geçerli bir kelime yaz.`);
+        if (room.guesses.some(g => g.word === cleanGuess)) {
+            socket.emit('duplicate_guess_warning', `"${cleanGuess}" kelimesi zaten denendi!`);
+            return;
+        }
+
+        const isValid = cleanGuess === room.targetWord || await isWordValidWithTDK(cleanGuess, room.wordLength);
+        if (!isValid) {
+            room.guesses.push({
+                word: cleanGuess,
+                statuses: new Array(room.wordLength).fill('invalid'),
+                by: activePlayer.username
+            });
+            await saveUserStats(activePlayer.username, { wrongCount: 1 });
+            await emitProfileToUser(activePlayer.username);
+
+            if (isSharedPhase(room)) {
+                if (!room.lockedToOnePlayer) {
+                    room.lockedToOnePlayer = true;
+                    room.activePlayerIndex = 1 - room.activePlayerIndex;
+                    if (room.gameMode === 'tournament') {
+                        room.currentQuestionPrize = Math.max(1000, (room.currentQuestionPrize || 3000) - 1000);
+                    }
+                    const nextP = room.players[room.activePlayerIndex];
+                    room.bannerMsg = `🚫 "${cleanGuess}" SÖZLÜKTE YOK! SIRA ${nextP.username}'DE!`;
+                    emitRoomState(room);
+                    startTurnTimer(room);
+                } else {
+                    finishRound(room, null, `🚫 "${cleanGuess}" SÖZLÜKTE YOK! DOĞRU: ${room.targetWord}`);
+                }
                 return;
             }
+
+            if (room.isSteal) {
+                finishRound(room, null, `🚫 "${cleanGuess}" SÖZLÜKTE YOK! DOĞRU: ${room.targetWord}`);
+                return;
+            }
+
+            const allowSteal = room.gameMode === 'classic' || (room.gameMode === 'tournament' && room.roundsPlayed >= 6 && room.roundsPlayed < 12);
+            if (allowSteal && room.guesses.length >= 5) {
+                room.isSteal = true;
+                room.activePlayerIndex = 1 - room.activePlayerIndex;
+                const stealer = room.players[room.activePlayerIndex];
+                room.bannerMsg = `🔥 GEÇERSİZ KELİME! ÇALMA HAKKI: ${stealer.username} (15 SN)!`;
+                emitRoomState(room);
+                startTurnTimer(room);
+            } else if (room.guesses.length >= 5) {
+                finishRound(room, null, `❌ HAK DOLDU! DOĞRU KELİME: ${room.targetWord}`);
+            } else {
+                room.bannerMsg = `🚫 "${cleanGuess}" SÖZLÜKTE YOK!`;
+                emitRoomState(room);
+            }
+            return;
         }
 
         const statuses = evaluateGuess(cleanGuess, room.targetWord);
-        statuses.forEach((st, idx) => {
-            if (st === 'correct') room.knownCorrect[idx] = cleanGuess[idx];
+        statuses.forEach((st, i) => {
+            if (st === 'correct') room.knownCorrect[i] = cleanGuess[i];
         });
 
-        room.guesses.push({ word: cleanGuess, statuses });
-        const solved = statuses.every(s => s === 'correct');
+        room.guesses.push({
+            word: cleanGuess,
+            statuses,
+            by: activePlayer.username
+        });
 
-        if (solved) {
-            await finishRound(room, true, room.activePlayerIndex);
+        if (statuses.every(s => s === 'correct')) {
+            finishRound(room, activePlayer, `🎉 ${activePlayer.username} BİLDİ: ${room.targetWord}`);
             return;
         }
 
-        const updatedWrong = await saveUserStats(username, { wrongInc: 1 });
-        if (updatedWrong && activePlayer.socketId) {
-            io.to(activePlayer.socketId).emit('profile_updated', sanitizeUser(updatedWrong));
-        }
+        await saveUserStats(activePlayer.username, { wrongCount: 1 });
+        await emitProfileToUser(activePlayer.username);
 
-        if (room.gameMode === 'shared') {
-            if (room.guesses.length >= 6) {
-                await finishRound(room, false, null);
+        if (isSharedPhase(room)) {
+            if (room.guesses.length >= 5) {
+                finishRound(room, null, `❌ HAK DOLDU! DOĞRU KELİME: ${room.targetWord}`);
                 return;
             }
-            room.activePlayerIndex = room.activePlayerIndex === 0 ? 1 : 0;
-            room.bannerMsg = `SIRA: ${room.players[room.activePlayerIndex].username}`;
+            if (!room.lockedToOnePlayer) {
+                room.activePlayerIndex = 1 - room.activePlayerIndex;
+                const nextP = room.players[room.activePlayerIndex];
+                room.bannerMsg = `SIRA: ${nextP.username} (${room.wordLength} HARF)`;
+            } else {
+                room.bannerMsg = `SIRA: ${activePlayer.username} (TEK HAK)`;
+            }
             emitRoomState(room);
             startTurnTimer(room);
             return;
         }
 
         if (room.isSteal) {
-            await finishRound(room, false, null);
+            finishRound(room, null, `❌ ÇALMA BAŞARISIZ! DOĞRU KELİME: ${room.targetWord}`);
             return;
         }
 
         if (room.guesses.length >= 5) {
-            room.isSteal = true;
-            room.activePlayerIndex = room.activePlayerIndex === 0 ? 1 : 0;
-            room.bannerMsg = `🔥 ÇALMA HAKKI: ${room.players[room.activePlayerIndex].username}`;
-            emitRoomState(room);
-            startTurnTimer(room);
+            const allowSteal = room.gameMode === 'classic' || (room.gameMode === 'tournament' && room.roundsPlayed >= 6 && room.roundsPlayed < 12);
+            if (allowSteal) {
+                room.isSteal = true;
+                room.activePlayerIndex = 1 - room.activePlayerIndex;
+                const stealer = room.players[room.activePlayerIndex];
+                room.bannerMsg = `🔥 5 HAK DOLDU! ÇALMA HAKKI: ${stealer.username} (15 SN)!`;
+                emitRoomState(room);
+                startTurnTimer(room);
+            } else {
+                finishRound(room, null, `❌ HAK DOLDU! DOĞRU KELİME: ${room.targetWord}`);
+            }
             return;
         }
 
         emitRoomState(room);
     });
 
-    socket.on('record_solo_event', async ({ solvedLen, wrongCount }) => {
-        const updates = {};
-        if (solvedLen) updates.solvedLen = Number(solvedLen);
-        if (wrongCount) updates.wrongInc = Number(wrongCount);
-        const updated = await saveUserStats(username, updates);
-        if (updated) {
-            socket.emit('profile_updated', sanitizeUser(updated));
-        }
+    socket.on('record_solo_event', async ({ solvedLen = null, wrongCount = 0 }) => {
+        if (!socket.user) return;
+        await saveUserStats(socket.user.username, { solvedLen, wrongCount });
+        await emitProfileToUser(socket.user.username);
     });
 
     socket.on('request_rematch', ({ roomCode, settings }) => {
         const room = rooms.get(String(roomCode || '').trim());
         if (!room || room.status !== 'FINISHED') return;
-        room.rematchRequestedBy = username;
-        room.rematchSettings = settings || null;
+        room.rematchRequestedBy = socket.user.username;
+        if (settings) {
+            const safeMode = ['classic', 'shared', 'tournament'].includes(settings.gameMode) ? settings.gameMode : room.gameMode;
+            const safeLenMode = settings.wordLengthMode === 'mix' ? 'mix' : ([4, 5, 6, 7].includes(Number(settings.wordLengthMode)) ? Number(settings.wordLengthMode) : 5);
+            const safeRounds = safeMode === 'tournament' ? 20 : ([4, 6, 8].includes(Number(settings.totalRounds)) ? Number(settings.totalRounds) : 6);
+            room.rematchSettings = { gameMode: safeMode, wordLengthMode: safeLenMode, totalRounds: safeRounds };
+        }
         emitRoomState(room);
     });
 
@@ -1325,64 +1498,73 @@ io.on('connection', (socket) => {
         if (!accept) {
             room.rematchRequestedBy = null;
             room.rematchSettings = null;
-            io.to(room.roomCode).emit('rematch_declined', `${username} rövanş teklifini reddetti.`);
+            io.to(room.roomCode).emit('rematch_declined', `${socket.user.username} rövanş isteğini reddetti.`);
             emitRoomState(room);
             return;
         }
 
-        const s = room.rematchSettings;
-        if (s) {
-            room.gameMode = ['classic', 'shared', 'tournament'].includes(s.gameMode) ? s.gameMode : room.gameMode;
-            room.wordLengthMode = s.wordLengthMode || room.wordLengthMode;
-            room.totalRounds = room.gameMode === 'tournament' ? 20 : Math.min(Math.max(Number(s.totalRounds) || 6, 2), 20);
+        if (room.rematchSettings) {
+            room.gameMode = room.rematchSettings.gameMode;
+            room.wordLengthMode = room.rematchSettings.wordLengthMode;
+            room.totalRounds = room.rematchSettings.totalRounds;
         }
-
         room.roundsPlayed = 0;
-        room.usedWords = new Set();
         room.playedWords = [];
-        room.winnerUsername = null;
         room.rematchRequestedBy = null;
         room.rematchSettings = null;
-        room.players.forEach(p => { p.matchScore = 0; });
+        room.winnerUsername = null;
+        room.players.forEach(p => {
+            p.matchScore = 0;
+            p.stage1Solved = 0;
+        });
         startNewRound(room);
     });
 
-    function handleLeave() {
+    function handleLeave(notifyOpponent = true) {
         const code = socketToRoom.get(socket.id);
         if (!code) return;
-        socketToRoom.delete(socket.id);
         const room = rooms.get(code);
+        socketToRoom.delete(socket.id);
+        socket.leave(code);
         if (!room) return;
-        clearRoomTimers(room);
-        socket.to(code).emit('opponent_left', `${username} odadan ayrıldı.`);
+
+        clearRoomTimer(room);
+        if (notifyOpponent) {
+            socket.to(code).emit('opponent_left', `${socket.user.username} odadan ayrıldı.`);
+        }
+        for (const p of room.players) {
+            if (p.socketId !== socket.id) {
+                socketToRoom.delete(p.socketId);
+            }
+        }
         rooms.delete(code);
     }
 
-    socket.on('leave_room', handleLeave);
-    socket.on('disconnect', handleLeave);
+    socket.on('leave_room', () => handleLeave(true));
+    socket.on('disconnect', () => handleLeave(true));
 });
 
 // ============================================================================
-// SUNUCU BAŞLATMA
+// SUNUCUYU BAŞLAT
 // ============================================================================
 async function startServer() {
     if (MONGO_URI) {
         try {
             await mongoose.connect(MONGO_URI);
             mongoConnected = true;
-            console.log('✅ MongoDB veritabanına başarıyla bağlanıldı!');
+            console.log('✅ MongoDB bağlantısı başarılı.');
         } catch (err) {
-            console.error('⚠️ MongoDB bağlantı hatası, yerel yedek (users.json) modunda devam ediliyor:', err.message);
+            console.error('⚠️ MongoDB bağlantı hatası, yerel users.json kullanılacak:', err.message);
         }
     } else {
-        console.log('ℹ️ MONGO_URI tanımlı değil, yerel yedek (users.json) modunda çalışılıyor.');
+        console.log('ℹ️ MONGO_URI tanımlı değil, yerel users.json kullanılacak.');
     }
 
-    server.listen(PORT, '0.0.0.0', () => {
-        console.log(`🚀 Kelime Kapışması Sunucusu http://localhost:${PORT} adresinde çalışıyor!`);
-    });
-
     loadExtendedDictionary();
+
+    server.listen(PORT, () => {
+        console.log(`🚀 Kelime Kapışması sunucusu ${PORT} portunda çalışıyor.`);
+    });
 }
 
 startServer();
