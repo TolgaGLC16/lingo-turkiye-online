@@ -922,6 +922,27 @@
             });
     }
 
+    // Multiplayer ile aynı kelime havuzunu sunucudan çekip SOLO_WORDS'e uygula
+    async function syncSharedWordPool() {
+        try {
+            const res = await fetch('/api/words');
+            if (!res.ok) return;
+            const data = await res.json();
+            for (const len of [4, 5, 6, 7]) {
+                if (Array.isArray(data[len]) && data[len].length > 0) {
+                    const seen = new Set();
+                    SOLO_WORDS[len] = data[len]
+                        .map(w => toTurkishUpper(w))
+                        .filter(w => {
+                            if (w.length !== len || !TR_WORD_REGEX.test(w) || seen.has(w)) return false;
+                            seen.add(w);
+                            return true;
+                        });
+                }
+            }
+        } catch (e) {}
+    }
+
     const soloState = {
         mode: 'classic',
         lengthSetting: 5,
@@ -2122,6 +2143,13 @@
 
         const guessWord = soloState.currentGuess.join('');
         if (guessWord[0] !== soloState.targetWord[0]) {
+            const bannerEl = document.getElementById('solo-banner');
+            const prevText = bannerEl.textContent;
+            bannerEl.textContent = `⚠️ KELİME "${soloState.targetWord[0]}" HARFİYLE BAŞLAMALIDIR!`;
+            beep(180, 'sawtooth', 0.18, 0.14);
+            setTimeout(() => {
+                if (!soloState.roundOver) bannerEl.textContent = prevText;
+            }, 1600);
             soloState.currentGuess[0] = soloState.targetWord[0];
             renderSoloBoard();
             return;
@@ -2666,6 +2694,7 @@
     });
 
     async function bootstrap() {
+        syncSharedWordPool();
         if (!token) {
             showScreen('auth');
             return;
