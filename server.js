@@ -1367,50 +1367,7 @@ io.on('connection', (socket) => {
 
         const isValid = cleanGuess === room.targetWord || await isWordValidWithTDK(cleanGuess, room.wordLength);
         if (!isValid) {
-            room.guesses.push({
-                word: cleanGuess,
-                statuses: new Array(room.wordLength).fill('invalid'),
-                by: activePlayer.username
-            });
-            await saveUserStats(activePlayer.username, { wrongCount: 1 });
-            await emitProfileToUser(activePlayer.username);
-
-            if (isSharedPhase(room)) {
-                if (!room.lockedToOnePlayer) {
-                    room.lockedToOnePlayer = true;
-                    room.activePlayerIndex = 1 - room.activePlayerIndex;
-                    if (room.gameMode === 'tournament') {
-                        room.currentQuestionPrize = Math.max(1000, (room.currentQuestionPrize || 3000) - 1000);
-                    }
-                    const nextP = room.players[room.activePlayerIndex];
-                    room.bannerMsg = `🚫 "${cleanGuess}" SÖZLÜKTE YOK! SIRA ${nextP.username}'DE!`;
-                    emitRoomState(room);
-                    startTurnTimer(room);
-                } else {
-                    finishRound(room, null, `🚫 "${cleanGuess}" SÖZLÜKTE YOK! DOĞRU: ${room.targetWord}`);
-                }
-                return;
-            }
-
-            if (room.isSteal) {
-                finishRound(room, null, `🚫 "${cleanGuess}" SÖZLÜKTE YOK! DOĞRU: ${room.targetWord}`);
-                return;
-            }
-
-            const allowSteal = room.gameMode === 'classic' || (room.gameMode === 'tournament' && room.roundsPlayed >= 6 && room.roundsPlayed < 12);
-            if (allowSteal && room.guesses.length >= 5) {
-                room.isSteal = true;
-                room.activePlayerIndex = 1 - room.activePlayerIndex;
-                const stealer = room.players[room.activePlayerIndex];
-                room.bannerMsg = `🔥 GEÇERSİZ KELİME! ÇALMA HAKKI: ${stealer.username} (15 SN)!`;
-                emitRoomState(room);
-                startTurnTimer(room);
-            } else if (room.guesses.length >= 5) {
-                finishRound(room, null, `❌ HAK DOLDU! DOĞRU KELİME: ${room.targetWord}`);
-            } else {
-                room.bannerMsg = `🚫 "${cleanGuess}" SÖZLÜKTE YOK!`;
-                emitRoomState(room);
-            }
+            socket.emit('duplicate_guess_warning', `"${cleanGuess}" kelimesi sözlükte yok! Geçerli bir kelime yaz.`);
             return;
         }
 
