@@ -1694,8 +1694,10 @@
         const alreadySolvedInGuesses = state.guesses.some(g => g.statuses.every(s => s === 'correct'));
         const showRevealRow = state.status === 'REVEAL' && state.revealedWord && !alreadySolvedInGuesses;
 
-        const totalRows = (state.isSteal || state.guesses.length >= 5 || showRevealRow) ? 6 : 5;
+        // Dinamik satır sayısı: Varsayılan 5 satır; aktif satır veya yeşil cevap satırı 5'i aşarsa gerektiği kadar (6 veya 7) satır açılır
         const activeRowIdx = state.guesses.length;
+        const neededRows = activeRowIdx + (state.status === 'PLAYING' || showRevealRow ? 1 : 0);
+        const totalRows = Math.max(5, neededRows);
 
         for (let r = 0; r < totalRows; r++) {
             const rowDiv = document.createElement('div');
